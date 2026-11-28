@@ -11,13 +11,16 @@
 # on the column names (stripped on read). Three things differ from the Base
 # Release read by read_col():
 #
-#   scientificName is canonical. Authorship sits in its own column and is not
-#   repeated in the name, so no authorship subtraction is needed.
+#   scientificName is canonical in a plain export, while an extended export
+#   repeats the authorship in it ("Cryptoripersia loweri (Brookes, 1976)", COL26.11
+#   XR); col_canonical_name() strips it where present and leaves a canonical name
+#   as it is.
 #
-#   The higher classification arrives denormalized on every row (when the
-#   export is requested with classification, see colxr_export_job()), so the
-#   parent-tree propagation col_resolve_classification() performs for the Base
-#   Release (which ships those Darwin Core columns empty) has nothing to do.
+#   The higher classification arrives denormalized on every row of an export
+#   requested with classification, and of an extended export. A plain export
+#   requested without it (COL26.9 XR) carries no such columns, so they are
+#   rebuilt from parentNameUsageID by the parent-tree propagation the Base
+#   Release uses (colxr_parent_classification(), #63).
 #
 #   There are no epithet columns, so the specific and infraspecific epithets
 #   are split off the canonical name against the genus column.
@@ -162,14 +165,17 @@ colxr_latest_release <- function(verbose = TRUE,
 #' @param verbose Logical.
 #' @return Path to the extracted TSV.
 #' @export
-download_colxr <- function(dest = tempdir(), key = NULL, verbose = TRUE) {
+download_colxr <- function(dest = tempdir(), key = NULL, url = NULL,
+                           verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
-  if (is.null(key)) key <- colxr_latest_release(verbose = verbose)$key
-
-  url <- colxr_export_job(key)
   if (is.null(url)) {
-    stop("Dataset ", key, " has no finished DwCA export with synonyms and ",
-         "classification; colxr_request_export() requests one.", call. = FALSE)
+    if (is.null(key)) key <- colxr_latest_release(verbose = verbose)$key
+    job <- colxr_export_job(key)
+    if (is.null(job)) {
+      stop("Dataset ", key, " has no finished whole-dataset DwCA export with ",
+           "synonyms; colxr_request_export() requests one.", call. = FALSE)
+    }
+    url <- job$url
   }
   if (verbose) {
     message("Downloading COL XR from ChecklistBank (~140 MB)...")
@@ -178,7 +184,9 @@ download_colxr <- function(dest = tempdir(), key = NULL, verbose = TRUE) {
   zip_path <- download_curl_file(url, dest, "colxr_download.zip")
 
   entries <- utils::unzip(zip_path, list = TRUE)$Name
-  target <- entries[grepl("\\.tsv$", entries)]
+  # An extended export carries extension tables beside the taxon core.
+  target <- entries[basename(entries) == "Taxon.tsv"]
+  if (length(target) == 0L) target <- entries[grepl("\\.tsv$", entries)]
   if (length(target) == 0L) {
     stop("No .tsv found in the COL XR archive.", call. = FALSE)
   }
@@ -192,18 +200,19 @@ download_colxr <- function(dest = tempdir(), key = NULL, verbose = TRUE) {
 
 #' The export job a COL XR build reads
 #'
-#' A whole-dataset DwCA export carries the higher classification (kingdom to
-#' genus) only when it was requested with `classification`; without it the
-#' columns are absent and every row would be built unclassified, as COL26.9 XR
-#' was. Of the dataset's finished exports, the newest whole-dataset DwCA job
-#' with both synonyms and classification is taken, and its own archive is
-#' downloaded rather than the dataset's export URL, which serves whichever
-#' export it last generated.
+#' A whole-dataset DwCA export with synonyms, read from that job's own archive
+#' (the dataset's export URL serves whichever export it last generated). An
+#' export requested with `classification` carries the higher classification as
+#' columns and is preferred; any other is still usable, since
+#' [normalize_colxr()] takes the classification columns an extended export
+#' carries and otherwise the table [colxr_parent_classification()] rebuilds
+#' from `parentNameUsageID`. Among the rest the newest is taken.
 #'
 #' @param key Character. ChecklistBank dataset key.
 #' @param jobs The parsed `result` list of the export listing, or `NULL` to
 #'   read it from ChecklistBank.
-#' @return The job's download URL, or `NULL` when no such job exists.
+#' @return A list with the job's download `url` and whether it was requested
+#'   with `classification`, or `NULL` when no usable job exists.
 #' @noRd
 colxr_export_job <- function(key, jobs = NULL) {
   if (is.null(jobs)) {
@@ -215,16 +224,19 @@ colxr_export_job <- function(key, jobs = NULL) {
     jobs <- jsonlite::fromJSON(rawToChar(res$content),
                                simplifyDataFrame = FALSE)$result
   }
+  whole <- function(x) is.null(x) || length(x) == 0L
   ok <- vapply(jobs, function(j) {
     r <- j$request
     identical(tolower(r$format %||% ""), "dwca") && isTRUE(r$synonyms) &&
-      isTRUE(r$classification) && is.null(r$root) && is.null(r$taxonID) &&
-      !is.null(j$download)
+      whole(r$root) && whole(r$taxonID) && !is.null(j$download)
   }, logical(1L))
   if (!any(ok)) return(NULL)
   jobs <- jobs[ok]
+  cls <- vapply(jobs, function(j) isTRUE(j$request$classification), logical(1L))
   created <- vapply(jobs, function(j) j$created %||% "", character(1L))
-  jobs[[order(created, decreasing = TRUE)[[1L]]]]$download
+  best <- jobs[[order(!cls, -rank(created, ties.method = "first"))[[1L]]]]
+  list(url = best$download,
+       classification = isTRUE(best$request$classification))
 }
 
 
@@ -235,6 +247,72 @@ colxr_export_job <- function(key, jobs = NULL) {
 #' @noRd
 colxr_export_ready <- function(key) {
   !is.null(colxr_export_job(key))
+}
+
+
+#' Higher classification of a COL XR export rebuilt from its parent links
+#'
+#' A plain export generated without `classification` carries no kingdom-to-genus
+#' columns, but every usage keeps its `parentNameUsageID` and COL XR keeps the
+#' Base Release's tree, so the ranks are propagated down the tree as for the
+#' Base Release ([col_resolve_classification()]). A usage whose own chain gives
+#' no kingdom (a synonym) takes its accepted usage's ranks. The genus is the
+#' export's `genericName`, else the first word of a name of more than one word
+#' or at genus rank.
+#'
+#' @param tsv_path Character. Path to the export's taxon TSV.
+#' @param verbose Logical.
+#' @return A data.frame of `taxonID`, `kingdom`, `phylum`, `class`, `order`,
+#'   `family`, `genus`, or `NULL` when the export carries the classification
+#'   columns itself.
+#' @export
+colxr_parent_classification <- function(tsv_path, verbose = TRUE) {
+  header <- strsplit(readLines(tsv_path, n = 1L, warn = FALSE), "\t")[[1L]]
+  bare <- sub("^[a-z]+:", "", header)
+  if (all(c("kingdom", "family", "genus") %in% bare)) return(NULL)
+  want <- c("taxonID", "parentNameUsageID", "acceptedNameUsageID", "taxonRank",
+            "scientificName", "scientificNameAuthorship")
+  if (!all(want[1:5] %in% bare)) {
+    stop("The COL XR export lacks ",
+         paste(setdiff(want[1:5], bare), collapse = ", "),
+         "; its classification cannot be rebuilt.", call. = FALSE)
+  }
+  want <- c(intersect(want, bare), intersect("genericName", bare))
+  if (verbose) message("Rebuilding the classification from parentNameUsageID...")
+  df <- data.table::fread(tsv_path, sep = "\t", quote = "",
+                          select = header[match(want, bare)],
+                          colClasses = "character", na.strings = "",
+                          encoding = "UTF-8", showProgress = FALSE)
+  df <- as.data.frame(df)
+  names(df) <- want
+  df$canonicalName <- col_canonical_name(trimws(df$scientificName),
+                                         df$scientificNameAuthorship,
+                                         NULL, NULL)
+  df$taxonRank <- toupper(df$taxonRank)
+  if (!"genericName" %in% names(df)) {
+    words <- lengths(strsplit(df$canonicalName, "[[:space:]]+"))
+    first <- sub("[[:space:]].*$", "", df$canonicalName)
+    df$genericName <- ifelse(words > 1L | df$taxonRank == "GENUS", first,
+                             NA_character_)
+  }
+
+  cls <- col_resolve_classification(df)
+  acc <- match(df$acceptedNameUsageID, df$taxonID)
+  take <- is.na(cls$kingdom) & !is.na(acc)
+  for (r in names(cls)) cls[[r]][take] <- cls[[r]][acc[take]]
+
+  out <- data.frame(taxonID = df$taxonID, stringsAsFactors = FALSE)
+  for (r in c("kingdom", "phylum", "class", "order", "family")) {
+    out[[r]] <- cls[[r]]
+  }
+  out$genus <- df$genericName
+  if (verbose) {
+    message(sprintf("  kingdom on %.1f%%, family on %.1f%% of %s usages",
+                    100 * mean(!is.na(out$kingdom)),
+                    100 * mean(!is.na(out$family)),
+                    format(nrow(out), big.mark = ",")))
+  }
+  out
 }
 
 
@@ -347,20 +425,30 @@ read_colxr <- function(tsv_path, verbose = TRUE) {
 #'   `gbif_key` unset.
 #' @param publications A [colxr_col_publications()] table, or `NULL` to carry
 #'   no publication columns.
+#' @param classification A [colxr_parent_classification()] table, used when
+#'   the export carries no classification columns.
 #' @param verbose Logical.
 #' @return A normalized data.frame.
 #' @export
 normalize_colxr <- function(df, gbif_crosswalk = NULL, publications = NULL,
-                            verbose = TRUE) {
+                            classification = NULL, verbose = TRUE) {
   # Strip namespace prefixes (dwc:taxonID -> taxonID, clb:taxGroup -> taxGroup)
   names(df) <- sub("^[a-z]+:", "", names(df))
 
-  # An export requested without classification lacks these columns, and every
-  # row would be written with no kingdom, family or genus.
-  missing <- setdiff(c("kingdom", "family", "genus"), names(df))
-  if (length(missing)) {
-    stop("The COL XR export carries no ", paste(missing, collapse = ", "),
-         " column; it was generated without classification.", call. = FALSE)
+  # A plain export requested without classification lacks these columns; they
+  # come from the parent links instead (colxr_parent_classification()), and
+  # without that table every row would be written with no kingdom, family or
+  # genus.
+  if (!all(c("kingdom", "family", "genus") %in% names(df))) {
+    if (is.null(classification)) {
+      stop("The COL XR export carries no kingdom, family or genus column; it ",
+           "was generated without classification, so pass the table ",
+           "colxr_parent_classification() rebuilds.", call. = FALSE)
+    }
+    m <- match(df$taxonID, classification$taxonID)
+    for (r in c("kingdom", "phylum", "class", "order", "family", "genus")) {
+      df[[r]] <- classification[[r]][m]
+    }
   }
 
   keep <- intersect(c(.colxr_match_cols, .colxr_extra_cols), names(df))
@@ -372,6 +460,12 @@ normalize_colxr <- function(df, gbif_crosswalk = NULL, publications = NULL,
     names(df)
   )
   for (col in text_cols) df[[col]] <- trimws(df[[col]])
+
+  # An extended export repeats the authorship in scientificName.
+  df$scientificName <- col_canonical_name(
+    df$scientificName, df$scientificNameAuthorship,
+    if ("specificEpithet" %in% names(df)) df$specificEpithet else NULL,
+    if ("infraspecificEpithet" %in% names(df)) df$infraspecificEpithet else NULL)
 
   if (verbose) message("Splitting epithets off the canonical name...")
   ep <- split_scientific_name(df$scientificName, df$genus)
@@ -680,8 +774,13 @@ build_colxr <- function(output_dir = "output/colxr", version = NULL,
   dir.create(tmp, recursive = TRUE)
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
 
-  export_url <- colxr_export_job(release$key)
-  tsv_path <- download_colxr(dest = tmp, key = release$key, verbose = verbose)
+  job <- colxr_export_job(release$key)
+  if (is.null(job)) {
+    stop("COL XR dataset ", release$key, " has no usable export.", call. = FALSE)
+  }
+  export_url <- job$url
+  tsv_path <- download_colxr(dest = tmp, url = export_url, verbose = verbose)
+  classification <- colxr_parent_classification(tsv_path, verbose = verbose)
 
   # The export inflates to a multi-gigabyte TSV, so it is staged a block at a
   # time rather than assembled in memory. COL uses MISAPPLIED alongside
@@ -694,13 +793,16 @@ build_colxr <- function(output_dir = "output/colxr", version = NULL,
                      normalize = function(chunk) {
                        normalize_colxr(chunk, gbif_crosswalk = crosswalk,
                                        publications = publications,
+                                       classification = classification,
                                        verbose = FALSE)
                      },
                      verbose = verbose),
     vtr_path, "colxr", version, export_url, release$date,
     synonym_pattern = "SYNONYM|MISAPPLIED",
     meta_extra = c(gbif_key_source = unname(tools::md5sum(gbif_path)),
-                   publication_source = unname(tools::md5sum(col_path))),
+                   publication_source = unname(tools::md5sum(col_path)),
+                   classification_source = if (is.null(classification))
+                     "export" else "parentNameUsageID"),
     verbose = verbose
   )
 

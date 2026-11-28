@@ -10,8 +10,9 @@
 #
 # `<name>=<content_id>` pins a backbone to another build published under its
 # current release tag, by the content id of its content-addressed asset, for a
-# release whose current build is defective (colxr-2026.09's current build has
-# no classification, gcol33/taxifydb#63).
+# release whose current build is defective (colxr-2026.09's last cut had no
+# classification, #63, and its first cut c454... was pinned until COL XR was
+# rebuilt).
 #
 # Usage (from the repository root):
 #   Rscript scripts/rebuild_register.R <version> [<name>=<content_id> ...]

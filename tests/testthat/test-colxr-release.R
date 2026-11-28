@@ -60,7 +60,7 @@ test_that("COL XR takes a publication reference only where ID, name and author a
   expect_identical(got$year, c(1867L, NA, NA, NA))
 })
 
-test_that("the export job read is a whole-dataset DwCA with classification", {
+test_that("the export job read prefers classification, then the newest", {
   job <- function(created, classification, synonyms = TRUE, format = "dwca",
                   root = NULL) {
     list(created = created, download = paste0("https://dl/", created, ".zip"),
@@ -72,15 +72,61 @@ test_that("the export job read is a whole-dataset DwCA with classification", {
     job("2026-09-03", TRUE),
     job("2026-09-01", TRUE),
     job("2026-10-06", TRUE, format = "coldp"),
-    job("2026-10-07", TRUE, root = "X")
+    job("2026-10-07", TRUE, root = "X"),
+    job("2026-10-08", TRUE, synonyms = FALSE)
   )
   expect_identical(colxr_export_job("1", jobs = jobs),
-                   "https://dl/2026-09-03.zip")
-  expect_null(colxr_export_job("1", jobs = jobs[1L]))
+                   list(url = "https://dl/2026-09-03.zip",
+                        classification = TRUE))
+  expect_identical(colxr_export_job("1", jobs = jobs[c(1L, 4L)]),
+                   list(url = "https://dl/2026-10-05.zip",
+                        classification = FALSE))
+  expect_null(colxr_export_job("1", jobs = jobs[4:6]))
 })
 
-test_that("an export without classification columns stops the build", {
+test_that("an export without classification columns needs the parent table", {
   df <- data.frame(`dwc:taxonID` = "1", `dwc:scientificName` = "Aa bb",
                    `dwc:taxonRank` = "species", check.names = FALSE)
   expect_error(normalize_colxr(df, verbose = FALSE), "without classification")
+  cls <- data.frame(taxonID = "1", kingdom = "Plantae", phylum = NA,
+                    class = NA, order = NA, family = "Aaceae", genus = "Aa")
+  out <- normalize_colxr(df, classification = cls, verbose = FALSE)
+  expect_identical(out$family, "Aaceae")
+  expect_identical(out$genus, "Aa")
+})
+
+test_that("an extended export's authorship is stripped from the name", {
+  df <- data.frame(taxonID = "1",
+                   scientificName = "Cryptoripersia loweri (Brookes, 1976)",
+                   scientificNameAuthorship = "(Brookes, 1976)",
+                   specificEpithet = "loweri", taxonRank = "species",
+                   kingdom = "Animalia", family = "Pseudococcidae",
+                   genus = "Cryptoripersia")
+  out <- normalize_colxr(df, verbose = FALSE)
+  expect_identical(out$canonical_name, "Cryptoripersia loweri")
+  expect_identical(out$authorship, "(Brookes, 1976)")
+})
+
+test_that("the classification is rebuilt from parentNameUsageID", {
+  tsv <- withr::local_tempfile(fileext = ".tsv")
+  writeLines(c(
+    paste("dwc:taxonID", "dwc:parentNameUsageID", "dwc:acceptedNameUsageID",
+          "dwc:taxonomicStatus", "dwc:taxonRank", "dwc:scientificName",
+          "dwc:scientificNameAuthorship", sep = "	"),
+    paste("K", "", "", "accepted", "kingdom", "Plantae", "", sep = "	"),
+    paste("F", "K", "", "accepted", "family", "Fagaceae", "", sep = "	"),
+    paste("G", "F", "", "accepted", "genus", "Quercus", "L.", sep = "	"),
+    paste("S", "G", "", "accepted", "species", "Quercus robur", "L.",
+          sep = "	"),
+    paste("Y", "", "S", "synonym", "species", "Robur pedunculata", "Ehrh.",
+          sep = "	")
+  ), tsv)
+  cls <- colxr_parent_classification(tsv, verbose = FALSE)
+  row <- function(id) cls[cls$taxonID == id, ]
+  expect_identical(row("S")$family, "Fagaceae")
+  expect_identical(row("S")$kingdom, "Plantae")
+  expect_identical(row("S")$genus, "Quercus")
+  expect_identical(row("Y")$family, "Fagaceae")
+  expect_identical(row("Y")$genus, "Robur")
+  expect_true(is.na(row("F")$genus))
 })

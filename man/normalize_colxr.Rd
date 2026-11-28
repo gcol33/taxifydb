@@ -4,7 +4,13 @@
 \alias{normalize_colxr}
 \title{Normalize one block of COL XR rows to the unified schema}
 \usage{
-normalize_colxr(df, gbif_crosswalk = NULL, publications = NULL, verbose = TRUE)
+normalize_colxr(
+  df,
+  gbif_crosswalk = NULL,
+  publications = NULL,
+  classification = NULL,
+  verbose = TRUE
+)
 }
 \arguments{
 \item{df}{A data.frame of raw COL XR rows, with the export's own column
@@ -15,6 +21,9 @@ names.}
 
 \item{publications}{A \code{\link[=colxr_col_publications]{colxr_col_publications()}} table, or \code{NULL} to carry
 no publication columns.}
+
+\item{classification}{A \code{\link[=colxr_parent_classification]{colxr_parent_classification()}} table, used when
+the export carries no classification columns.}
 
 \item{verbose}{Logical.}
 }

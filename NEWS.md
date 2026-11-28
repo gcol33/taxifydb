@@ -12,14 +12,18 @@
   negated by `non`) are dropped (gcol33/taxify#99). EuroSL joins the genus
   register and backend coverage.
 
-## COL XR export carries the classification again
+## COL XR carries its classification again
 
-* `build_colxr()` reads the newest whole-dataset DwC-A export of a release
-  requested with `classification`, from that export job's own archive, and
-  `colxr_request_export()` requests one. COL26.9 XR had only exports without
-  classification, so the current `colxr-2026.09` build carries no kingdom,
-  family or genus on any row; `normalize_colxr()` now stops on such an export
-  (#63). A rebuild of COL XR is still to come.
+* The `colxr-2026.09` build carried no kingdom, family or genus on any row:
+  its export of COL26.9 XR was generated without classification, and the
+  missing columns were filled with NA (#63). `build_colxr()` now reads a
+  whole-dataset DwC-A export job from its own archive, preferring one
+  requested with classification; when the export carries no classification
+  columns, `colxr_parent_classification()` rebuilds them from
+  `parentNameUsageID` with the propagation the COL Base Release uses.
+  `colxr_request_export()` requests classification, and an extended export's
+  authorship is stripped from `scientificName`. COL XR is rebuilt from
+  COL26.11 XR.
 
 ## Genus register scripts
 

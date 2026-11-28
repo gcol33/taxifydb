@@ -268,22 +268,22 @@
     "genus_register": {
       "latest": "2026.11",
       "full_url": "https://github.com/gcol33/taxifydb/releases/download/genus_register-2026.11/genus_register.tdcf.vtr",
-      "full_size": 5878239,
-      "full_sha256": "d2371690ad339d0d02d6990ea4d63bff490e9c19815806089c0e46b321e2ca75",
-      "content_id": "112c8ae8030685ae2bffbeee0feb7353",
-      "nrow": 502399,
+      "full_size": 5951077,
+      "full_sha256": "49053532a5728cdf7a013026f8c3850caa6db9bb118b86a0c90ed4c1257f530c",
+      "content_id": "26ddf2ba2982afe124cbabf2f43215cd",
+      "nrow": 507864,
       "source_url": "derived from: wfo, col, colxr, gbif, itis, ncbi, ott, worms, euromed, fishbase, sealifebase, reptiledb, lcvp, wcvp, mdd, avilist, lpsn, eurosl, fungorum, algaebase",
-      "content_url": "https://github.com/gcol33/taxifydb/releases/download/genus_register-2026.11/genus_register-112c8ae8030685ae2bffbeee0feb7353.vtr"
+      "content_url": "https://github.com/gcol33/taxifydb/releases/download/genus_register-2026.11/genus_register-26ddf2ba2982afe124cbabf2f43215cd.vtr"
     },
     "backend_coverage": {
       "latest": "2026.11",
       "full_url": "https://github.com/gcol33/taxifydb/releases/download/backend_coverage-2026.11/backend_coverage.tdcf.vtr",
-      "full_size": 5138972,
-      "full_sha256": "845bb5678f2a747c869c9b9fbec06622e40d01278d87dfe85c4ce31753e954d5",
-      "content_id": "94a62c4d2a8b8daaea360079bbcf1e57",
-      "nrow": 1873613,
+      "full_size": 5289518,
+      "full_sha256": "055f136c98cffd9e636850ecf966f53fd8606954fcf27134a7aeec8518ba512d",
+      "content_id": "6953382c5a7f56deb7cc70dced37cfc9",
+      "nrow": 1883754,
       "source_url": "derived from: wfo, col, colxr, gbif, itis, ncbi, ott, worms, euromed, fishbase, sealifebase, reptiledb, lcvp, wcvp, mdd, avilist, lpsn, eurosl, fungorum, algaebase",
-      "content_url": "https://github.com/gcol33/taxifydb/releases/download/backend_coverage-2026.11/backend_coverage-94a62c4d2a8b8daaea360079bbcf1e57.vtr"
+      "content_url": "https://github.com/gcol33/taxifydb/releases/download/backend_coverage-2026.11/backend_coverage-6953382c5a7f56deb7cc70dced37cfc9.vtr"
     },
     "mdd": {
       "latest": "2026.08",
@@ -322,15 +322,15 @@
       "content_url": "https://github.com/gcol33/taxifydb/releases/download/lpsn-2026.08/lpsn-b8bc2291be02d86a04f55db8342e3143.vtr"
     },
     "colxr": {
-      "latest": "2026.09",
-      "source_date": "2026-09-25",
-      "full_url": "https://github.com/gcol33/taxifydb/releases/download/colxr-2026.09/colxr.tdcf.vtr",
-      "full_size": 418146834,
-      "full_sha256": "2095525d8f74c66fa2d61d148b31e2de7f2b7f8bf2f3ee4569f744152363ff6d",
-      "content_id": "9daa594224048bcb262e7d90ff98a0e4",
-      "nrow": 8479599,
-      "source_url": "https://api.checklistbank.org/dataset/316441/export.zip?format=DwCA",
-      "content_url": "https://github.com/gcol33/taxifydb/releases/download/colxr-2026.09/colxr-9daa594224048bcb262e7d90ff98a0e4.vtr"
+      "latest": "2026.11",
+      "source_date": "2026-11-20",
+      "full_url": "https://github.com/gcol33/taxifydb/releases/download/colxr-2026.11/colxr.tdcf.vtr",
+      "full_size": 516461049,
+      "full_sha256": "86fe8a3edcb03cdb5b352ad009ef0460f3d2cf94a663cda2d14bf95855a590db",
+      "content_id": "1a3af4a9f00033a6115713078697ad8b",
+      "nrow": 8506650,
+      "source_url": "https://download.checklistbank.org/job/41/41dc260c-88b3-42ae-b6f2-5faa4643cfa0.zip",
+      "content_url": "https://github.com/gcol33/taxifydb/releases/download/colxr-2026.11/colxr-1a3af4a9f00033a6115713078697ad8b.vtr"
     },
     "evc": {
       "latest": "4",

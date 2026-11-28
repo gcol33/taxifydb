@@ -4,7 +4,7 @@
 \alias{download_colxr}
 \title{Download and extract the COL XR Darwin Core Archive}
 \usage{
-download_colxr(dest = tempdir(), key = NULL, verbose = TRUE)
+download_colxr(dest = tempdir(), key = NULL, url = NULL, verbose = TRUE)
 }
 \arguments{
 \item{dest}{Character. Destination directory.}

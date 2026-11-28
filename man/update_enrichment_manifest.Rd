@@ -38,7 +38,7 @@ source it was written for; a stored citation that already names the entry's
 \code{trait_cols} is always taken from the build (\code{\link[=enrichment_trait_cols]{enrichment_trait_cols()}}),
 since the runtime exposes whatever the \code{.vtr} carries. Used when
 writing
-taxify's \code{inst/manifest.json}; left \code{FALSE} for this repo's lean build-side
+taxify's \code{inst/manifest_v3.json}; left \code{FALSE} for this repo's lean build-side
 manifest. A new enrichment's runtime entry is then complete from the build
 alone, with no manual curation step.}
 }

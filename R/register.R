@@ -421,6 +421,18 @@ extract_lpsn_genera <- function(bb_path) {
 }
 
 
+#' Extract genus rows from the EuroSL backbone
+#'
+#' EuroSL carries genus-rank rows with the classification walked from its
+#' parent links onto every row, and a kingdom per row (Plantae for vascular
+#' plants, bryophytes and charophytes, Fungi for lichens, the algae by
+#' phylum).
+#' @noRd
+extract_eurosl_genera <- function(bb_path) {
+  .extract_union_genera(bb_path)
+}
+
+
 #' Extract genus rows from the Index Fungorum backbone
 #'
 #' Fungorum is species-and-below only and the one classification column it
@@ -471,6 +483,7 @@ extract_algaebase_genera <- function(bb_path) {
   mdd         = extract_mdd_genera,
   avilist     = extract_avilist_genera,
   lpsn        = extract_lpsn_genera,
+  eurosl      = extract_eurosl_genera,
   fungorum    = extract_fungorum_genera,
   algaebase   = extract_algaebase_genera
 )
@@ -496,7 +509,7 @@ extract_algaebase_genera <- function(bb_path) {
 #' @noRd
 .register_priority <- function() {
   c("worms", "colxr", "col", "wcvp", "reptiledb", "mdd", "avilist", "lpsn",
-    "gbif", "euromed", "lcvp", "itis", "ncbi", "ott", "wfo",
+    "gbif", "euromed", "eurosl", "lcvp", "itis", "ncbi", "ott", "wfo",
     "fishbase", "sealifebase", "fungorum", "algaebase")
 }
 

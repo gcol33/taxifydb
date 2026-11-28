@@ -333,11 +333,11 @@ test_that("a row with no kingdom cannot fill a family its kingdom disagrees with
 
 # ---- register_backbones() ----
 
-test_that("register_backbones() lists the fixed 19-backend set", {
+test_that("register_backbones() lists the fixed 20-backend set", {
   expect_setequal(register_backbones(), c(
     "wfo", "col", "colxr", "gbif", "itis", "ncbi", "ott", "worms", "euromed",
     "fishbase", "sealifebase", "reptiledb", "lcvp", "wcvp",
-    "mdd", "avilist", "lpsn", "fungorum", "algaebase"
+    "mdd", "avilist", "lpsn", "eurosl", "fungorum", "algaebase"
   ))
 })
 

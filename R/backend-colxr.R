@@ -14,7 +14,8 @@
 #   scientificName is canonical. Authorship sits in its own column and is not
 #   repeated in the name, so no authorship subtraction is needed.
 #
-#   The higher classification arrives denormalized on every row, so the
+#   The higher classification arrives denormalized on every row (when the
+#   export is requested with classification, see colxr_export_job()), so the
 #   parent-tree propagation col_resolve_classification() performs for the Base
 #   Release (which ships those Darwin Core columns empty) has nothing to do.
 #
@@ -165,7 +166,11 @@ download_colxr <- function(dest = tempdir(), key = NULL, verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   if (is.null(key)) key <- colxr_latest_release(verbose = verbose)$key
 
-  url <- colxr_export_url(key)
+  url <- colxr_export_job(key)
+  if (is.null(url)) {
+    stop("Dataset ", key, " has no finished DwCA export with synonyms and ",
+         "classification; colxr_request_export() requests one.", call. = FALSE)
+  }
   if (verbose) {
     message("Downloading COL XR from ChecklistBank (~140 MB)...")
     message(sprintf("  URL: %s", url))
@@ -185,38 +190,51 @@ download_colxr <- function(dest = tempdir(), key = NULL, verbose = TRUE) {
 }
 
 
-#' ChecklistBank export URL for one dataset key
+#' The export job a COL XR build reads
+#'
+#' A whole-dataset DwCA export carries the higher classification (kingdom to
+#' genus) only when it was requested with `classification`; without it the
+#' columns are absent and every row would be built unclassified, as COL26.9 XR
+#' was. Of the dataset's finished exports, the newest whole-dataset DwCA job
+#' with both synonyms and classification is taken, and its own archive is
+#' downloaded rather than the dataset's export URL, which serves whichever
+#' export it last generated.
 #'
 #' @param key Character. ChecklistBank dataset key.
-#' @return The export URL. It redirects to the generated archive, which
-#'   [download_curl_file()] follows.
+#' @param jobs The parsed `result` list of the export listing, or `NULL` to
+#'   read it from ChecklistBank.
+#' @return The job's download URL, or `NULL` when no such job exists.
 #' @noRd
-colxr_export_url <- function(key) {
-  sprintf("%s/dataset/%s/export.zip?format=DwCA", .colxr_api_base, key)
+colxr_export_job <- function(key, jobs = NULL) {
+  if (is.null(jobs)) {
+    url <- sprintf(
+      "%s/export?datasetKey=%s&format=DWCA&status=FINISHED&limit=50",
+      .colxr_api_base, key)
+    res <- tryCatch(curl::curl_fetch_memory(url), error = function(e) NULL)
+    if (is.null(res) || res$status_code != 200L) return(NULL)
+    jobs <- jsonlite::fromJSON(rawToChar(res$content),
+                               simplifyDataFrame = FALSE)$result
+  }
+  ok <- vapply(jobs, function(j) {
+    r <- j$request
+    identical(tolower(r$format %||% ""), "dwca") && isTRUE(r$synonyms) &&
+      isTRUE(r$classification) && is.null(r$root) && is.null(r$taxonID) &&
+      !is.null(j$download)
+  }, logical(1L))
+  if (!any(ok)) return(NULL)
+  jobs <- jobs[ok]
+  created <- vapply(jobs, function(j) j$created %||% "", character(1L))
+  jobs[[order(created, decreasing = TRUE)[[1L]]]]$download
 }
 
 
-#' Whether a ChecklistBank export can be downloaded
-#'
-#' A dataset's export URL serves the archive of a finished export job over the
-#' whole dataset. The URL already redirects while that job is running, so the
-#' job list is read instead: a finished DwCA job with synonyms and no taxon
-#' filter.
+#' Whether a usable COL XR export can be downloaded
 #'
 #' @param key Character. ChecklistBank dataset key.
-#' @return `TRUE` when such a job exists.
+#' @return `TRUE` when [colxr_export_job()] finds a job.
 #' @noRd
 colxr_export_ready <- function(key) {
-  url <- sprintf("%s/export?datasetKey=%s&format=DWCA&status=FINISHED&limit=50",
-                 .colxr_api_base, key)
-  res <- tryCatch(curl::curl_fetch_memory(url), error = function(e) NULL)
-  if (is.null(res) || res$status_code != 200L) return(FALSE)
-  jobs <- jsonlite::fromJSON(rawToChar(res$content),
-                             simplifyDataFrame = FALSE)$result
-  any(vapply(jobs, function(j) {
-    r <- j$request
-    isTRUE(r$synonyms) && is.null(r$root) && is.null(r$taxonID)
-  }, logical(1L)))
+  !is.null(colxr_export_job(key))
 }
 
 
@@ -248,7 +266,8 @@ colxr_request_export <- function(key, poll = 30, timeout = 3600,
 
   h <- curl::new_handle(httpauth = 1L, userpwd = paste0(user, ":", pwd),
                         customrequest = "POST",
-                        postfields = '{"format":"DwCA","synonyms":true}')
+                        postfields = paste0('{"format":"DwCA","synonyms":true,',
+                                            '"classification":true}'))
   curl::handle_setheaders(h, "Content-Type" = "application/json",
                           "Accept" = "application/json")
   res <- curl::curl_fetch_memory(
@@ -335,6 +354,14 @@ normalize_colxr <- function(df, gbif_crosswalk = NULL, publications = NULL,
                             verbose = TRUE) {
   # Strip namespace prefixes (dwc:taxonID -> taxonID, clb:taxGroup -> taxGroup)
   names(df) <- sub("^[a-z]+:", "", names(df))
+
+  # An export requested without classification lacks these columns, and every
+  # row would be written with no kingdom, family or genus.
+  missing <- setdiff(c("kingdom", "family", "genus"), names(df))
+  if (length(missing)) {
+    stop("The COL XR export carries no ", paste(missing, collapse = ", "),
+         " column; it was generated without classification.", call. = FALSE)
+  }
 
   keep <- intersect(c(.colxr_match_cols, .colxr_extra_cols), names(df))
   df <- df[, keep, drop = FALSE]
@@ -653,6 +680,7 @@ build_colxr <- function(output_dir = "output/colxr", version = NULL,
   dir.create(tmp, recursive = TRUE)
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
 
+  export_url <- colxr_export_job(release$key)
   tsv_path <- download_colxr(dest = tmp, key = release$key, verbose = verbose)
 
   # The export inflates to a multi-gigabyte TSV, so it is staged a block at a
@@ -669,7 +697,7 @@ build_colxr <- function(output_dir = "output/colxr", version = NULL,
                                        verbose = FALSE)
                      },
                      verbose = verbose),
-    vtr_path, "colxr", version, colxr_export_url(release$key), release$date,
+    vtr_path, "colxr", version, export_url, release$date,
     synonym_pattern = "SYNONYM|MISAPPLIED",
     meta_extra = c(gbif_key_source = unname(tools::md5sum(gbif_path)),
                    publication_source = unname(tools::md5sum(col_path))),

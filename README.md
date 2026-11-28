@@ -25,7 +25,7 @@ taxifydb when you want to build a file yourself, from a newer snapshot
 or for a source taxify does not host, add a backbone or dataset, or
 republish the hosted files. taxifydb supports:
 
-- **Taxonomic backbones.** 19 backbones, from global checklists to the
+- **Taxonomic backbones.** 20 backbones, from global checklists to the
   authorities of single groups, are built through `build_backend()` and
   share one layout: the name, its identifier, its taxonomic status, the
   family and genus, and the link to the accepted name.

@@ -1,5 +1,34 @@
 # taxifydb (development version)
 
+## EuroSL backbone
+
+* New backbone `eurosl`: EuroSL, the European standard list for biological
+  observation data used by the ESy vegetation expert systems and EIVE
+  (vascular plants and bryophytes from Euro+Med PlantBase, lichens,
+  charophytes and marine algae). `build_eurosl()` reads the release's SQLite
+  file: the `UUID` is the `taxon_id`, the release date comes from the
+  `Version` table, the classification is walked from `parentTaxonID` and kept
+  as `parent_name_usage_id`, and misapplied synonyms (`sensu` / `auct.` not
+  negated by `non`) are dropped (gcol33/taxify#99). EuroSL joins the genus
+  register and backend coverage.
+
+## COL XR export carries the classification again
+
+* `build_colxr()` reads the newest whole-dataset DwC-A export of a release
+  requested with `classification`, from that export job's own archive, and
+  `colxr_request_export()` requests one. COL26.9 XR had only exports without
+  classification, so the current `colxr-2026.09` build carries no kingdom,
+  family or genus on any row; `normalize_colxr()` now stops on such an export
+  (#63). A rebuild of COL XR is still to come.
+
+## Genus register scripts
+
+* `scripts/rebuild_register.R <version>` and `scripts/publish_register.R`
+  replace the dated 2026-09 scripts. Every input is the published build of
+  each backbone, identified by its content id and downloaded when no local
+  copy hashes to it; `<name>=<content_id>` pins a backbone to another build
+  published under its release tag.
+
 ## Freshwater trait vocabulary
 
 * `trait_vocab()` and `trait_crosswalk()` take the vocabulary name as their

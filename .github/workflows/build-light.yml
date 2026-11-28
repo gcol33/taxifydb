@@ -29,6 +29,7 @@ on:
           - mdd
           - avilist
           - lpsn
+          - eurosl
           - evc
           - vegcz
           - wgsrpd
@@ -66,7 +67,7 @@ jobs:
         # vertices, no names), but they publish, version and byte-gate exactly
         # like one, so they build here too. Both read a frozen GeoJSON snapshot,
         # so a run over unchanged input stops at the byte gate and cuts nothing.
-        backend: ${{ github.event.inputs.backend == 'all' && fromJSON('["itis", "ncbi", "ott", "worms", "fishbase", "sealifebase", "reptiledb", "wfo", "wcvp", "lcvp", "fungorum", "algaebase", "euromed", "mdd", "avilist", "lpsn", "evc", "vegcz", "wgsrpd", "meow"]') || fromJSON(format('["{0}"]', github.event.inputs.backend || 'itis')) }}
+        backend: ${{ github.event.inputs.backend == 'all' && fromJSON('["itis", "ncbi", "ott", "worms", "fishbase", "sealifebase", "reptiledb", "wfo", "wcvp", "lcvp", "fungorum", "algaebase", "euromed", "mdd", "avilist", "lpsn", "eurosl", "evc", "vegcz", "wgsrpd", "meow"]') || fromJSON(format('["{0}"]', github.event.inputs.backend || 'itis')) }}
 
     steps:
       - name: Checkout

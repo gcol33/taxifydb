@@ -266,24 +266,24 @@
       "content_url": "https://github.com/gcol33/taxifydb/releases/download/meow-2026.07/meow-3539b85a71307d0af672f4eea4adca95.vtr"
     },
     "genus_register": {
-      "latest": "2026.09",
-      "full_url": "https://github.com/gcol33/taxifydb/releases/download/genus_register-2026.09/genus_register.tdcf.vtr",
-      "full_size": 5872223,
-      "full_sha256": "d0ed3e56ae8e665e809b66911f183efc5a190efe4d7cdf3c3b2e0231947e808f",
-      "content_id": "a267bee9db2caa23ca79bcc26f368fdb",
-      "nrow": 502381,
-      "source_url": "derived from: wfo, col, colxr, gbif, itis, ncbi, ott, worms, euromed, fishbase, sealifebase, reptiledb, lcvp, wcvp, mdd, avilist, lpsn, fungorum, algaebase",
-      "content_url": "https://github.com/gcol33/taxifydb/releases/download/genus_register-2026.09/genus_register-a267bee9db2caa23ca79bcc26f368fdb.vtr"
+      "latest": "2026.11",
+      "full_url": "https://github.com/gcol33/taxifydb/releases/download/genus_register-2026.11/genus_register.tdcf.vtr",
+      "full_size": 5878239,
+      "full_sha256": "d2371690ad339d0d02d6990ea4d63bff490e9c19815806089c0e46b321e2ca75",
+      "content_id": "112c8ae8030685ae2bffbeee0feb7353",
+      "nrow": 502399,
+      "source_url": "derived from: wfo, col, colxr, gbif, itis, ncbi, ott, worms, euromed, fishbase, sealifebase, reptiledb, lcvp, wcvp, mdd, avilist, lpsn, eurosl, fungorum, algaebase",
+      "content_url": "https://github.com/gcol33/taxifydb/releases/download/genus_register-2026.11/genus_register-112c8ae8030685ae2bffbeee0feb7353.vtr"
     },
     "backend_coverage": {
-      "latest": "2026.09",
-      "full_url": "https://github.com/gcol33/taxifydb/releases/download/backend_coverage-2026.09/backend_coverage.tdcf.vtr",
-      "full_size": 5224414,
-      "full_sha256": "f4bce9d5ec64fb4bad2d6a0e7a82478f1da8b14c8ac906434b50799a8938ed0a",
-      "content_id": "d4c745b2dcfe23bc794fb34638484921",
-      "nrow": 1867463,
-      "source_url": "derived from: wfo, col, colxr, gbif, itis, ncbi, ott, worms, euromed, fishbase, sealifebase, reptiledb, lcvp, wcvp, mdd, avilist, lpsn, fungorum, algaebase",
-      "content_url": "https://github.com/gcol33/taxifydb/releases/download/backend_coverage-2026.09/backend_coverage-d4c745b2dcfe23bc794fb34638484921.vtr"
+      "latest": "2026.11",
+      "full_url": "https://github.com/gcol33/taxifydb/releases/download/backend_coverage-2026.11/backend_coverage.tdcf.vtr",
+      "full_size": 5138972,
+      "full_sha256": "845bb5678f2a747c869c9b9fbec06622e40d01278d87dfe85c4ce31753e954d5",
+      "content_id": "94a62c4d2a8b8daaea360079bbcf1e57",
+      "nrow": 1873613,
+      "source_url": "derived from: wfo, col, colxr, gbif, itis, ncbi, ott, worms, euromed, fishbase, sealifebase, reptiledb, lcvp, wcvp, mdd, avilist, lpsn, eurosl, fungorum, algaebase",
+      "content_url": "https://github.com/gcol33/taxifydb/releases/download/backend_coverage-2026.11/backend_coverage-94a62c4d2a8b8daaea360079bbcf1e57.vtr"
     },
     "mdd": {
       "latest": "2026.08",
@@ -353,6 +353,17 @@
       "nrow": 2258,
       "source_url": "https://pladias.cz/en/vegetation/",
       "source_date": "2026-10-12"
+    },
+    "eurosl": {
+      "latest": "2026.11",
+      "full_url": "https://github.com/gcol33/taxifydb/releases/download/eurosl-2026.11/eurosl.tdcf.vtr",
+      "full_size": 13636299,
+      "full_sha256": "b9f463a54fd8e122e3cf655da598707aec2df8e0694dd11f96cdd3bdac0452ed",
+      "content_id": "77ffe30a45c32968fef2b5a021971c7e",
+      "content_url": "https://github.com/gcol33/taxifydb/releases/download/eurosl-2026.11/eurosl-77ffe30a45c32968fef2b5a021971c7e.vtr",
+      "nrow": 157830,
+      "source_url": "https://eurosl.infinitenature.org/EuroSL/latest/EuroSL.sqlite.gz",
+      "source_date": "2026-11-24"
     }
   },
   "enrichments": {

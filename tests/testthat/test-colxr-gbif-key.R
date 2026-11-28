@@ -62,7 +62,8 @@ test_that("normalize_colxr writes gbif_key beside the COL XR identifier", {
   raw <- data.frame(
     taxonID = "4R5YN", taxonomicStatus = "accepted", taxonRank = "species",
     scientificName = "Quercus robur", scientificNameAuthorship = "L.",
-    family = "Fagaceae", genus = "Quercus", stringsAsFactors = FALSE
+    kingdom = "Plantae", family = "Fagaceae", genus = "Quercus",
+    stringsAsFactors = FALSE
   )
   cw <- colxr_gbif_crosswalk(gbif_fixture())
   out <- normalize_colxr(raw, gbif_crosswalk = cw, verbose = FALSE)

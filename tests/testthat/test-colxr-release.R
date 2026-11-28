@@ -59,3 +59,28 @@ test_that("COL XR takes a publication reference only where ID, name and author a
                  NA, NA))
   expect_identical(got$year, c(1867L, NA, NA, NA))
 })
+
+test_that("the export job read is a whole-dataset DwCA with classification", {
+  job <- function(created, classification, synonyms = TRUE, format = "dwca",
+                  root = NULL) {
+    list(created = created, download = paste0("https://dl/", created, ".zip"),
+         request = list(format = format, synonyms = synonyms,
+                        classification = classification, root = root))
+  }
+  jobs <- list(
+    job("2026-10-05", FALSE),
+    job("2026-09-03", TRUE),
+    job("2026-09-01", TRUE),
+    job("2026-10-06", TRUE, format = "coldp"),
+    job("2026-10-07", TRUE, root = "X")
+  )
+  expect_identical(colxr_export_job("1", jobs = jobs),
+                   "https://dl/2026-09-03.zip")
+  expect_null(colxr_export_job("1", jobs = jobs[1L]))
+})
+
+test_that("an export without classification columns stops the build", {
+  df <- data.frame(`dwc:taxonID` = "1", `dwc:scientificName` = "Aa bb",
+                   `dwc:taxonRank` = "species", check.names = FALSE)
+  expect_error(normalize_colxr(df, verbose = FALSE), "without classification")
+})

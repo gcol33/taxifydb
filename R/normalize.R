@@ -26,18 +26,66 @@
 
 #' Year in a publication reference
 #'
-#' The first four-digit year between 1500 and 2099 in the reference
-#' ("Fl. Hautes-Pyrenees 502 (1867).").
+#' The year a reference gives for the publication itself, between 1500 and the
+#' current year. A reference also carries numbers of the same shape (pages,
+#' plates, volumes, the year a journal volume covers), so the year is taken from
+#' where a citation writes it:
+#'
+#' 1. the actual date where a parenthesis sets it apart from the nominal one
+#'    ("(1933 publ. 1934)" is 1934), a name dating from its effective
+#'    publication (ICN Art. 31.1);
+#' 2. the first parenthesis that opens with a year ("Sp. Pl., ed. 4, 3: 1706
+#'    (1803)" is 1803);
+#' 3. a year that ends the reference ("Bot. Mag. 39: t. 1627. 1814");
+#' 4. the first four-digit year standing on its own.
+#'
+#' A range gives its first year. A number after "t." or "p." is a plate or a
+#' page, and so is one after a colon unless it ends the reference ("Nuytsia 34:
+#' 2023"). A parenthesis attached to a volume number holds an issue. In a
+#' reference listing several publications separated by semicolons, the first one
+#' that has a year decides.
 #'
 #' @param ref Character vector of publication references.
 #' @return Integer vector, `NA` where the reference names no year.
 #' @noRd
 reference_year <- function(ref) {
-  ref <- as.character(ref)
-  pat <- "(1[5-9][0-9]{2}|20[0-9]{2})"
+  # Non-ASCII bytes carry no date information; replacing them keeps the match
+  # independent of the encoding a source declares.
+  ref <- iconv(enc2utf8(as.character(ref)), "UTF-8", "ASCII", sub = "-")
+  first <- sub(";.*$", "", ref)
+  out <- .cited_year(first)
+  rest <- which(is.na(out) & !is.na(ref) & first != ref)
+  out[rest] <- .cited_year(ref[rest])
+  out
+}
+
+#' Year of a single citation, by the rules of [reference_year()]
+#' @noRd
+.cited_year <- function(ref) {
+  this_year <- as.integer(format(Sys.Date(), "%Y"))
+  any_year <- sprintf("(?:1[5-9][0-9]{2}|%s)",
+                      paste(seq(2000L, this_year), collapse = "|"))
+  year <- paste0("(", any_year, ")")
+  alone <- "(?<![0-9A-Za-z])(?<!\\bt\\. )(?<!\\bt\\.)(?<![ (]p\\. )(?<![ (]pp\\. )"
+  opening <- "(?<![0-9A-Za-z])\\([^()0-9A-Za-z]{0,3}"
+  patterns <- c(
+    paste0(opening, any_year, "[^()]{0,12}?publ\\.? ?", year),
+    # One digit may follow the year here: a superscript footnote or edition
+    # mark flattened into it ("(19332)").
+    paste0(opening, year, "(?![0-9]{2})"),
+    paste0(alone, year, "[a-z]?(?:[-/]{1,3}[0-9]{2,4})?[^0-9A-Za-z]*$"),
+    paste0(alone, "(?<!:)(?<!: )", year, "(?![0-9])")
+  )
+
   out <- rep(NA_integer_, length(ref))
-  hit <- !is.na(ref) & grepl(pat, ref)
-  out[hit] <- as.integer(regmatches(ref[hit], regexpr(pat, ref[hit])))
+  for (pat in patterns) {
+    todo <- which(is.na(out) & !is.na(ref))
+    m <- regexpr(pat, ref[todo], perl = TRUE)
+    start <- attr(m, "capture.start")[, 1L]
+    hit <- which(m > 0L)
+    out[todo[hit]] <- as.integer(substr(ref[todo[hit]], start[hit],
+                                        start[hit] + 3L))
+  }
   out
 }
 

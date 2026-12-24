@@ -1,5 +1,15 @@
 # taxifydb (development version)
 
+## Publication years are read from where a citation writes them
+
+* The `year` derived from a publication reference is the year in its first
+  parenthesis ("Sp. Pl., ed. 4, 3: 1706 (1803)" is 1803), else the year ending
+  the reference, else the first year standing on its own. The first four-digit
+  number was read before, so a page, a plate, a volume or a year in an article
+  title could take its place. "(1933 publ. 1934)" now gives 1934, the date of
+  effective publication. On the distinct references of WFO 2024-01 and
+  the Catalogue of Life this changes 2.8% and 1.8% of the years.
+
 ## EuroSL backbone
 
 * New backbone `eurosl`: EuroSL, the European standard list for biological

@@ -250,3 +250,41 @@ test_that("resolve_hierarchy walks past an ancestor that has no rank", {
   expect_equal(out$resolved_family, c("Fam", "Fam", "Fam", "Fam"))
   expect_equal(out$resolved_genus, c(NA, NA, "Gen", "Gen"))
 })
+
+test_that("a publication year is not read from a page, plate or volume", {
+  ref <- c(
+    "Sp. Pl., ed. 4, 3: 1706 (1803)",
+    "Numer. List : n. 1672 (1829)",
+    "Stand. Cycl. Hort. 4: 2054. 1916 Described from cultivated material",
+    "Phytologia 1550: 12. 1995",
+    "Icon. Pl. Ind. Orient. [Wight] t. 1892.",
+    "Proc. U.S. Natl. Mus. 47(1952): 361-362. (1914).",
+    "Osten Sacken. 1860. Proc. Acad. Nat. Sci. Philad. 1859: 213",
+    "Nuytsia 34: 2023",
+    "Repert. Spec. Nov. 31: 134 (19332), nom. illeg.",
+    "https://doi.org/10.18942/bunruichiri.KJ00001078133",
+    "in PLoS ONE 13(1): e0190385. 2018.",
+    "Deuve, T. Deux nouveaux Aspidaphaenops UENO, 2006. Bulletin 125: 7. (2020)."
+  )
+  expect_identical(reference_year(ref),
+                   c(1803L, 1829L, 1916L, 1995L, NA, 1914L, 1860L, 2023L,
+                     1933L, NA, 2018L, 2020L))
+})
+
+test_that("a publication year is the effective one, first in a range or list", {
+  ref <- c(
+    "Philipp. J. Sci. 52: 449 (1933 publ. 1934)",
+    "Phil. (1864). Linnaea 33: 211 (1864 publ. 1865).",
+    "Meded. 2: 112 (1916-1917 publ. 1919)",
+    "(1990). Bull. Soc. Linn. Bordeaux 17(3): 159 (\u20191989\u2032).",
+    "Syn. Pl. (1844-1851)",
+    "Descr. Icon. Pl. Hung. 1: 3, t. 3. [1799-1802]",
+    "Cat. Horti 1: 423. 1842 [Jul 1842] ; cf. Mabberley in Taxon 33: 435. 1984",
+    "Lucas, P.H. (1861b) Note. Annales, 8(4), 984. [1860]",
+    "Lam. Fl. Franc.", NA
+  )
+  expect_identical(reference_year(ref),
+                   c(1934L, 1865L, 1919L, 1990L, 1844L, 1799L, 1842L, 1861L, NA, NA))
+  expect_identical(reference_year(character(0)), integer(0))
+  expect_identical(reference_year(c(NA, NA)), c(NA_integer_, NA_integer_))
+})

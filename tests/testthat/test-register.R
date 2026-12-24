@@ -108,6 +108,17 @@ test_that("normalize_kingdom_names() maps NCBI clades to standard kingdoms", {
   )
 })
 
+test_that("normalize_kingdom_names() places every NCBI prokaryote kingdom", {
+  expect_equal(
+    normalize_kingdom_names(c("Methanobacteriati", "Nanobdellati",
+                              "Promethearchaeati", "Thermoproteati")),
+    rep("Archaea", 4L))
+  expect_equal(
+    normalize_kingdom_names(c("Bacillati", "Fusobacteriati", "Pseudomonadati",
+                              "Thermotogati")),
+    rep("Bacteria", 4L))
+})
+
 test_that("normalize_kingdom_names() maps OTT names to standard kingdoms", {
   expect_equal(
     normalize_kingdom_names(c("Archaeplastida", "Chloroplastida")),

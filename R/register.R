@@ -544,10 +544,10 @@ normalize_kingdom_names <- function(kingdom) {
     Pseudomonadati   = "Bacteria",
     Bacillati        = "Bacteria",
     Fusobacteriati   = "Bacteria",
-    Nanobdellati     = "Bacteria",
     Thermotogati     = "Bacteria",
     # Archaea
     Methanobacteriati  = "Archaea",
+    Nanobdellati       = "Archaea",
     Promethearchaeati  = "Archaea",
     Thermoproteati     = "Archaea",
     # Eukaryotes

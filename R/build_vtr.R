@@ -75,7 +75,7 @@ index_backbone_vtr <- function(vtr_path, genus_col = "genus") {
 #' @param source_url Character. URL the source data was downloaded from.
 #' @param n_rows Integer. Row count of the built store.
 #' @param source_date Character or NULL. The source's release date, in a form
-#'   [source_date_from()] returns unchanged. `NULL` only for a store derived
+#'   `source_date_from()` returns unchanged. `NULL` only for a store derived
 #'   from other backbones (the genus register), which has no upstream date.
 #' @param extra Named character vector of further `key=value` lines, or `NULL`.
 #' @return Invisible path to the .meta file.
@@ -148,7 +148,7 @@ read_meta <- function(meta_path) {
 #' Read the build record of a `.vtr`, wherever it is kept
 #'
 #' A `.vtr` in taxifydb's build output carries a `<name>.meta` sidecar
-#' ([read_meta()]); the same file installed by taxify sits beside a
+#' (`read_meta()`); the same file installed by taxify sits beside a
 #' `meta.json` instead. Either is returned in the sidecar's shape. The two
 #' mean different things by `version`: the sidecar's is the version the source
 #' calls itself, taxify's is the release tag. The latter is returned as

@@ -15,7 +15,7 @@ data.frame with canonical_name + LEDA trait columns.
 \description{
 Each LEDA text dump is a query export: an SQL preamble closed by an
 \verb{on <date> .} line, then a \verb{;}-separated table whose first line is the header.
-\code{\link[=.read_leda_table]{.read_leda_table()}} reads that structure, and every output column is taken
+\code{.read_leda_table()} reads that structure, and every output column is taken
 from one named header field of one file, listed in \code{.leda_trait_spec()}. A
 named field missing from its file stops the parse rather than falling back to
 another column.

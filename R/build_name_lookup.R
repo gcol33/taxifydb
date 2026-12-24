@@ -142,7 +142,7 @@ build_name_lookup <- function(bb_path, out_path, verbose = TRUE) {
 #' @return Character vector, lowercased.
 #' @noRd
 .species_of <- function(x) {
-  tolower(sub("^((× ?)?[^ ]+( ×)?( [^ ]+)?).*$", "\\1", trimws(x)))
+  tolower(sub("^((\u00d7 ?)?[^ ]+( \u00d7)?( [^ ]+)?).*$", "\\1", trimws(x)))
 }
 
 

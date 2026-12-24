@@ -28,7 +28,7 @@
 #'   has no `name_lookup.vtr`. Set for production asset builds.
 #' @param reduce_fn Function `(df, group_cols)` collapsing the expanded table to
 #'   one row per accepted name (plus `group_cols`). Defaults to keeping the
-#'   trait-richest row ([.dedup_keep_richest()]); an enrichment whose value is a
+#'   trait-richest row (`.dedup_keep_richest()`); an enrichment whose value is a
 #'   reduction over records (e.g. an earliest first-record year) supplies its
 #'   own so synonyms collapse by that rule, not by row richness.
 #' @param grain `"species"` (default) or `"genus"`; see [resolve_name_map()].

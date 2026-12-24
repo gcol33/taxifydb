@@ -38,7 +38,7 @@
 #' a source that is UTF-8 except for a run of latin1 lines cannot be read
 #' correctly by any one setting: UTF-8 fails on the latin1 lines, latin1 turns
 #' every real UTF-8 sequence into mojibake. The bytes are therefore read raw,
-#' split into lines, and normalized per line by [.to_utf8()] before any
+#' split into lines, and normalized per line by `.to_utf8()` before any
 #' parsing, which decides the encoding for each line on its own evidence.
 #'
 #' @param path Character. File to read.

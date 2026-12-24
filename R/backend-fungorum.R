@@ -98,7 +98,7 @@ read_fungorum <- function(fungorum_dir, verbose = TRUE) {
                     format(nrow(taxon), big.mark = ","),
                     format(nrow(name), big.mark = ","),
                     format(nrow(synonym), big.mark = ",")))
-    message("Building unified frame (Taxon ⋈ Name, Synonym ⋈ Name ⋈ Taxon)...")
+    message("Building unified frame (Taxon \u22c8 Name, Synonym \u22c8 Name \u22c8 Taxon)...")
   }
   df <- fungorum_build_unified(taxon, name, synonym)
 

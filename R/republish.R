@@ -19,7 +19,7 @@
 #' `vectra::write_vtr(compress = .published_vtr_compress)`, keeping the row
 #' groups of the store it came from; compared with that store column by column;
 #' and uploaded under the same release tag with its format-qualified asset name
-#' ([.published_asset_name()]) plus a content-addressed copy. The legacy asset is
+#' (`.published_asset_name()`) plus a content-addressed copy. The legacy asset is
 #' left in place for installs that read the legacy manifest.
 #'
 #' Every finished store writes a record under `work_dir/done/`, so a run that

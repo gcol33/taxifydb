@@ -46,9 +46,10 @@
 .accepted_species_counts <- function(bb_path, by_kingdom) {
   sp <- tryCatch({
     q <- vectra::tbl(bb_path) |>
-      vectra::filter(taxon_rank == "SPECIES" & taxonomic_status == "ACCEPTED")
-    q <- if (by_kingdom) vectra::select(q, genus, kingdom, family) else
-      vectra::select(q, genus)
+      vectra::filter(.data$taxon_rank == "SPECIES" &
+                       .data$taxonomic_status == "ACCEPTED")
+    q <- if (by_kingdom) vectra::select(q, "genus", "kingdom", "family") else
+      vectra::select(q, "genus")
     vectra::collect(q)
   }, error = function(e) NULL)
   if (is.null(sp) || nrow(sp) == 0L) return(NULL)
@@ -98,7 +99,7 @@
 #' @noRd
 .extract_genus_rank <- function(bb_path, kingdom = NULL, ranks = character()) {
   df <- vectra::tbl(bb_path) |>
-    vectra::filter(taxon_rank == "GENUS") |>
+    vectra::filter(.data$taxon_rank == "GENUS") |>
     vectra::collect()
 
   if (nrow(df) == 0L) return(empty_genus_df())
@@ -135,7 +136,7 @@
 #' WFO stores no kingdom, phylum, class or order.
 #'
 #' @param bb_path Character. Path to WFO .vtr file.
-#' @return data.frame, see [.extract_genus_rank()].
+#' @return data.frame, see `.extract_genus_rank()`.
 #' @noRd
 extract_wfo_genera <- function(bb_path) .extract_genus_rank(bb_path)
 
@@ -147,7 +148,7 @@ extract_wfo_genera <- function(bb_path) .extract_genus_rank(bb_path)
 #' columns.
 #'
 #' @param bb_path Character. Path to a COL .vtr file.
-#' @return data.frame, see [.extract_genus_rank()].
+#' @return data.frame, see `.extract_genus_rank()`.
 #' @noRd
 extract_col_genera <- function(bb_path) {
   .extract_genus_rank(bb_path, ranks = c("kingdom", "phylum", "class", "order"))
@@ -161,7 +162,7 @@ extract_col_genera <- function(bb_path) {
 #' which names no kingdom and is read as `NA`.
 #'
 #' @param bb_path Character. Path to GBIF .vtr file.
-#' @return data.frame, see [.extract_genus_rank()].
+#' @return data.frame, see `.extract_genus_rank()`.
 #' @noRd
 extract_gbif_genera <- function(bb_path) {
   out <- .extract_genus_rank(bb_path,
@@ -177,7 +178,7 @@ extract_gbif_genera <- function(bb_path) {
 #' Plants-only, so kingdom is always "Plantae".
 #'
 #' @param bb_path Character. Path to Euro+Med .vtr file.
-#' @return data.frame, see [.extract_genus_rank()].
+#' @return data.frame, see `.extract_genus_rank()`.
 #' @noRd
 extract_euromed_genera <- function(bb_path) {
   .extract_genus_rank(bb_path, kingdom = "Plantae")
@@ -189,7 +190,7 @@ extract_euromed_genera <- function(bb_path) {
 #' ITIS uses unified schema. No kingdom column.
 #'
 #' @param bb_path Character. Path to ITIS .vtr file.
-#' @return data.frame, see [.extract_genus_rank()].
+#' @return data.frame, see `.extract_genus_rank()`.
 #' @noRd
 extract_itis_genera <- function(bb_path) .extract_genus_rank(bb_path)
 
@@ -200,7 +201,7 @@ extract_itis_genera <- function(bb_path) .extract_genus_rank(bb_path)
 #' later via `normalize_kingdom_names()`. Phylum, class and order are not read.
 #'
 #' @param bb_path Character. Path to NCBI .vtr file.
-#' @return data.frame, see [.extract_genus_rank()].
+#' @return data.frame, see `.extract_genus_rank()`.
 #' @noRd
 extract_ncbi_genera <- function(bb_path) {
   .extract_genus_rank(bb_path, ranks = "kingdom")
@@ -212,7 +213,7 @@ extract_ncbi_genera <- function(bb_path) {
 #' OTT uses unified schema. Kingdom column exists, populated for ~2% of genera.
 #'
 #' @param bb_path Character. Path to OTT .vtr file.
-#' @return data.frame, see [.extract_genus_rank()].
+#' @return data.frame, see `.extract_genus_rank()`.
 #' @noRd
 extract_ott_genera <- function(bb_path) {
   .extract_genus_rank(bb_path, ranks = "kingdom")
@@ -224,7 +225,7 @@ extract_ott_genera <- function(bb_path) {
 #' WoRMS has fully denormalized classification: kingdom, phylum, class, order.
 #'
 #' @param bb_path Character. Path to WoRMS .vtr file.
-#' @return data.frame, see [.extract_genus_rank()].
+#' @return data.frame, see `.extract_genus_rank()`.
 #' @noRd
 extract_worms_genera <- function(bb_path) {
   .extract_genus_rank(bb_path, ranks = c("kingdom", "phylum", "class", "order"))
@@ -257,8 +258,8 @@ empty_genus_df <- function() {
 #' @noRd
 .extract_species_derived_genera <- function(bb_path) {
   df <- vectra::tbl(bb_path) |>
-    vectra::filter(taxon_rank == "SPECIES" &
-                     taxonomic_status == "ACCEPTED") |>
+    vectra::filter(.data$taxon_rank == "SPECIES" &
+                     .data$taxonomic_status == "ACCEPTED") |>
     vectra::collect()
 
   if (nrow(df) == 0L) return(empty_genus_df())
@@ -314,13 +315,14 @@ extract_reptiledb_genera <- function(bb_path) {
 
   gr <- tryCatch(
     vectra::tbl(bb_path) |>
-      vectra::filter(taxon_rank == "GENUS") |>
+      vectra::filter(.data$taxon_rank == "GENUS") |>
       vectra::collect(),
     error = function(e) NULL
   )
   sp <- tryCatch(
     vectra::tbl(bb_path) |>
-      vectra::filter(taxon_rank == "SPECIES" & taxonomic_status == "ACCEPTED") |>
+      vectra::filter(.data$taxon_rank == "SPECIES" &
+                       .data$taxonomic_status == "ACCEPTED") |>
       vectra::collect(),
     error = function(e) NULL
   )
@@ -414,7 +416,7 @@ extract_avilist_genera <- function(bb_path) {
 #' LPSN carries more genus-rank rows than the accepted species imply, since a
 #' validly published genus need not have an accepted species in the list, so
 #' the union keeps both. Kingdom is LPSN's domain (Bacteria / Archaea), which
-#' is already the form [normalize_kingdom_names()] produces for prokaryotes.
+#' is already the form `normalize_kingdom_names()` produces for prokaryotes.
 #' @noRd
 extract_lpsn_genera <- function(bb_path) {
   .extract_union_genera(bb_path)
@@ -503,8 +505,8 @@ extract_algaebase_genera <- function(bb_path) {
 #' family is the only rank they record, and neither has a single correct
 #' kingdom to offer.
 #'
-#' Must name every backbone in [.register_extractors]; the guard in
-#' [resolve_genus_classification()] fails loudly rather than let a newly
+#' Must name every backbone in `.register_extractors`; the guard in
+#' `resolve_genus_classification()` fails loudly rather than let a newly
 #' registered extractor be dropped in silence.
 #' @noRd
 .register_priority <- function() {
@@ -639,12 +641,12 @@ infer_kingdom_from_family <- function(resolved) {
 #'
 #' Merges genera from multiple backends. The kingdom is read from accepted
 #' rows before provisional ones and synonyms, then from the kingdom with the
-#' most accepted species, then in [.register_priority()] order. Phylum, class,
+#' most accepted species, then in `.register_priority()` order. Phylum, class,
 #' order and family are each the first value in priority order among the rows
 #' agreeing with that kingdom (or recording none).
 #'
 #' @param genera_list Named list of data.frames in the extractor schema
-#'   ([empty_genus_df()]); `status` and `n_species` may be absent.
+#'   (`empty_genus_df()`); `status` and `n_species` may be absent.
 #'   Names should be backend identifiers (e.g., "col", "gbif", "wfo").
 #' @return data.frame with one row per genus: genus, kingdom, multi_kingdom,
 #'   phylum, class, order, family. `multi_kingdom` is `TRUE` where accepted

@@ -7,7 +7,8 @@
 normalize_gbif(df, higher, counts = NULL, verbose = TRUE)
 }
 \arguments{
-\item{df}{A data.frame of raw GBIF rows, named by \link{.gbif_col_names}.}
+\item{df}{A data.frame of raw GBIF rows, carrying the 30 positional columns of
+GBIF's headerless \code{simple.txt} under the names in \code{.gbif_col_names}.}
 
 \item{higher}{Named character vector of canonical names by id, from
 \code{\link[=gbif_higher_lookup]{gbif_higher_lookup()}}.}

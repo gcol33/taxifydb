@@ -69,7 +69,7 @@ source_date_from <- function(x) {
 
 #' A release read from one source date: its version and its `source_date`
 #'
-#' @param x Anything [source_date_from()] and [release_version_from_date()]
+#' @param x Anything `source_date_from()` and `release_version_from_date()`
 #'   both accept.
 #' @return A list with `version` (`YYYY.MM` or `YYYY`) and `date`.
 #' @noRd

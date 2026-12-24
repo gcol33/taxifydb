@@ -21,6 +21,6 @@ Path to the downloaded file.
 }
 \description{
 Resolves the newest version of a Dryad dataset DOI to a data file matching
-\code{file_pattern}, then downloads it through \code{\link[=.anubis_fetch]{.anubis_fetch()}}. Cached: skips the
+\code{file_pattern}, then downloads it through \code{.anubis_fetch()}. Cached: skips the
 download if \code{dest_dir/filename} already exists and is non-empty.
 }

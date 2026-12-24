@@ -161,7 +161,7 @@ trait_crosswalk <- function(scheme, enrichment = NULL) {
 #' gets: its trait concept (and identifier where the vocabulary has one apart
 #' from the key), the unit of a numeric column, and for a categorical column a
 #' `values` map from each raw value to its concept. Returns `NULL` when the
-#' enrichment has no crosswalk rows, so [drop_empty_fields()] omits the field.
+#' enrichment has no crosswalk rows, so `drop_empty_fields()` omits the field.
 #'
 #' @param scheme Character. Vocabulary name.
 #' @param name Character. Enrichment identifier.

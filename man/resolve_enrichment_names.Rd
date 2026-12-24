@@ -37,7 +37,7 @@ has no \code{name_lookup.vtr}. Set for production asset builds.}
 
 \item{reduce_fn}{Function \verb{(df, group_cols)} collapsing the expanded table to
 one row per accepted name (plus \code{group_cols}). Defaults to keeping the
-trait-richest row (\code{\link[=.dedup_keep_richest]{.dedup_keep_richest()}}); an enrichment whose value is a
+trait-richest row (\code{.dedup_keep_richest()}); an enrichment whose value is a
 reduction over records (e.g. an earliest first-record year) supplies its
 own so synonyms collapse by that rule, not by row richness.}
 

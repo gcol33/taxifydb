@@ -8,15 +8,15 @@
 #'
 #' Every location maps to the country it lies in, so a sub-national region
 #' carries its parent country here; whether it is keyed on that country or on
-#' its own name is decided by [.seebens_subnational].
+#' its own name is decided by `.seebens_subnational`.
 #' Multi-country entries (e.g., "USACanada") are mapped to NA and dropped.
 #' @noRd
 .seebens_region_map <- c(
   "Aegean" = "GR",
   "Afghanistan" = "AF",
   "Aland Islands" = "AX",
-  "Åland" = "AX",
-  "Åland Islands" = "AX",
+  "\u00c5land" = "AX",
+  "\u00c5land Islands" = "AX",
   "Alaska" = "US",
   "Albania" = "AL",
   "Algeria" = "DZ",
@@ -431,11 +431,11 @@
 #'
 #' A location that is a whole country is keyed on its ISO 3166-1 alpha-2 code,
 #' the vocabulary the other country-grouped enrichments use; a sub-national
-#' location ([.seebens_subnational]) is keyed on its own name, so its records
+#' location (`.seebens_subnational`) is keyed on its own name, so its records
 #' never stand in for the country's.
 #'
 #' @param x Character vector of location names.
-#' @return Character vector of group keys; `NA` where [.seebens_country_code()]
+#' @return Character vector of group keys; `NA` where `.seebens_country_code()`
 #'   is `NA`.
 #' @noRd
 .seebens_location_key <- function(x) {
@@ -459,8 +459,8 @@
 #'
 #' Built once per session per map. Two wordings that fold to the same key must
 #' agree on the value, or the map is ambiguous and the fold is unsafe for it.
-#' @param which `"country"` for [.seebens_region_map], `"subnational"` for
-#'   [.seebens_subnational].
+#' @param which `"country"` for `.seebens_region_map`, `"subnational"` for
+#'   `.seebens_subnational`.
 #' @noRd
 .seebens_region_lookup <- local({
   cached <- list()
@@ -531,7 +531,7 @@
 #' location. The release's locations are non-overlapping: countries, and
 #' islands or other parts of a country recorded as regions of their own. A
 #' location that is a whole country is keyed on its ISO 3166-1 alpha-2 code and
-#' a sub-national one on its own name ([.seebens_location_key()]), in the
+#' a sub-national one on its own name (`.seebens_location_key()`), in the
 #' `location` column; `country_code` carries the ISO code of the country every
 #' location lies in, so a roll-up to countries is an explicit choice made on
 #' that column. Folding the parts into their country would date the country's
@@ -555,10 +555,10 @@
 #' `alien_first_record_status`, since the remaining columns are reduced over
 #' every record for the pair and a status reduced that way would describe some
 #' record other than the one the year came from. The same earliest-wins
-#' reduction ([.keep_earliest_first_record()]) runs again after cross-backbone
+#' reduction (`.keep_earliest_first_record()`) runs again after cross-backbone
 #' name resolution, at the accepted-species grain, so synonyms collapsing onto
 #' one concept take its earliest observed year rather than an arbitrary one.
-#' The two convention markers ([.alien_first_record_sentinels]) are dropped to
+#' The two convention markers (`.alien_first_record_sentinels`) are dropped to
 #' `NA` here so neither can win that reduction or be served as a year.
 #'
 #' @param path Character. Path to the `FirstRecords` dataset CSV.

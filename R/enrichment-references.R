@@ -163,7 +163,7 @@ attach_references <- function(df, references) {
 
 #' Wrap a row-selecting reducer so provenance columns do not count as traits
 #'
-#' [.dedup_keep_richest()] keeps the row carrying the most non-missing trait
+#' `.dedup_keep_richest()` keeps the row carrying the most non-missing trait
 #' cells. A provenance cell is present exactly where its value is, so counting
 #' it would weigh a row by its number of value columns a second time and could
 #' change which row wins. The wrapper ranks rows on everything else and returns

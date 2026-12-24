@@ -18,7 +18,7 @@ Reads the public dataset table and reduces it to one row per species x
 location. The release's locations are non-overlapping: countries, and
 islands or other parts of a country recorded as regions of their own. A
 location that is a whole country is keyed on its ISO 3166-1 alpha-2 code and
-a sub-national one on its own name (\code{\link[=.seebens_location_key]{.seebens_location_key()}}), in the
+a sub-national one on its own name (\code{.seebens_location_key()}), in the
 \code{location} column; \code{country_code} carries the ISO code of the country every
 location lies in, so a roll-up to countries is an explicit choice made on
 that column. Folding the parts into their country would date the country's
@@ -43,9 +43,9 @@ record's own status is published beside its year as
 \code{alien_first_record_status}, since the remaining columns are reduced over
 every record for the pair and a status reduced that way would describe some
 record other than the one the year came from. The same earliest-wins
-reduction (\code{\link[=.keep_earliest_first_record]{.keep_earliest_first_record()}}) runs again after cross-backbone
+reduction (\code{.keep_earliest_first_record()}) runs again after cross-backbone
 name resolution, at the accepted-species grain, so synonyms collapsing onto
 one concept take its earliest observed year rather than an arbitrary one.
-The two convention markers (\link{.alien_first_record_sentinels}) are dropped to
+The two convention markers (\code{.alien_first_record_sentinels}) are dropped to
 \code{NA} here so neither can win that reduction or be served as a year.
 }

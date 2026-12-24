@@ -324,7 +324,7 @@ download_gbif_api_pages <- function(base_url, params, limit = 1000L,
 #' Download a Dryad data file (handles the Anubis bot challenge)
 #'
 #' Resolves the newest version of a Dryad dataset DOI to a data file matching
-#' `file_pattern`, then downloads it through [.anubis_fetch()]. Cached: skips the
+#' `file_pattern`, then downloads it through `.anubis_fetch()`. Cached: skips the
 #' download if `dest_dir/filename` already exists and is non-empty.
 #'
 #' @param doi Character. Dryad dataset DOI (e.g. `"10.5061/dryad.1cv08"`).

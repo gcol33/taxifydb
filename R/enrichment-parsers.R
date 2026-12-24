@@ -535,7 +535,7 @@ parse_fishmorph <- function(path) {
 #'
 #' Each LEDA text dump is a query export: an SQL preamble closed by an
 #' `on <date> .` line, then a `;`-separated table whose first line is the header.
-#' [.read_leda_table()] reads that structure, and every output column is taken
+#' `.read_leda_table()` reads that structure, and every output column is taken
 #' from one named header field of one file, listed in `.leda_trait_spec()`. A
 #' named field missing from its file stops the parse rather than falling back to
 #' another column.

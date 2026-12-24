@@ -20,7 +20,7 @@ columns itself.
 A plain export generated without \code{classification} carries no kingdom-to-genus
 columns, but every usage keeps its \code{parentNameUsageID} and COL XR keeps the
 Base Release's tree, so the ranks are propagated down the tree as for the
-Base Release (\code{\link[=col_resolve_classification]{col_resolve_classification()}}). A usage whose own chain gives
+Base Release (\code{col_resolve_classification()}). A usage whose own chain gives
 no kingdom (a synonym) takes its accepted usage's ranks. The genus is the
 export's \code{genericName}, else the first word of a name of more than one word
 or at genus rank.

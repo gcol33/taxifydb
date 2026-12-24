@@ -692,10 +692,10 @@ parse_eupolltrait <- function(path) {
 # (U+2013), and leaves stray double/trailing spaces. Map them to <=, >=, - and
 # collapse whitespace so downstream stays ASCII and joins on clean values.
 .ascii_bin_label <- function(x) {
-  x <- gsub("≤", "<=", x, fixed = TRUE)
-  x <- gsub("≥", ">=", x, fixed = TRUE)
-  x <- gsub("–", "-", x, fixed = TRUE)
-  x <- gsub("—", "-", x, fixed = TRUE)
+  x <- gsub("\u2264", "<=", x, fixed = TRUE)
+  x <- gsub("\u2265", ">=", x, fixed = TRUE)
+  x <- gsub("\u2013", "-", x, fixed = TRUE)
+  x <- gsub("\u2014", "-", x, fixed = TRUE)
   x <- gsub("[[:space:]]+", " ", x)
   trimws(x)
 }

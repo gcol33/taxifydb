@@ -245,7 +245,7 @@ colxr_export_job <- function(key, jobs = NULL) {
 #' Whether a usable COL XR export can be downloaded
 #'
 #' @param key Character. ChecklistBank dataset key.
-#' @return `TRUE` when [colxr_export_job()] finds a job.
+#' @return `TRUE` when `colxr_export_job()` finds a job.
 #' @noRd
 colxr_export_ready <- function(key) {
   !is.null(colxr_export_job(key))
@@ -257,7 +257,7 @@ colxr_export_ready <- function(key) {
 #' A plain export generated without `classification` carries no kingdom-to-genus
 #' columns, but every usage keeps its `parentNameUsageID` and COL XR keeps the
 #' Base Release's tree, so the ranks are propagated down the tree as for the
-#' Base Release ([col_resolve_classification()]). A usage whose own chain gives
+#' Base Release (`col_resolve_classification()`). A usage whose own chain gives
 #' no kingdom (a synonym) takes its accepted usage's ranks. The genus is the
 #' export's `genericName`, else the first word of a name of more than one word
 #' or at genus rank.
@@ -580,8 +580,8 @@ colxr_gbif_crosswalk <- function(gbif_path) {
   }
   g <- vectra::collect(vectra::select(
     vectra::tbl(gbif_path),
-    taxon_id, canonical_name, authorship, taxon_rank, is_synonym,
-    accepted_taxon_id
+    "taxon_id", "canonical_name", "authorship", "taxon_rank", "is_synonym",
+    "accepted_taxon_id"
   ))
   g <- g[!is.na(g$canonical_name) & !is.na(g$taxon_id), , drop = FALSE]
   g$key <- ifelse(g$is_synonym %in% TRUE & !is.na(g$accepted_taxon_id),

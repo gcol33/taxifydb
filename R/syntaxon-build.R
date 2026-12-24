@@ -112,7 +112,7 @@ syntaxon_backbone_rows <- function(units, syn, code_col, backbone) {
 
 #' Key, embed and write a syntaxon backbone
 #'
-#' @param df Rows from [syntaxon_backbone_rows()].
+#' @param df Rows from `syntaxon_backbone_rows()`.
 #' @param output_dir,backbone,version,source_url,source_date,extra As for
 #'   [build_vtr()].
 #' @return Path to the `.vtr` (invisibly).

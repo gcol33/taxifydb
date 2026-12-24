@@ -104,7 +104,8 @@ read_gbif <- function(gz_path, counts = NULL, verbose = TRUE) {
 #' supplied, which is the whole reason that lookup is a separate argument: the
 #' `*_key` columns point at rows anywhere in the file.
 #'
-#' @param df A data.frame of raw GBIF rows, named by [.gbif_col_names].
+#' @param df A data.frame of raw GBIF rows, carrying the 30 positional columns of
+#'   GBIF's headerless `simple.txt` under the names in `.gbif_col_names`.
 #' @param higher Named character vector of canonical names by id, from
 #'   [gbif_higher_lookup()].
 #' @param counts Named numeric vector of occurrence counts by taxon key, from
@@ -263,7 +264,7 @@ build_gbif <- function(output_dir = "output/gbif", version = NULL,
 #' @param id Vector of row identifiers.
 #' @param canonical_name Character vector of canonical names.
 #' @return A named character vector of names by id.
-#' @noRd
+#' @export
 gbif_higher_lookup <- function(id, canonical_name) {
   stats::setNames(canonical_name, as.character(id))
 }

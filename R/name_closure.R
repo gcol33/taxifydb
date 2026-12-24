@@ -61,17 +61,11 @@
   }
   have_k <- "kingdom" %in% schema
   sel <- c("key_ci", "accepted_name", "n_species", if (have_k) "kingdom")
-  out <- if (identical(column, "key_ci")) {
-    vectra::tbl(p) |>
-      vectra::filter(key_ci %in% values) |>
-      vectra::select(!!!lapply(sel, as.name)) |>
-      vectra::collect()
-  } else {
-    vectra::tbl(p) |>
-      vectra::filter(accepted_name %in% values) |>
-      vectra::select(!!!lapply(sel, as.name)) |>
-      vectra::collect()
-  }
+  column <- match.arg(column, c("key_ci", "accepted_name"))
+  out <- vectra::tbl(p) |>
+    vectra::filter(.data[[column]] %in% values) |>
+    vectra::select(!!!lapply(sel, as.name)) |>
+    vectra::collect()
   # rep() rather than a scalar: a lookup that matched nothing is a 0-row frame,
   # and assigning a length-1 value to it errors.
   if (!have_k) out$kingdom <- rep(NA_character_, nrow(out))
@@ -175,9 +169,9 @@
 
 #' Do two species parts name one species?
 #'
-#' `TRUE` when the species parts ([.species_of()]) are equal, `FALSE` when they
+#' `TRUE` when the species parts (`.species_of()`) are equal, `FALSE` when they
 #' name two species, and `NA` when they are two spellings of one epithet in one
-#' genus ([.epithet_stem()]): a gender ending (`maschalogenus` /
+#' genus (`.epithet_stem()`): a gender ending (`maschalogenus` /
 #' `maschalogena`), a Latin orthographic variant (`massalongi` / `massalongoi`,
 #' `arnoldi` / `arnoldii`, `haldanianum` / `haldaneanum`) or a hybrid sign
 #' (`aurantium` / `× aurantium`). Backbones carry such respellings as separate
@@ -213,7 +207,7 @@
 #' @return Character vector of stems.
 #' @noRd
 .epithet_stem <- function(x) {
-  x <- trimws(gsub("×", "", x, fixed = TRUE))
+  x <- trimws(gsub("\u00d7", "", x, fixed = TRUE))
   x <- gsub("ae|oe", "i", x)
   x <- chartr("y", "i", x)
   x <- gsub("ph", "f", x, fixed = TRUE)
@@ -237,7 +231,7 @@
 #' `acer negundo f. crispum -> Acer pseudoplatanus`, and *Pinus strobus* reached
 #' *Tsuga canadensis* through its `tsuga canadensis f. fastigiata`.
 #'
-#' Placements are compared on the species part ([.species_agreement()]), so a
+#' Placements are compared on the species part (`.species_agreement()`), so a
 #' backbone filing the key under the autonym of the input's species votes with
 #' it, one filing it under a respelling of that species abstains, and each
 #' backbone counts once per side. An even split is not a contradiction: one
@@ -246,7 +240,7 @@
 #'
 #' @param bridged data.frame of `input_name`, `key_ci`, `kept_name`.
 #' @param f2 Re-forward edges carrying `backbone`: every placement of each key
-#'   inside the source's kingdom ([.in_kingdom_edges()]).
+#'   inside the source's kingdom (`.in_kingdom_edges()`).
 #' @param direct The forward image, `input_name`, `accepted_name`.
 #' @param verbose Logical.
 #' @return `bridged` without the rows whose entry is outvoted.
@@ -317,7 +311,7 @@
 #'
 #' So each backbone that resolves both the input's key and the target's key
 #' casts one vote: for the mapping when the two land in one species, against it
-#' when they land in two ([.species_agreement()]). A backbone holding only one
+#' when they land in two (`.species_agreement()`). A backbone holding only one
 #' of the names, recording a key under two species, or landing them on two
 #' spellings of one epithet, casts none. The
 #' mapping is refused when the votes against outnumber the votes for. A source
@@ -337,7 +331,7 @@
 #' @param input_edges Forward edges of the input keys: `input_name`,
 #'   `accepted_name`, `backbone`, inside the source's kingdom.
 #' @param lookup_paths Named character vector of lookup `.vtr` paths.
-#' @param kingdom Character vector or `NULL`; see [.in_kingdom_edges()].
+#' @param kingdom Character vector or `NULL`; see `.in_kingdom_edges()`.
 #' @param reached Logical. The targets were reached by the hop rather than by
 #'   resolving the source name, so a target no backbone places in a single
 #'   species is refused.
@@ -402,7 +396,7 @@
 #' Map source names to the accepted names every backbone can return for them
 #'
 #' One forward pass (the pre-existing behaviour) plus, when `reverse_hop` is
-#' `TRUE`, the two arms of [.hop_targets()]. See the file header for why the
+#' `TRUE`, the two arms of `.hop_targets()`. See the file header for why the
 #' hop stops there.
 #'
 #' @param unique_names Character vector of distinct source names.

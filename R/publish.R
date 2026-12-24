@@ -446,14 +446,15 @@ publish_enrichment_release <- function(version, vtr_paths,
 
 #' Count rows in a .vtr file
 #'
+#' Read from the count the store keeps in its row-group index, so no row is
+#' scanned and a store holding no rows counts as 0.
+#'
 #' @param vtr_path Character.
-#' @return Integer.
+#' @return Integer, or a double for a store with more rows than an integer
+#'   holds.
 #' @export
 count_vtr_rows <- function(vtr_path) {
-  agg <- vectra::tbl(vtr_path) |>
-    vectra::summarize(n = vectra::n()) |>
-    vectra::collect()
-  as.integer(agg$n)
+  nrow(vectra::tbl(vtr_path))
 }
 
 

@@ -10,8 +10,10 @@ count_vtr_rows(vtr_path)
 \item{vtr_path}{Character.}
 }
 \value{
-Integer.
+Integer, or a double for a store with more rows than an integer
+holds.
 }
 \description{
-Count rows in a .vtr file
+Read from the count the store keeps in its row-group index, so no row is
+scanned and a store holding no rows counts as 0.
 }

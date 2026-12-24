@@ -265,3 +265,15 @@ test_that("a failed upload stops the publish", {
                                      notes = "n")),
     "gh release upload failed for wfo-2026.09")
 })
+
+
+test_that("count_vtr_rows() reads the stored row count, zero included", {
+  dir <- withr::local_tempdir()
+  full <- file.path(dir, "full.vtr")
+  vectra::write_vtr(data.frame(x = 1:7), full)
+  expect_identical(count_vtr_rows(full), 7L)
+
+  empty <- file.path(dir, "empty.vtr")
+  vectra::write_vtr(data.frame(x = integer(0)), empty)
+  expect_identical(count_vtr_rows(empty), 0L)
+})

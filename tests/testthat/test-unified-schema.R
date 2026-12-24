@@ -225,3 +225,28 @@ test_that("every source's publication reference lands in name_published_in with 
                                      "gen", "ep")], cm)
   expect_false(any(c("year", "name_published_in") %in% names(plain)))
 })
+
+test_that("normalize_backbone returns the schema for a source with no rows", {
+  df <- data.frame(id = character(0), nm = character(0), rk = character(0),
+                   st = character(0), acc = character(0), fam = character(0),
+                   gen = character(0), ep = character(0),
+                   stringsAsFactors = FALSE)
+  cm <- list(taxon_id = "id", canonical_name = "nm", taxon_rank = "rk",
+             taxonomic_status = "st", accepted_name_usage_id = "acc",
+             family = "fam", genus = "gen", specific_epithet = "ep")
+  out <- normalize_backbone(df, cm)
+  expect_equal(nrow(out), 0L)
+  expect_true(all(c(names(cm), "authorship", "infraspecific_epithet") %in%
+                    names(out)))
+})
+
+test_that("resolve_hierarchy walks past an ancestor that has no rank", {
+  df <- data.frame(id = c("1", "2", "3", "4"),
+                   parent_id = c(NA, "1", "2", "3"),
+                   rank = c("family", NA, "genus", "species"),
+                   name = c("Fam", "Unranked", "Gen", "Gen sp"),
+                   stringsAsFactors = FALSE)
+  out <- resolve_hierarchy(df)
+  expect_equal(out$resolved_family, c("Fam", "Fam", "Fam", "Fam"))
+  expect_equal(out$resolved_genus, c(NA, NA, "Gen", "Gen"))
+})

@@ -81,10 +81,10 @@ normalize_backbone <- function(df, col_map, extra_cols = NULL) {
   out <- as.data.frame(col_list, stringsAsFactors = FALSE)
 
   if (!"authorship" %in% names(out)) {
-    out$authorship <- NA_character_
+    out$authorship <- rep(NA_character_, n)
   }
   if (!"infraspecific_epithet" %in% names(out)) {
-    out$infraspecific_epithet <- NA_character_
+    out$infraspecific_epithet <- rep(NA_character_, n)
   }
 
   out$taxon_rank <- toupper(trimws(out$taxon_rank))
@@ -241,8 +241,10 @@ resolve_hierarchy <- function(df, target_ranks = c("family", "genus"),
       if (!any(needs_resolution)) next
       all_resolved <- FALSE
 
+      # %in% rather than ==: an ancestor without a rank is not a match, and an
+      # NA here would become an NA subscript in the assignment below.
       parent_rank <- tolower(df$rank[current_parent[needs_resolution]])
-      is_match <- parent_rank == rank
+      is_match <- parent_rank %in% rank
       match_idx <- which(needs_resolution)[is_match]
 
       if (length(match_idx) > 0L) {

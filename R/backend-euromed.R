@@ -83,26 +83,6 @@ download_euromed <- function(dest = tempdir(), local_dir = NULL,
   }, character(1L))
 }
 
-# Epithets parsed from the canonical name (which carries the infraspecific
-# markers, e.g. "Euphorbia helioscopia subsp. helioscopioides").
-.euromed_epithets <- function(canonical) {
-  words <- strsplit(canonical, "\\s+")
-  rank_markers <- .infraspecific_markers
-  specific <- vapply(words, function(w) {
-    if (length(w) >= 2L) w[[2L]] else NA_character_
-  }, character(1L))
-  infra <- vapply(words, function(w) {
-    if (length(w) < 3L) return(NA_character_)
-    marker_pos <- which(w %in% rank_markers)
-    if (length(marker_pos) > 0L && marker_pos[[1L]] < length(w)) {
-      w[[marker_pos[[1L]] + 1L]]
-    } else {
-      w[[3L]]
-    }
-  }, character(1L))
-  list(specific = specific, infraspecific = infra)
-}
-
 # genus name -> family name, from the genus/suprageneric treeIndex paths. Each
 # node's own id is the last "#NNN#" segment of its treeIndex; a genus inherits
 # the family whose own id appears among its treeIndex ancestors.
@@ -197,7 +177,8 @@ read_euromed <- function(jsonl_path, nodes_path, verbose = TRUE) {
   # ---- authorship, epithets, family ----
   all_rows$authorship <- .euromed_authorship(all_rows$fullname,
                                              all_rows$canonical_name)
-  ep <- .euromed_epithets(all_rows$canonical_name)
+  ep <- rank_epithets(all_rows$canonical_name, all_rows$taxon_rank,
+                      all_rows$genus)
   all_rows$specific_epithet <- ep$specific
   all_rows$infraspecific_epithet <- ep$infraspecific
 

@@ -4,7 +4,7 @@
 \alias{resolve_hierarchy}
 \title{Resolve family/genus by walking a parent-child hierarchy}
 \usage{
-resolve_hierarchy(df, target_ranks = c("family", "genus"), max_depth = 20L)
+resolve_hierarchy(df, target_ranks = c("family", "genus"), max_depth = 100L)
 }
 \arguments{
 \item{df}{A data.frame with columns \code{id}, \code{parent_id}, \code{rank}, \code{name}.}
@@ -12,11 +12,12 @@ resolve_hierarchy(df, target_ranks = c("family", "genus"), max_depth = 20L)
 \item{target_ranks}{Character vector of ranks to resolve (e.g.,
 \code{c("family", "genus")}).}
 
-\item{max_depth}{Maximum number of hops (default 20).}
+\item{max_depth}{Maximum number of hops. The walk ends earlier once no row
+has an ancestor left to visit.}
 }
 \value{
-The input data.frame with new columns named after target_ranks,
-containing the resolved ancestor name at that rank.
+The input data.frame with one new column \verb{resolved_<rank>} per target
+rank, containing the resolved ancestor name at that rank.
 }
 \description{
 Many backends (ITIS, NCBI, OTT) store taxonomy as a parent-child tree

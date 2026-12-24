@@ -293,12 +293,14 @@ algaebase_normalize <- function(df, verbose = TRUE) {
   acc_id <- ifelse(is_synonym, df$accepted_id, NA_character_)
 
   family <- df$cls_family
-  family[rank_lower == "family"] <- df$canonical_name[rank_lower == "family"]
+  is_family <- rank_lower %in% "family"
+  family[is_family] <- df$canonical_name[is_family]
 
   # Prefer the parsed name's `genus` field; fall back to classification trail
   genus <- ifelse(is.na(df$name_genus) | !nzchar(df$name_genus),
                   df$cls_genus, df$name_genus)
-  genus[rank_lower == "genus"] <- df$canonical_name[rank_lower == "genus"]
+  is_genus <- rank_lower %in% "genus"
+  genus[is_genus] <- df$canonical_name[is_genus]
 
   species_ranks <- c("species", "subspecies", "variety", "varietas",
                      "form", "forma", "infraspecies",

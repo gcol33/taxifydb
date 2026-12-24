@@ -1,5 +1,25 @@
 # taxifydb (development version)
 
+## Lineage and epithets in the backbones
+
+* `read_ncbi()` and `read_ott()` read family, genus and kingdom on the whole
+  source tree and filter afterwards. A species below a clade, a species group or
+  an "unclassified" node lost its lineage: in the published NCBI table 61% of the
+  species had no family and 98% no kingdom, against 10% and 5% now.
+* An NCBI or OTT synonym stands in the genus its own name opens with. NCBI
+  epithets are read only from names that open with their genus, without
+  authorship, and "sp." is no epithet.
+* Epithets are given only to names at species rank and below, in COL XR,
+  Euro+Med, ITIS, NCBI and OTT. A section or subgenus carried "sect." or
+  "(Abaridius)" as its specific epithet. OTT now carries infraspecific epithets,
+  and WoRMS stores them without the rank marker ("nigra", not "var. nigra").
+* FishBase and SeaLifeBase trinomials carry their infraspecific epithet, and an
+  ITIS synonym carries its genus.
+* `read_colxr()` reads an export that carries no classification columns, and uses
+  the parsed epithets of the export to cut a nomenclatural note off the name.
+* `split_scientific_name()` keeps a free-standing hybrid sign with the genus it
+  precedes; `resolve_hierarchy()` climbs up to 100 levels.
+
 ## Release checks and the register read the current file and date
 
 * The `Last-Modified` date of a source is read the same way in every locale. In a
@@ -8,6 +28,8 @@
 * A backbone cached under `<output_dir>/_cache` is downloaded again once the
   manifest names another build; the register and the COL XR crosswalks kept using
   the first file they had fetched.
+* The register files the genera of the NCBI kingdom Nanobdellati under Archaea,
+  where NCBI places it; they were filed under Bacteria.
 * `update_manifest()` writes a new manifest with the `enrichments` key that every
   reader uses.
 

@@ -128,11 +128,15 @@ read_itis <- function(sqlite_path, verbose = TRUE) {
   taxa <- resolve_hierarchy(taxa,
                             target_ranks = c("family", "genus", "kingdom"))
 
-  taxa$specific_epithet <- ifelse(
-    !is.na(taxa$unit_name2) & nzchar(trimws(taxa$unit_name2)),
-    trimws(taxa$unit_name2),
-    NA_character_
-  )
+  # A name below genus opens with its genus; a synonym has no parent to walk to.
+  # A subgenus keeps its own name in unit_name2, in parentheses.
+  has_epithet <- !is.na(taxa$unit_name2) & nzchar(trimws(taxa$unit_name2)) &
+    !startsWith(trimws(taxa$unit_name2), "(")
+  no_genus <- has_epithet & is.na(taxa$resolved_genus)
+  taxa$resolved_genus[no_genus] <- trimws(taxa$unit_name1[no_genus])
+
+  taxa$specific_epithet <- ifelse(has_epithet, trimws(taxa$unit_name2),
+                                  NA_character_)
   taxa$infraspecific_epithet <- ifelse(
     !is.na(taxa$unit_name3) & nzchar(trimws(taxa$unit_name3)),
     trimws(taxa$unit_name3),

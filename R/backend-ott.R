@@ -73,11 +73,14 @@ download_ott <- function(dest = tempdir(), verbose = TRUE) {
 }
 
 
-#' Parse OTT flags column into a character vector
+#' Does an OTT flags value name one of a set of flags?
+#'
+#' @param flags Character vector, each a comma-separated list of flags.
+#' @param set Character vector of flags to look for.
+#' @return Logical vector the length of `flags`.
 #' @noRd
-parse_flags <- function(flags_str) {
-  if (is.na(flags_str) || !nzchar(flags_str)) return(character(0L))
-  trimws(strsplit(flags_str, ",", fixed = TRUE)[[1L]])
+.has_ott_flag <- function(flags, set) {
+  grepl(paste0("(^|,) *(", paste(set, collapse = "|"), ") *(,|$)"), flags)
 }
 
 
@@ -100,17 +103,15 @@ read_ott <- function(ott_dir, verbose = TRUE) {
     names(df)[names(df) == "parent_uid"] <- "parent_id"
   }
 
-  if (verbose) message("Filtering by flags and rank...")
-  flag_list <- strsplit(
-    ifelse(is.na(df$flags) | !nzchar(df$flags), "", df$flags),
-    ",", fixed = TRUE
-  )
+  # The lineage is read on the whole tree: many taxa hang below a node without a
+  # rank or below one the filters leave out.
+  if (verbose) message("Walking hierarchy for family/genus/kingdom...")
+  df$id <- as.character(df$id)
+  df$parent_id <- as.character(df$parent_id)
+  df <- resolve_hierarchy(df, target_ranks = c("family", "genus", "kingdom"))
 
-  has_exclude <- vapply(flag_list, function(f) {
-    any(trimws(f) %in% .ott_exclude_flags)
-  }, logical(1L))
-  df <- df[!has_exclude, ]
-  flag_list <- flag_list[!has_exclude]
+  if (verbose) message("Filtering by flags and rank...")
+  df <- df[!.has_ott_flag(df$flags, .ott_exclude_flags), ]
 
   if (verbose) message(sprintf("  After flag filter: %s rows",
                                format(nrow(df), big.mark = ",")))
@@ -119,14 +120,8 @@ read_ott <- function(ott_dir, verbose = TRUE) {
   if (verbose) message(sprintf("  After rank filter: %s rows",
                                format(nrow(df), big.mark = ",")))
 
-  flag_list_filtered <- strsplit(
-    ifelse(is.na(df$flags) | !nzchar(df$flags), "", df$flags),
-    ",", fixed = TRUE
-  )
-  has_syn_flag <- vapply(flag_list_filtered, function(f) {
-    any(trimws(f) %in% .ott_synonym_flags)
-  }, logical(1L))
-  df$taxonomic_status <- ifelse(has_syn_flag, "SYNONYM", "ACCEPTED")
+  df$taxonomic_status <- ifelse(
+    .has_ott_flag(df$flags, .ott_synonym_flags), "SYNONYM", "ACCEPTED")
 
   forwards_path <- file.path(ott_dir, "forwards.tsv")
   if (file.exists(forwards_path)) {
@@ -155,30 +150,26 @@ read_ott <- function(ott_dir, verbose = TRUE) {
     as.character(df$parent_id[syn_no_acc])
 
   if ("sourceinfo" %in% names(df)) {
-    extract_source_id <- function(sourceinfo, prefix) {
-      if (is.na(sourceinfo) || !nzchar(sourceinfo)) return(NA_character_)
-      parts <- strsplit(sourceinfo, ",", fixed = TRUE)[[1L]]
-      match_part <- parts[startsWith(trimws(parts), paste0(prefix, ":"))]
-      if (length(match_part) == 0L) return(NA_character_)
-      sub(paste0("^", prefix, ":"), "", trimws(match_part[1L]))
+    # First id a source contributes to "ncbi:4530,gbif:2703459,worms:1".
+    source_id <- function(prefix) {
+      re  <- paste0("^(?:.*?,)? *", prefix, ":([^,]*).*$")
+      hit <- grepl(re, df$sourceinfo, perl = TRUE)
+      out <- rep(NA_character_, nrow(df))
+      out[hit] <- trimws(sub(re, "\\1", df$sourceinfo[hit], perl = TRUE))
+      out
     }
-    df$ncbi_id <- vapply(df$sourceinfo, extract_source_id, character(1L),
-                         prefix = "ncbi")
-    df$gbif_id <- vapply(df$sourceinfo, extract_source_id, character(1L),
-                         prefix = "gbif")
-    df$worms_id <- vapply(df$sourceinfo, extract_source_id, character(1L),
-                          prefix = "worms")
+    df$ncbi_id  <- source_id("ncbi")
+    df$gbif_id  <- source_id("gbif")
+    df$worms_id <- source_id("worms")
   }
 
-  if (verbose) message("Walking hierarchy for family/genus/kingdom...")
-  df$id <- as.character(df$id)
-  df$parent_id <- as.character(df$parent_id)
-  df <- resolve_hierarchy(df, target_ranks = c("family", "genus", "kingdom"))
+  syn <- df$taxonomic_status == "SYNONYM"
+  df$resolved_genus[syn] <- synonym_genus(df$name[syn], df$rank[syn],
+                                          df$resolved_genus[syn])
 
-  words <- strsplit(df$name, " ", fixed = TRUE)
-  df$specific_epithet <- vapply(words, function(w) {
-    if (length(w) >= 2L) w[2L] else NA_character_
-  }, character(1L))
+  epithets <- rank_epithets(df$name, df$rank, df$resolved_genus)
+  df$specific_epithet <- epithets$specific
+  df$infraspecific_epithet <- epithets$infraspecific
 
   if (verbose) message("Normalizing to unified schema...")
   col_map <- list(
@@ -189,7 +180,8 @@ read_ott <- function(ott_dir, verbose = TRUE) {
     accepted_name_usage_id  = "accepted_name_usage_id",
     family                  = "resolved_family",
     genus                   = "resolved_genus",
-    specific_epithet        = "specific_epithet"
+    specific_epithet        = "specific_epithet",
+    infraspecific_epithet   = "infraspecific_epithet"
   )
 
   extra_cols <- list(

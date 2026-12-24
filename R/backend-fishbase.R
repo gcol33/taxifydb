@@ -44,7 +44,7 @@
     if (col %in% names(df)) as.character(df[[col]]) else rep(default, nrow(df))
   }
 
-  epithet <- split_scientific_name(tx$Species, tx$Genus)$specific
+  parts <- split_scientific_name(tx$Species, tx$Genus)
 
   acc <- data.frame(
     taxon_id               = as.character(tx$SpecCode),
@@ -54,9 +54,9 @@
     accepted_name_usage_id = as.character(tx$SpecCode),
     family                 = pick(tx, "Family"),
     genus                  = as.character(tx$Genus),
-    specific_epithet       = epithet,
+    specific_epithet       = parts$specific,
     authorship             = NA_character_,
-    infraspecific_epithet  = NA_character_,
+    infraspecific_epithet  = parts$infraspecific,
     kingdom                = pick(tx, "Kingdom", default_kingdom),
     phylum                 = pick(tx, "Phylum", default_phylum),
     class                  = pick(tx, "Class"),
@@ -89,7 +89,7 @@
     genus                  = syn_parts$genus,
     specific_epithet       = syn_parts$specific,
     authorship             = NA_character_,
-    infraspecific_epithet  = NA_character_,
+    infraspecific_epithet  = syn_parts$infraspecific,
     kingdom                = acc$kingdom[ai],
     phylum                 = acc$phylum[ai],
     class                  = acc$class[ai],

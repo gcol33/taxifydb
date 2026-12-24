@@ -31,7 +31,7 @@ being read as a binomial.
 The infraspecific epithet is the last word following the specific epithet,
 so a name carrying a rank marker (\verb{Poa annua subsp. exilis}) and a bare
 trinomial (\verb{Larus fuscus graellsii}) both resolve to the epithet itself. A
-free-standing hybrid multiplication sign is dropped rather than read as an
+free-standing hybrid sign (or the letter x in its place) is dropped rather than read as an
 epithet, and so is a subgenus in parentheses after the genus.
 
 The caller decides which rows to apply this to: a name above genus rank

@@ -337,7 +337,7 @@ col_resolve_classification <- function(df) {
   # the cap is generous rather than the family-only 15.
   resolve_rank <- function(rank_label) {
     val <- rep(NA_character_, n)
-    seed <- rank == rank_label
+    seed <- rank %in% rank_label
     val[seed] <- df$canonicalName[seed]
     for (iter in seq_len(60L)) {
       missing <- is.na(val) & !is.na(parent_idx)
@@ -363,7 +363,7 @@ col_resolve_classification <- function(df) {
   # kingdom the row already carries, which settles those rows on their own side.
   # A row whose chain gives it no kingdom either has nothing to be keyed on and
   # takes the commonest family for the name.
-  is_genus <- rank == "GENUS"
+  is_genus <- rank %in% "GENUS"
   g_name   <- df$canonicalName[is_genus]
   g_fam    <- family[is_genus]
   g_king   <- kingdom[is_genus]

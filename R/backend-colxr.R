@@ -58,7 +58,9 @@
   "class",
   "order",
   "family",
-  "genus"
+  "genus",
+  "specificEpithet",
+  "infraspecificEpithet"
 )
 
 # Extra columns preserved in the .vtr for runtime consumers
@@ -412,7 +414,10 @@ read_colxr <- function(tsv_path, verbose = TRUE) {
                             colClasses = "character")
   }
   if (verbose) message(sprintf("  %s rows", format(nrow(df), big.mark = ",")))
-  normalize_colxr(df, verbose = verbose)
+  normalize_colxr(
+    df,
+    classification = colxr_parent_classification(tsv_path, verbose = verbose),
+    verbose = verbose)
 }
 
 
@@ -470,7 +475,7 @@ normalize_colxr <- function(df, gbif_crosswalk = NULL, publications = NULL,
     if ("infraspecificEpithet" %in% names(df)) df$infraspecificEpithet else NULL)
 
   if (verbose) message("Splitting epithets off the canonical name...")
-  ep <- split_scientific_name(df$scientificName, df$genus)
+  ep <- rank_epithets(df$scientificName, df$taxonRank, df$genus)
   df$specificEpithet <- ep$specific
   df$infraspecificEpithet <- ep$infraspecific
 

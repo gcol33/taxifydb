@@ -178,7 +178,9 @@ normalize_backbone <- function(df, col_map, extra_cols = NULL) {
 #' @return Character vector the length of `name`.
 #' @noRd
 genus_anchor <- function(name, genus = NULL) {
-  first <- ifelse(is.na(name), NA_character_, sub(" .*$", "", name))
+  # A free-standing hybrid sign in front of a nothogenus belongs to it.
+  first <- ifelse(is.na(name), NA_character_,
+                  sub("^((?:\u00d7 )?[^ ]*).*$", "\\1", name, perl = TRUE))
   if (is.null(genus)) return(first)
   g <- trimws(genus)
   g[!is.na(g) & !nzchar(g)] <- NA_character_
@@ -258,55 +260,36 @@ drop_infrageneric <- function(name, genus = NULL) {
 #' @param df A data.frame with columns `id`, `parent_id`, `rank`, `name`.
 #' @param target_ranks Character vector of ranks to resolve (e.g.,
 #'   `c("family", "genus")`).
-#' @param max_depth Maximum number of hops (default 20).
-#' @return The input data.frame with new columns named after target_ranks,
-#'   containing the resolved ancestor name at that rank.
+#' @param max_depth Maximum number of hops. The walk ends earlier once no row
+#'   has an ancestor left to visit.
+#' @return The input data.frame with one new column `resolved_<rank>` per target
+#'   rank, containing the resolved ancestor name at that rank.
 #' @export
 resolve_hierarchy <- function(df, target_ranks = c("family", "genus"),
-                              max_depth = 20L) {
-  id_to_row <- match(df$id, df$id)
-  names(id_to_row) <- df$id
-
-  for (rank in target_ranks) {
-    col_name <- paste0("resolved_", rank)
-    df[[col_name]] <- ifelse(
-      tolower(df$rank) == rank,
-      df$name,
-      NA_character_
-    )
-  }
-
+                              max_depth = 100L) {
+  # A root that names itself as its parent ends the walk.
   parent_row <- match(df$parent_id, df$id)
-  current_parent <- parent_row
+  parent_row[which(parent_row == seq_along(parent_row))] <- NA_integer_
+  # An ancestor without a rank is no match, whatever rank is looked for.
+  row_rank <- match(tolower(df$rank), target_ranks)
 
-  for (depth in seq_len(max_depth)) {
-    all_resolved <- TRUE
+  for (k in seq_along(target_ranks)) {
+    resolved <- ifelse(row_rank %in% k, df$name, NA_character_)
 
-    for (rank in target_ranks) {
-      col_name <- paste0("resolved_", rank)
-      needs_resolution <- is.na(df[[col_name]]) & !is.na(current_parent)
-
-      if (!any(needs_resolution)) next
-      all_resolved <- FALSE
-
-      # %in% rather than ==: an ancestor without a rank is not a match, and an
-      # NA here would become an NA subscript in the assignment below.
-      parent_rank <- tolower(df$rank[current_parent[needs_resolution]])
-      is_match <- parent_rank %in% rank
-      match_idx <- which(needs_resolution)[is_match]
-
-      if (length(match_idx) > 0L) {
-        df[[col_name]][match_idx] <- df$name[current_parent[match_idx]]
-      }
+    # Rows still looking for an ancestor at this rank, and the ancestor each one
+    # has climbed to.
+    open <- which(is.na(resolved) & !is.na(parent_row))
+    at   <- parent_row[open]
+    for (depth in seq_len(max_depth)) {
+      if (length(open) == 0L) break
+      hit <- row_rank[at] %in% k
+      resolved[open[hit]] <- df$name[at[hit]]
+      up   <- parent_row[at]
+      stay <- !hit & !is.na(up)
+      open <- open[stay]
+      at   <- up[stay]
     }
-
-    if (all_resolved) break
-
-    next_parent <- rep(NA_integer_, nrow(df))
-    has_parent <- !is.na(current_parent)
-    next_parent[has_parent] <- match(df$parent_id[current_parent[has_parent]],
-                                     df$id)
-    current_parent <- next_parent
+    df[[paste0("resolved_", target_ranks[k])]] <- resolved
   }
 
   df
@@ -328,7 +311,7 @@ resolve_hierarchy <- function(df, target_ranks = c("family", "genus"),
 #' The infraspecific epithet is the last word following the specific epithet,
 #' so a name carrying a rank marker (`Poa annua subsp. exilis`) and a bare
 #' trinomial (`Larus fuscus graellsii`) both resolve to the epithet itself. A
-#' free-standing hybrid multiplication sign is dropped rather than read as an
+#' free-standing hybrid sign (or the letter x in its place) is dropped rather than read as an
 #' epithet, and so is a subgenus in parentheses after the genus.
 #'
 #' The caller decides which rows to apply this to: a name above genus rank
@@ -357,7 +340,7 @@ split_scientific_name <- function(name, genus = NULL) {
                  substring(n, nchar(g) + 2L))
   rest <- ifelse(is.na(grp$after), rest, grp$after)
 
-  rest <- gsub("(^| )\u00d7(?= )", "", rest, perl = TRUE)
+  rest <- gsub("(^| )[x\u00d7](?= )", "", rest, perl = TRUE)
   rest <- trimws(gsub("\\s+", " ", rest))
   rest[!is.na(rest) & !nzchar(rest)] <- NA_character_
 
@@ -371,4 +354,58 @@ split_scientific_name <- function(name, genus = NULL) {
                           sub("^.* ", "", rest), NA_character_)
 
   list(genus = g, specific = specific, infraspecific = infraspecific)
+}
+
+
+#' Epithets of a name, for the ranks that have them
+#'
+#' [split_scientific_name()] reads any second word as an epithet, so a table
+#' holding every rank needs its answer limited: a name at genus rank or above
+#' has no epithet, and a name at species rank has no infraspecific one. A rank
+#' that says neither (`unranked`) keeps what its name shows. Open nomenclature
+#' ("Aeromonas sp. E1", "Mus aff. lasiuro") names no species and has no epithet.
+#'
+#' @param name Character vector of names without authorship.
+#' @param rank Character vector of ranks, any case.
+#' @param genus Character vector of known genus names, or `NULL`.
+#' @return A list of `specific` and `infraspecific`, each the length of `name`.
+#' @noRd
+rank_epithets <- function(name, rank, genus = NULL) {
+  rank <- tolower(trimws(rank))
+  uninomial <- grepl(paste0("kingdom|phylum|division|class|order|famil|tribe|",
+                            "gen(us|er)|section|series|domain|realm|cohort|",
+                            "clade"), rank)
+  species <- grepl("^(species|coll\\.|aggr)", rank)
+  parts <- split_scientific_name(
+    sub(" (agg|aggr|coll)\\.$", "", name), genus)
+  open <- parts$specific %in% c("sp.", "spp.", "cf.", "aff.")
+  parts$specific[uninomial | open] <- NA_character_
+  parts$infraspecific[uninomial | species | open] <- NA_character_
+  parts[c("specific", "infraspecific")]
+}
+
+
+# Ranks below genus in the tree-shaped sources (NCBI, OTT)
+.below_genus_ranks <- c("species", "subspecies", "varietas", "variety",
+                        "forma", "infraspecies")
+
+
+#' Genus of a synonym in a tree-shaped source
+#'
+#' A synonym stands in the genus its own name opens with, which is often not the
+#' genus of the accepted name it hangs from. A name that does not open with a
+#' genus ("human", "Tobacco mosaic virus") keeps the one given.
+#'
+#' @param name,rank,genus Character vectors of equal length; `rank` in lower
+#'   case.
+#' @return Character vector of genus names.
+#' @noRd
+synonym_genus <- function(name, rank, genus) {
+  own <- rank %in% .below_genus_ranks &
+    grepl("^\\[?[A-Z][a-z-]+\\]?( \\([^)]*\\))* [a-z][a-z-]+( |$)", name) &
+    !grepl("(virus|viroid|phage| bacterium| archaeon)( |$)", name)
+  genus[own] <- gsub("[][]", "", sub(" .*$", "", name[own]))
+  is_genus <- rank %in% "genus"
+  genus[is_genus] <- sub(" .*$", "", name[is_genus])
+  genus
 }

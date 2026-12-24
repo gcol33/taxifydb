@@ -204,11 +204,15 @@ normalize_worms <- function(df, verbose = TRUE) {
   }
   df$genus <- genus_col
 
+  epithets <- rank_epithets(df$canonicalName, df$taxonRank, df$genus)
   if (!"specificEpithet" %in% names(df)) {
-    words <- strsplit(df$canonicalName, " ", fixed = TRUE)
-    df$specificEpithet <- vapply(words, function(w) {
-      if (length(w) >= 2L) w[2L] else NA_character_
-    }, character(1L))
+    df$specificEpithet <- epithets$specific
+  }
+  # WoRMS writes the rank marker into the epithet ("var. nigra").
+  df$infraspecificEpithet <- if ("infraspecificEpithet" %in% names(df)) {
+    sub("^.* ", "", trimws(df$infraspecificEpithet))
+  } else {
+    epithets$infraspecific
   }
 
   if (verbose) message("Normalizing to unified schema...")

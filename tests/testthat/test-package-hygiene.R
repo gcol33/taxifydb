@@ -4,8 +4,13 @@ source_root <- function() {
   up <- normalizePath(testthat::test_path("..", ".."), winslash = "/",
                       mustWork = FALSE)
   candidates <- c(up, file.path(up, "00_pkg_src", "taxifydb"))
+  has <- function(sub, pattern) {
+    vapply(file.path(candidates, sub), function(d) {
+      length(list.files(d, pattern = pattern)) > 0L
+    }, logical(1L))
+  }
   ok <- file.exists(file.path(candidates, "DESCRIPTION")) &
-    dir.exists(file.path(candidates, "R"))
+    has("R", "[.][Rr]$") & has("man", "[.]Rd$")
   if (any(ok)) candidates[ok][1L] else NULL
 }
 

@@ -154,3 +154,23 @@ test_that("the pinned OTT archive is dated by its properties.json", {
   skip_if_offline("files.opentreeoflife.org")
   expect_equal(taxifydb:::ott_release_date(), "2025-12-20")
 })
+
+test_that("a release timestamp gives the same month in the version and the date", {
+  old <- Sys.getenv("TZ", unset = NA)
+  on.exit(if (is.na(old)) Sys.unsetenv("TZ") else Sys.setenv(TZ = old))
+  # A Last-Modified stamp as curl returns it: POSIXct with no time zone of its
+  # own, so it prints in the session's zone.
+  stamp <- as.POSIXct("2026-10-31 23:30:00", tz = "UTC")
+  attr(stamp, "tzone") <- NULL
+  for (tz in c("Europe/Vienna", "UTC", "America/Los_Angeles")) {
+    Sys.setenv(TZ = tz)
+    rel <- taxifydb:::release_from_date(stamp)
+    expect_equal(rel$version, "2026.10", info = tz)
+    expect_equal(rel$date, "2026-10-31", info = tz)
+  }
+  Sys.setenv(TZ = "America/Los_Angeles")
+  early <- as.POSIXct("2026-11-01 02:30:00", tz = "UTC")
+  attr(early, "tzone") <- NULL
+  expect_equal(taxifydb:::release_from_date(early),
+               list(version = "2026.11", date = "2026-11-01"))
+})

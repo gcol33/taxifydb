@@ -20,7 +20,9 @@
 release_version_from_date <- function(x) {
   if (inherits(x, c("Date", "POSIXt"))) {
     if (is.na(x)) stop("Source release date is missing.", call. = FALSE)
-    return(format(x, "%Y.%m"))
+    # UTC, as source_date_from() reads it: in the session's zone a release
+    # stamped near a month boundary would get the neighbouring month's version.
+    return(format(x, "%Y.%m", tz = "UTC"))
   }
   x <- trimws(as.character(x))
   if (length(x) == 1L && !is.na(x)) {

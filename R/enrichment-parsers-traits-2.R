@@ -94,8 +94,11 @@
     sub <- long[long$trait == s$trait, , drop = FALSE]
     sc  <- if (with_refs) .source_colname(oc, names(spec)) else NULL
     if (nrow(sub) == 0L) {
-      res[[oc]] <- if (identical(s$type, "num")) NA_real_ else NA_character_
-      if (with_refs) res[[sc]] <- NA_character_
+      # rep() rather than a scalar: a source with no usable record leaves a
+      # 0-row frame, which a length-1 value cannot be assigned to.
+      res[[oc]] <- rep(if (identical(s$type, "num")) NA_real_ else NA_character_,
+                       nrow(res))
+      if (with_refs) res[[sc]] <- rep(NA_character_, nrow(res))
       next
     }
     if (identical(s$type, "num")) {

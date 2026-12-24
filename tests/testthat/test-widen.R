@@ -288,3 +288,24 @@ test_that(".pivot_species_traits emits spread for a multiply-recorded trait", {
   expect_equal(res$height_max[res$canonical_name == "Aus bus"], 100)
   expect_equal(res$height_n[res$canonical_name == "Aus bus"], 3L)
 })
+
+test_that("a long table with no usable record pivots to the curated columns, empty", {
+  empty <- data.frame(name = character(0), trait = character(0),
+                      value = character(0), ref = character(0),
+                      stringsAsFactors = FALSE)
+  spec <- list(mass_g = list(trait = "mass", type = "num"),
+               diet   = list(trait = "diet", type = "cat"))
+  out <- taxifydb:::.pivot_species_traits(empty, spec)
+  expect_equal(nrow(out), 0L)
+  expect_identical(names(out), c("canonical_name", "mass_g", "mass_g_source",
+                                 "diet", "diet_source"))
+  expect_type(out$mass_g, "double")
+  expect_type(out$diet, "character")
+
+  # Every name missing is the same case reached from a non-empty source.
+  blank <- data.frame(name = c(NA, " "), trait = "mass", value = c("1", "2"),
+                      stringsAsFactors = FALSE)
+  out <- taxifydb:::.pivot_species_traits(blank, spec)
+  expect_equal(nrow(out), 0L)
+  expect_identical(names(out), c("canonical_name", "mass_g", "diet"))
+})

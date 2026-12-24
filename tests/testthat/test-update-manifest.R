@@ -16,7 +16,7 @@ write_manifest <- function(path, entry) {
   jsonlite::write_json(
     list(schema_version = 2L,
          backends = stats::setNames(list(entry), "worms"),
-         enrichment = list()),
+         enrichments = list()),
     path, pretty = TRUE, auto_unbox = TRUE)
   path
 }
@@ -387,4 +387,13 @@ test_that("available_groups is written as an array, one group per line", {
     expect_equal(unlist(got$available_groups), groups)
     expect_true(any(trimws(readLines(mf)) == '"available_groups": ['))
   }
+})
+
+test_that("a manifest written from nothing carries the key the readers use", {
+  dir <- withr::local_tempdir()
+  mf <- file.path(dir, "manifest.json")
+  update_manifest(mf, "worms", "2026.08", fake_vtr(dir, "worms"),
+                  source_url = "https://example.org/x")
+  expect_setequal(names(jsonlite::read_json(mf)),
+                  c("schema_version", "backends", "enrichments"))
 })

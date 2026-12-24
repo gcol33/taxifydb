@@ -267,6 +267,19 @@ check_github_version <- function(source_url, record = NULL) {
 }
 
 
+#' Date of an HTTP date header
+#'
+#' HTTP writes month and weekday names in English, so the stamp is read by
+#' curl's own date parser and not through the session's locale.
+#' @param stamp Character(1), e.g. "Tue, 03 Mar 2026 10:15:00 GMT".
+#' @return A `Date`, `NA` when the stamp is not a date.
+#' @noRd
+.http_date <- function(stamp) {
+  as.Date(tryCatch(curl::parse_date(stamp),
+                   error = function(e) as.POSIXct(NA)), tz = "UTC")
+}
+
+
 #' Check a file for its Last-Modified date
 #'
 #' For a host that serves a static file and says when it last changed. The
@@ -289,7 +302,7 @@ check_last_modified <- function(source_url, record = NULL) {
   # After a redirect the last header block is the file's own.
   stamp <- trimws(sub("^Last-Modified:\\s*", "", lm[length(lm)],
                       ignore.case = TRUE))
-  parsed <- as.Date(stamp, format = "%a, %d %b %Y %H:%M:%S")
+  parsed <- .http_date(stamp)
   list(
     id = stamp,
     version = if (!is.na(parsed)) format(parsed, "%Y.%m") else stamp,
@@ -644,8 +657,8 @@ check_ipt_version <- function(source_url, record = NULL) {
 
   lm <- grep("^Last-Modified:", headers, value = TRUE, ignore.case = TRUE)
   date <- if (length(lm)) {
-    as.Date(trimws(sub("^Last-Modified:\\s*", "", lm[1L], ignore.case = TRUE)),
-            format = "%a, %d %b %Y %H:%M:%S")
+    .http_date(trimws(sub("^Last-Modified:\\s*", "", lm[1L],
+                          ignore.case = TRUE)))
   } else {
     NA
   }

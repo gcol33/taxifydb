@@ -355,3 +355,14 @@ test_that("a multi-URL source joins its parts' identities", {
   expect_equal(res$pinned, "p-a + p-b")
   expect_equal(res$date, "2020-01-01")
 })
+
+test_that(".http_date reads an English stamp in any locale", {
+  old <- Sys.getlocale("LC_TIME")
+  on.exit(suppressWarnings(Sys.setlocale("LC_TIME", old)), add = TRUE)
+  for (loc in c("C", "German", "de_DE.UTF-8")) {
+    suppressWarnings(Sys.setlocale("LC_TIME", loc))
+    expect_equal(.http_date("Wed, 13 May 2026 23:15:00 GMT"),
+                 as.Date("2026-05-13"))
+  }
+  expect_true(is.na(.http_date("not a date")))
+})

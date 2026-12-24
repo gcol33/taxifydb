@@ -1,5 +1,18 @@
 # taxifydb (development version)
 
+## Release checks and the register read the current file and date
+
+* The `Last-Modified` date of a source is read the same way in every locale. In a
+  session with German month names the date was missing for months such as May and
+  October.
+* A backbone cached under `<output_dir>/_cache` is downloaded again once the
+  manifest names another build; the register and the COL XR crosswalks kept using
+  the first file they had fetched.
+* A genus that takes its kingdom from its family now takes the taxon group as
+  well.
+* `update_manifest()` writes a new manifest with the `enrichments` key that every
+  reader uses.
+
 ## Source values are read as the source means them
 
 * Records of a trait in different units are converted to one unit before they are

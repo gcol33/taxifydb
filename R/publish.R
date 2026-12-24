@@ -531,14 +531,14 @@ update_manifest <- function(manifest_path, backend_name, version,
     manifest <- jsonlite::read_json(manifest_path, simplifyVector = FALSE)
   } else {
     manifest <- list(schema_version = 2L, backends = list(),
-                     enrichment = list())
+                     enrichments = list())
   }
 
   if (is.null(manifest$schema_version)) {
     manifest <- list(
       schema_version = 2L,
       backends = manifest,
-      enrichment = list()
+      enrichments = list()
     )
   }
 
@@ -819,7 +819,7 @@ update_enrichment_manifest <- function(manifest_path, name, vtr_path,
     }
     if (is.null(entry$citation) || source_moved) {
       cit <- if (!is.null(meta$citation)) meta$citation else meta$attribution
-      if (!is.null(cit) && !is.na(cit)) entry$citation <- cit
+      if (!is_empty_field(cit)) entry$citation <- cit
     }
   }
 

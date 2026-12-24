@@ -900,6 +900,13 @@ empty_resolved_genus_df <- function() {
   cache_dir <- .register_cache_dir(output_dir)
   dest_name <- paste0(name, ".vtr")
   cache_path <- file.path(cache_dir, dest_name)
+  meta_dest <- file.path(cache_dir, paste0(name, ".meta"))
+  # A cached file answers only for the build whose bytes it holds: once the
+  # manifest names another content id, the file and its metadata are replaced.
+  if (file.exists(cache_path) && !is.null(entry$content_id) &&
+      !identical(unname(tools::md5sum(cache_path)), entry$content_id)) {
+    unlink(c(cache_path, meta_dest))
+  }
   # Mirrors download_curl_file()'s own cache-hit test so the log message
   # reflects what it will actually do (skip vs. fetch).
   cached_already <- file.exists(cache_path) && file.size(cache_path) > 100L
@@ -913,7 +920,6 @@ empty_resolved_genus_df <- function() {
   }
   dest <- download_curl_file(entry$full_url, cache_dir, dest_name)
 
-  meta_dest <- paste0(tools::file_path_sans_ext(dest), ".meta")
   if (!file.exists(meta_dest)) {
     writeLines(c(
       paste0("backend=", name),
@@ -1104,6 +1110,9 @@ build_genus_register <- function(backbone_paths = NULL, output_dir = NULL,
   if (any(newly_filled)) {
     kg_mapped <- kingdom_to_group[resolved$kingdom[newly_filled]]
     resolved$kingdom_group[newly_filled] <- ifelse(is.na(kg_mapped), "unknown", kg_mapped)
+    no_taxon <- newly_filled & resolved$taxon_group == "unknown"
+    tg_mapped <- kingdom_to_taxon[resolved$kingdom[no_taxon]]
+    resolved$taxon_group[no_taxon] <- ifelse(is.na(tg_mapped), "unknown", tg_mapped)
   }
 
   # Reorder columns
@@ -1187,7 +1196,8 @@ build_backend_coverage <- function(backbone_paths = NULL, output_dir = NULL,
     }
 
     if (verbose) {
-      message(sprintf("  [%s] Building coverage (v%s)...", nm, be_version %||% "?"))
+      message(sprintf("  [%s] Building coverage (v%s)...", nm,
+                      if (is.na(be_version)) "?" else be_version))
     }
     genera_df <- .register_extractors[[nm]](paths[[nm]])
     genera <- unique(genera_df$genus)

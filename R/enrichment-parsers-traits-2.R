@@ -163,7 +163,7 @@ parse_globtherm <- function(path) {
   }
   num <- function(j) suppressWarnings(as.numeric(df[[j]]))
 
-  cname <- trimws(paste(chr(1L), chr(2L)))
+  cname <- .binomial(df[[1L]], df[[2L]])
   out <- data.frame(
     canonical_name      = cname,
     thermal_max_c       = num(4L),
@@ -364,7 +364,7 @@ parse_amniote <- function(path) {
     x
   }
 
-  cname <- trimws(paste(chr("genus"), chr("species")))
+  cname <- .binomial(chr("genus"), chr("species"))
   out <- data.frame(
     canonical_name        = cname,
     taxon_class           = chr("class"),
@@ -424,7 +424,7 @@ parse_combine <- function(path) {
     x
   }
   name <- chr("iucn2020_binomial")
-  fallback <- trimws(paste(chr("genus"), chr("species")))
+  fallback <- .binomial(chr("genus"), chr("species"))
   name[is.na(name)] <- fallback[is.na(name)]
 
   out <- data.frame(

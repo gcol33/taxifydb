@@ -44,12 +44,11 @@ parse_kew_sid <- function(path) {
   if (is.null(sp) || !nrow(sp)) {
     return(data.frame(canonical_name = character(0), stringsAsFactors = FALSE))
   }
-  genus   <- trimws(as.character(sp$genus))
-  epithet <- trimws(as.character(sp$epithet))
-  ok <- nzchar(genus) & nzchar(epithet) & !is.na(sp$int_id)
+  name <- .binomial(sp$genus, sp$epithet)
+  ok <- !is.na(name) & !is.na(sp$int_id)
   out <- data.frame(
     species_id     = sp$int_id[ok],
-    canonical_name = trimws(paste(genus[ok], epithet[ok])),
+    canonical_name = name[ok],
     lifeform       = .sid_blank(sp$lifeform[ok]),
     stringsAsFactors = FALSE
   )
@@ -113,6 +112,8 @@ parse_kew_sid <- function(path) {
 
   out$species_id <- NULL
   out <- .trait_finalize(out)
-  out$n_seed_weight_records[is.na(out$n_seed_weight_records)] <- 0L
+  if ("n_seed_weight_records" %in% names(out)) {
+    out$n_seed_weight_records[is.na(out$n_seed_weight_records)] <- 0L
+  }
   out
 }

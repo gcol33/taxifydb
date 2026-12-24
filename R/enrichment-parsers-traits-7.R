@@ -173,8 +173,7 @@ parse_fishtraits <- function(path) {
   # so they have no species-rank key to join on and .trait_finalize() drops them.
   gen <- chr("GENUS")
   epi <- chr("SPECIES")
-  binom <- ifelse(is.na(gen) | is.na(epi), NA_character_,
-                  trimws(paste(gen, epi)))
+  binom <- .binomial(gen, epi)
 
   out <- data.frame(
     canonical_name           = binom,
@@ -318,7 +317,7 @@ parse_kew_cvalues <- function(path) {
 
   # Drop identification qualifiers so the binomial matches a backbone name.
   sp <- sub("^(cf\\.|aff\\.)\\s*", "", trimws(as.character(d$Species)))
-  name <- trimws(paste(trimws(as.character(d$Genus)), sp))
+  name <- .binomial(d$Genus, sp)
 
   mk <- function(trait, col) {
     if (is.na(col)) return(NULL)

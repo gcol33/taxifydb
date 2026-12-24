@@ -1,5 +1,13 @@
 # taxifydb (development version)
 
+## Records without a genus or an epithet get no name
+
+* Parsers that build the species name from a genus and an epithet column
+  (GlobTherm, Amniote, COMBINE, Tree of Sex, GRooT, AnAge, Quimbayo, TetraDENSITY,
+  Sheldon, EuPollTrait, Huang, Kew C-values, SID, HOSTS, FishTraits) skip a record
+  that lacks one of the two. Such a record was stored as "Genus NA" or "NA NA";
+  the published GlobTherm table holds one, "GM-10-261 NA".
+
 ## Publication years are read from where a citation writes them
 
 * The `year` derived from a publication reference is the year in its first

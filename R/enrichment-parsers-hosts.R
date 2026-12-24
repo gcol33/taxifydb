@@ -79,10 +79,8 @@ parse_hosts <- function(path) {
   }
   df <- jsonlite::stream_in(file(path), verbose = FALSE)
 
-  insect <- paste(trimws(as.character(df[["Insect Genus"]])),
-                  trimws(as.character(df[["Insect Species"]])))
-  host   <- paste(trimws(as.character(df[["Hostplant Genus"]])),
-                  trimws(as.character(df[["Hostplant Species"]])))
+  insect <- .binomial(df[["Insect Genus"]], df[["Insect Species"]])
+  host   <- .binomial(df[["Hostplant Genus"]], df[["Hostplant Species"]])
   family <- trimws(as.character(df[["Hostplant Family"]]))
 
   keep <- .is_binomial(insect)

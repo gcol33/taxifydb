@@ -236,7 +236,7 @@ parse_huang_amph <- function(path) {
     cn <- vapply(seq_along(s), function(i) {
       w <- strsplit(s[i], "\\s+")[[1]]
       if (length(w) >= 2L && grepl("^[A-Z]", w[1])) paste(w[1], w[2])
-      else trimws(paste(g[i], w[1]))
+      else .binomial(g[i], w[1])
     }, character(1L))
     row <- data.frame(canonical_name = cn, taxon_order = ord,
                       stringsAsFactors = FALSE)
@@ -357,7 +357,7 @@ parse_quimbayo <- function(path) {
     if (!c %in% names(d)) return(rep(NA_character_, nrow(d)))
     x <- trimws(as.character(d[[c]])); x[x == "" | x == "NA"] <- NA_character_; x
   }
-  cname <- trimws(paste(d$Genus, d$Species))
+  cname <- .binomial(d$Genus, d$Species)
   out <- data.frame(
     canonical_name         = cname,
     body_size_max_cm       = num("Body_size_max"),
@@ -663,7 +663,7 @@ parse_eupolltrait <- function(path) {
                            data.table = FALSE)
   tax <- data.table::fread(file.path(path, "taxon.csv"), encoding = "Latin-1",
                            data.table = FALSE)
-  binom <- trimws(paste(tax$genus, tax$specificEpithet))
+  binom <- .binomial(tax$genus, tax$specificEpithet)
   nm <- binom[match(mof$taxonID, tax$taxonID)]
   long <- data.frame(
     name  = nm,
@@ -994,7 +994,7 @@ parse_sheld <- function(path) {
     x <- trimws(as.character(d[[c]])); x[x == "" | x == "NA"] <- NA_character_; x
   }
   cn <- trimws(as.character(d$scientificName))
-  gs <- trimws(paste(as.character(d$genus), as.character(d$species)))
+  gs <- .binomial(d$genus, d$species)
   cn[is.na(cn) | !grepl(" ", cn)] <- gs[is.na(cn) | !grepl(" ", cn)]
   out <- data.frame(
     canonical_name  = cn,
@@ -1056,7 +1056,7 @@ parse_homerange <- function(path) {
 parse_tetradensity <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   d <- d[!is.na(d$Density_unit) & d$Density_unit == "ind/km2", , drop = FALSE]
-  cname <- trimws(paste(d$Genus, d$Species))
+  cname <- .binomial(d$Genus, d$Species)
   df <- data.frame(
     canonical_name  = cname,
     density_ind_km2 = suppressWarnings(as.numeric(d$Density)),

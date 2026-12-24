@@ -70,7 +70,7 @@ parse_tree_of_sex <- function(path) {
                           na.strings = c("NA", ""), fileEncoding = "UTF-8-BOM")
     if (!all(c("Genus", "species") %in% names(df))) next
     out <- data.frame(
-      canonical_name  = trimws(paste(df$Genus, df$species)),
+      canonical_name  = .binomial(df$Genus, df$species),
       taxon_group     = g,
       sexual_system   = .tos_pick(df, "sexual.?system"),
       karyotype       = .tos_pick(df, "karyotype"),

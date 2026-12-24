@@ -40,6 +40,28 @@
   }, character(1L), USE.NAMES = FALSE)
 }
 
+#' Species name from a source's genus and epithet columns
+#'
+#' A record missing either part names no species, so it gets no name rather than
+#' one built around the gap. Underscores standing for spaces are opened up and
+#' the genus takes its capital.
+#' @param genus,epithet Vectors of equal length.
+#' @return Character vector, `NA` where the genus or the epithet is missing.
+#' @noRd
+.binomial <- function(genus, epithet) {
+  part <- function(x) {
+    x <- .to_utf8(x)
+    x <- trimws(gsub("[_[:space:]]+", " ", x))
+    x[!nzchar(x) | x %in% "NA"] <- NA_character_
+    x
+  }
+  g <- part(genus)
+  e <- part(epithet)
+  out <- paste(sub("^([a-z])(?=[a-z])", "\\U\\1", g, perl = TRUE), e)
+  out[is.na(g) | is.na(e)] <- NA_character_
+  out
+}
+
 #' Drop name-less and trait-less rows, dedup by canonical_name
 #' @noRd
 .trait_finalize <- function(out) {
@@ -434,9 +456,8 @@ parse_groot <- function(path) {
     rooting_depth                 = list(trait = "Rooting_depth",        type = "num")
   )
 
-  df <- df[!is.na(df$speciesTNRS) & nzchar(trimws(df$speciesTNRS)), , drop = FALSE]
   long <- data.frame(
-    name  = trimws(paste(df$genusTNRS, df$speciesTNRS)),
+    name  = .binomial(df$genusTNRS, df$speciesTNRS),
     trait = df$traitName,
     value = df$meanSpecies,
     stringsAsFactors = FALSE
@@ -507,9 +528,9 @@ download_groot <- function(url, dest) {
   if (!nrow(d)) return(out)
 
   v   <- suppressWarnings(as.numeric(d$traitValue))
-  sp  <- trimws(paste(d$genusTNRS, d$speciesTNRS))
+  sp  <- .binomial(d$genusTNRS, d$speciesTNRS)
   flg <- d$referencesAbbreviated %in% rescale
-  ok  <- is.finite(v) & nzchar(sp)
+  ok  <- is.finite(v) & !is.na(sp)
 
   # Standardized-source per-species median (wins where present).
   cok       <- ok & !flg
@@ -1340,7 +1361,7 @@ parse_anage <- function(path) {
   sp_col <- .first_col(df, c("Species", "species"))
 
   if (!is.null(genus_col) && !is.null(sp_col)) {
-    canonical <- trimws(paste(df[[genus_col]], df[[sp_col]]))
+    canonical <- .binomial(df[[genus_col]], df[[sp_col]])
     name_used <- c(genus_col, sp_col)
   } else {
     name_col <- .first_col(

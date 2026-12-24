@@ -12,10 +12,10 @@ download_groot(url, dest)
 \item{dest}{Character. Download directory.}
 }
 \value{
-Named character vector \verb{c(aggregate = <csv>, full = <csv or NA>)}.
+Named character vector \verb{c(aggregate = <csv>, full = <csv>)}.
 }
 \description{
 The aggregate drives every trait; the full version is needed to repair
-specific_root_area (see \code{\link[=parse_groot]{parse_groot()}}). The full download is best-effort:
-if it fails, the aggregate SRA is used as-is.
+specific_root_area (see \code{\link[=parse_groot]{parse_groot()}}), so a failed download of either file
+is an error.
 }

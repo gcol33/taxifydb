@@ -1,5 +1,31 @@
 # taxifydb (development version)
 
+## Source values are read as the source means them
+
+* Records of a trait in different units are converted to one unit before they are
+  pooled per species, and a record that measures something else is left out. In
+  OctocoralTraits a colony of 1 m was stored as a height of 1 beside others in cm
+  (603 species change); AlgaeTraits body sizes in mm were stored as cm (239
+  species); Coral Trait Database growth rates per day or month were pooled with
+  rates per year. Sharkipedia is read the same way.
+* A number is taken from a text cell only when the cell states one number. "C3",
+  "1-2" and "2,3" were read as 3, 12 and 23; such columns are now kept as text,
+  or the cell is missing.
+* `parse_griis()` keeps the 297 records of Namibia, whose country code "NA" was
+  read as a missing value, reports a species as invasive in a country when any of
+  its records there does, and carries the raw `establishmentMeans`, which marks
+  cryptogenic species.
+* `parse_common_names()` keeps a name that several languages share in each of
+  them, and reads the NCBI "genbank common name" class, which holds the main
+  common name of a taxon.
+* `parse_repttraits()` keeps "No" in `insular_endemic`; `parse_pelagic()` reads
+  -9999 as missing; "NULL" from a database export is missing in every source.
+* `parse_gmpd()` leaves out hosts without a species name, and counts a parasite
+  without one only where the host has no named parasite of that type.
+* `download_groot()` and `parse_groot()` stop when the full GRooT table cannot be
+  read. They fell back to a specific root area that is about 1000 times too low
+  for three of the source papers.
+
 ## Records without a genus or an epithet get no name
 
 * Parsers that build the species name from a genus and an epithet column

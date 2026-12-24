@@ -117,10 +117,10 @@
 # ("1,250 um"); with one or two it is a decimal comma ("0,78 mm").
 .plazi_to_num <- function(s) {
   s <- gsub("\\s", "", s)
-  if (grepl("^[0-9]+,[0-9]{3}$", s)) {
+  if (grepl("^[1-9][0-9]*,[0-9]{3}$", s)) {
     return(suppressWarnings(as.numeric(sub(",", "", s, fixed = TRUE))))
   }
-  if (grepl("^[0-9]+,[0-9]{1,2}$", s)) {
+  if (grepl("^([0-9]+,[0-9]{1,2}|0,[0-9]+)$", s)) {
     return(suppressWarnings(as.numeric(sub(",", ".", s, fixed = TRUE))))
   }
   suppressWarnings(as.numeric(s))

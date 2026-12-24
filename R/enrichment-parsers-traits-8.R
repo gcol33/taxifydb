@@ -80,7 +80,11 @@ parse_ccdb <- function(path) {
 #' primates, aggregated to one row per host species. Reported traits are the
 #' parasite richness (distinct parasite species), the distinct-parasite count by
 #' parasite type (helminth, virus, bacteria, protozoan, arthropod, fungus,
-#' prion), the mean reported prevalence and the host group.
+#' prion), the mean reported prevalence and the host group. Hosts the source
+#' could not name to species are left out. A parasite recorded as
+#' "no binomial name" or "not identified to genus" may be one of the named ones,
+#' so it adds to the richness only where the host has no named parasite of that
+#' type.
 #'
 #' @param path Path to `GMPD_main.csv` (or a directory containing it).
 #' @return data.frame with canonical_name (host) + parasite-summary traits.
@@ -92,7 +96,8 @@ parse_gmpd <- function(path) {
   d <- utils::read.csv(f, stringsAsFactors = FALSE, check.names = FALSE)
   # The source carries some invalid UTF-8 bytes; sanitize before any string op.
   clean <- function(x) trimws(.to_utf8(as.character(x)))
-  d <- d[nzchar(clean(d$HostCorrectedName)), , drop = FALSE]
+  unnamed <- c("", "no binomial name", "not identified to genus")
+  d <- d[!clean(d$HostCorrectedName) %in% unnamed, , drop = FALSE]
 
   host  <- clean(d$HostCorrectedName)
   par   <- clean(d$ParasiteCorrectedName)
@@ -102,9 +107,12 @@ parse_gmpd <- function(path) {
 
   hosts <- sort(unique(host))
   idxs  <- split(seq_along(host), host)[hosts]
+  par[par %in% unnamed[-1L]] <- NA_character_
   n_distinct_par <- function(i, type = NULL) {
-    p <- par[i]; if (!is.null(type)) p <- p[ptype[i] == type]
-    length(unique(p[nzchar(p)]))
+    if (!is.null(type)) i <- i[ptype[i] == type]
+    named <- !is.na(par[i])
+    length(unique(par[i][named & nzchar(par[i])])) +
+      length(setdiff(ptype[i][!named], ptype[i][named]))
   }
   types <- c(helminth = "Helminth", virus = "Virus", bacteria = "Bacteria",
              protozoa = "Protozoa", arthropod = "Arthropod",

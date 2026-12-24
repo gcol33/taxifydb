@@ -912,7 +912,10 @@ parse_diaz_traits <- function(path) {
 #' @return data.frame with canonical_name + country_code + invasive_status.
 #' @export
 parse_griis <- function(path) {
-  df <- utils::read.csv(path, stringsAsFactors = FALSE)
+  # "NA" is Namibia's ISO country code, so the reader must not take it for a
+  # missing value; in every other column it is one.
+  df <- utils::read.csv(path, stringsAsFactors = FALSE,
+                        na.strings = character(0))
 
   if ("species" %in% names(df)) {
     name_col <- "species"
@@ -937,6 +940,11 @@ parse_griis <- function(path) {
     if (length(cc) > 0L) cc[1L] else NULL
   }
 
+  df[setdiff(names(df), cc_col)] <- lapply(
+    df[setdiff(names(df), cc_col)],
+    function(x) if (is.character(x)) replace(x, x == "NA", NA_character_) else x
+  )
+
   country_codes <- if (!is.null(cc_col)) {
     toupper(trimws(df[[cc_col]]))
   } else {
@@ -955,7 +963,7 @@ parse_griis <- function(path) {
   }
 
   invasive_status <- ifelse(
-    is_inv == "invasive", "invasive",
+    is_inv %in% "invasive", "invasive",
     ifelse(estab %in% c("alien", "introduced"), "introduced",
     ifelse(estab == "native", "native", "introduced"))
   )
@@ -969,6 +977,9 @@ parse_griis <- function(path) {
   )
   out <- out[!is.na(out$canonical_name) & nchar(out$canonical_name) > 0L, ]
   out <- out[!is.na(out$country_code) & nchar(out$country_code) == 2L, ]
+  # A species listed more than once for a country is invasive there when any of
+  # its records says so.
+  out <- out[order(out$invasive_status != "invasive"), ]
   out <- out[!duplicated(paste(out$canonical_name, out$country_code)), ]
 
   # Carry the rest of the GRIIS record (raw establishmentMeans, habitat,
@@ -976,6 +987,6 @@ parse_griis <- function(path) {
   .append_all_cols(
     out, df, cname,
     group = "country_code", group_row = country_codes,
-    used = c(name_col, cc_col, "isInvasive", "establishmentMeans")
+    used = c(name_col, cc_col, "isInvasive")
   )
 }

@@ -22,8 +22,12 @@ parse_sharkipedia <- function(path) {
     name  = as.character(d$species_name),
     trait = as.character(d$trait_name),
     value = as.character(d$value),
+    # A length names the measure behind the unit ("cm TL", "cm DW"); growth
+    # model parameters carry "Coefficient" in place of a unit.
+    unit  = sub("^cm .*$", "cm", sub("^Coefficient$", "", d$standard_name)),
     stringsAsFactors = FALSE
   )
+  long <- .harmonise_units(long, c("Linf" = "cm"))
   spec <- list(
     lmax_cm                = list(trait = "Lmax-observed", type = "num"),
     vbgf_linf_cm           = list(trait = "Linf", type = "num"),
@@ -136,8 +140,11 @@ parse_octocoral <- function(path) {
     name  = as.character(d$specie_name),
     trait = as.character(d$trait_name),
     value = as.character(d$value),
+    unit  = as.character(d$standard_unit),
     stringsAsFactors = FALSE
   )
+  long <- .harmonise_units(long, c("Colony height" = "cm",
+                                   "Colony width" = "cm"))
   spec <- list(
     colony_height                 = list(trait = "Colony height", type = "num"),
     colony_width                  = list(trait = "Colony width", type = "num"),
@@ -461,6 +468,11 @@ parse_odonata <- function(path) {
 #' @export
 parse_pelagic <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
+  # The database writes a missing value as -9999, in text columns too.
+  d[] <- lapply(d, function(x) {
+    x[suppressWarnings(as.numeric(x)) %in% -9999] <- NA
+    x
+  })
   num <- function(c) if (c %in% names(d)) suppressWarnings(as.numeric(d[[c]])) else rep(NA_real_, nrow(d))
   chr <- function(c) {
     if (!c %in% names(d)) return(rep(NA_character_, nrow(d)))

@@ -5,7 +5,8 @@
 #'
 #' Merges vernacular names from three sources:
 #' - GBIF: VernacularName.tsv (has ISO 639-1 language codes)
-#' - NCBI: names.dmp where name_class == "common name" (no language)
+#' - NCBI: names.dmp where name_class is "genbank common name" or "common name"
+#'   (no language)
 #' - OTT: synonyms.tsv where type == "common name" (no language)
 #'
 #' NCBI and OTT common names have no language tag, so `lang` is set to NA.
@@ -61,9 +62,12 @@ parse_common_names <- function(dir_path) {
                                out$canonical_name, lang_key, out$common_name,
                                FUN = length)
 
-  # Prefer rows with a language tag (GBIF) over NA (NCBI/OTT)
-  out <- out[order(!is.na(out$lang), decreasing = TRUE), ]
-  out <- out[!duplicated(paste(out$canonical_name, out$common_name)), ]
+  # One row per name and language: "Lupin" is both the French and the English
+  # name. An untagged record (NCBI/OTT) adds nothing where a language is known.
+  name_key <- paste(out$canonical_name, out$common_name, sep = "\r")
+  tagged <- !is.na(out$lang)
+  out <- out[tagged | !name_key %in% name_key[tagged], ]
+  out <- out[!duplicated(out[c("canonical_name", "lang", "common_name")]), ]
 
   # Keep the provenance column (which database supplied the vernacular name).
   out
@@ -192,7 +196,7 @@ parse_ncbi_common_names <- function(dir_path) {
   sci_lookup <- sci$name_txt
   names(sci_lookup) <- sci$tax_id
 
-  common <- df[df$name_class == "common name", ]
+  common <- df[df$name_class %in% c("genbank common name", "common name"), ]
   common <- common[!is.na(common$name_txt) & nchar(common$name_txt) > 0L, ]
 
   canonical <- sci_lookup[common$tax_id]

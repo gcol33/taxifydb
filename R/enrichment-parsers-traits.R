@@ -158,7 +158,7 @@ parse_funguild <- function(path) {
 
   trophic[!nzchar(trophic)] <- NA_character_
   guild[!nzchar(guild)] <- NA_character_
-  growth[!nzchar(growth)] <- NA_character_
+  growth[growth %in% c("", "NULL")] <- NA_character_
   confidence[!nzchar(confidence)] <- NA_character_
 
   out <- data.frame(
@@ -468,33 +468,28 @@ parse_groot <- function(path) {
   # papers sit ~1000x below GRooT's cm2 g-1 standard (a compilation unit error).
   # Recompute it from the full per-record version, rescaling those papers with
   # standardized sources winning per species (see .groot_fix_sra).
-  if (!is.na(full_path) && nzchar(full_path) && file.exists(full_path)) {
-    out <- .groot_fix_sra(out, full_path)
-  }
-  out
+  if (is.na(full_path)) return(out)
+  .groot_fix_sra(out, full_path)
 }
 
 
 #' Download both GRooT files (species aggregate + full per-record version)
 #'
 #' The aggregate drives every trait; the full version is needed to repair
-#' specific_root_area (see [parse_groot()]). The full download is best-effort:
-#' if it fails, the aggregate SRA is used as-is.
+#' specific_root_area (see [parse_groot()]), so a failed download of either file
+#' is an error.
 #'
 #' @param url Character. The aggregate ZIP URL (from the registry).
 #' @param dest Character. Download directory.
-#' @return Named character vector `c(aggregate = <csv>, full = <csv or NA>)`.
+#' @return Named character vector `c(aggregate = <csv>, full = <csv>)`.
 #' @export
 download_groot <- function(url, dest) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   agg <- download_and_unzip(url, file.path(dest, "agg"),
                             "GRooTAggregateSpeciesVersion\\.csv$")
   full_url <- sub("GRooTAggregateSpeciesVersion\\.zip$", "GRooTFullVersion.zip", url)
-  full <- tryCatch(
-    download_and_unzip(full_url, file.path(dest, "full"),
-                       "GRooTFullVersion\\.csv$"),
-    error = function(e) NA_character_
-  )
+  full <- download_and_unzip(full_url, file.path(dest, "full"),
+                             "GRooTFullVersion\\.csv$")
   c(aggregate = agg, full = full)
 }
 
@@ -515,15 +510,10 @@ download_groot <- function(url, dest) {
                            rescale = c("Quanquan 2011", "Mokany and Ash 2008",
                                        "Chanteloup and Bonis 2013"),
                            factor = 1000) {
-  if (!requireNamespace("data.table", quietly = TRUE)) return(out)
   cols <- c("genusTNRS", "speciesTNRS", "traitName", "traitValue",
             "referencesAbbreviated")
-  fv <- tryCatch(
-    as.data.frame(data.table::fread(full_path, select = cols,
-                                    showProgress = FALSE)),
-    error = function(e) NULL
-  )
-  if (is.null(fv) || !nrow(fv)) return(out)
+  fv <- as.data.frame(data.table::fread(full_path, select = cols,
+                                        showProgress = FALSE))
   d <- fv[fv$traitName == "Specific_root_area", , drop = FALSE]
   if (!nrow(d)) return(out)
 
@@ -847,6 +837,12 @@ parse_algae_traits <- function(path) {
   species <- trimws(df[[name_col]])
   traits  <- tolower(trimws(df[[trait_col]]))
   values  <- trimws(as.character(df[[value_col]]))
+  units   <- if ("measurementunit" %in% names(df)) {
+    trimws(.to_utf8(df$measurementunit))
+  } else {
+    rep("", nrow(df))
+  }
+  to_cm <- ifelse(is.na(units) | !nzchar(units), 1, .unit_factor(units, "cm"))
 
   unique_species <- unique(species[!is.na(species) & nchar(species) > 0L])
 
@@ -897,8 +893,7 @@ parse_algae_traits <- function(path) {
 
       if (trait_out == "body_size_cm") {
         if (is.na(out$body_size_cm[row])) {
-          num <- suppressWarnings(as.numeric(gsub("[^0-9.]", "", v)))
-          out$body_size_cm[row] <- num
+          out$body_size_cm[row] <- .num_range(v) * to_cm[mask][j]
         }
       } else {
         if (is.na(out[[trait_out]][row])) {
@@ -1039,9 +1034,9 @@ parse_repttraits <- function(path) {
   safe_chr <- function(label, exact = FALSE) {
     cn <- pick_col(label, exact)
     if (is.null(cn)) return(rep(NA_character_, nrow(df)))
-    x <- as.character(df[[cn]])
-    x[x %in% c("", "NA", "No")] <- NA_character_
-    trimws(x)
+    x <- trimws(as.character(df[[cn]]))
+    x[x %in% c("", "NA")] <- NA_character_
+    x
   }
 
   name_col <- pick_col("Species", exact = TRUE)

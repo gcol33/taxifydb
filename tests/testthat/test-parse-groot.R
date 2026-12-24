@@ -44,7 +44,7 @@ test_that(".groot_fix_sra rescales flagged papers x1000, clean sources win per s
   expect_true(all(fixed$specific_root_area >= 1, na.rm = TRUE))
 })
 
-test_that(".groot_fix_sra is a no-op when the full file is missing or has no SRA", {
+test_that(".groot_fix_sra is a no-op without SRA rows and needs the full file", {
   skip_if_not_installed("data.table")
 
   out <- data.frame(canonical_name = "Quercus robur",
@@ -59,5 +59,5 @@ test_that(".groot_fix_sra is a no-op when the full file is missing or has no SRA
   ), empty, row.names = FALSE)
 
   expect_identical(.groot_fix_sra(out, empty), out)                 # no SRA rows
-  expect_identical(.groot_fix_sra(out, tempfile(fileext = ".csv")), out) # absent
+  expect_error(.groot_fix_sra(out, tempfile(fileext = ".csv")))
 })

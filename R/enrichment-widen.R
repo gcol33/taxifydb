@@ -94,8 +94,7 @@
   v <- .to_utf8(v)
   v <- v[!is.na(v) & nzchar(trimws(v))]
   if (!length(v)) return(FALSE)
-  ok <- suppressWarnings(!is.na(as.numeric(gsub("[^0-9eE.+-]", "", v))))
-  mean(ok) >= thresh
+  mean(!is.na(.as_num_loose(v))) >= thresh
 }
 
 #' Is a sanitized column/trait name pure bookkeeping (not species data)?
@@ -141,9 +140,27 @@
 }
 
 #' Coerce a raw character vector of numeric-ish tokens to numeric
+#'
+#' Reads a cell that states one number, with an optional comparator in front
+#' ("<5") and an optional unit behind ("12 mm", "40%"). A comma counts as a
+#' thousands separator ("1,200") or, after a leading zero, as the decimal mark
+#' ("0,5"). A cell that states several numbers ("1-2", "2,3", "1 (2)") or a code
+#' ("C3") is no single number and gives `NA`.
 #' @noRd
 .as_num_loose <- function(v) {
-  suppressWarnings(as.numeric(gsub("[^0-9eE.+-]", "", .to_utf8(v))))
+  if (is.numeric(v) || is.logical(v)) return(as.numeric(v))
+  x <- trimws(.to_utf8(v))
+  num <- paste0("[+-]?(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:\\.[0-9]*)?|0,[0-9]+|",
+                "[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+  unit <- paste0("(?:\\s*[%\u00b0].*|",
+                 "(?:\\s+(?!(?:to|or|and|x)\\b)|(?=[[:alpha:]]{2}))",
+                 "[[:alpha:]\u00b5][^0-9]*(?:-?[0-9])?)?")
+  hit <- grepl(paste0("^[<>=~]*\\s*", num, unit, "$"), x, perl = TRUE)
+  out <- rep(NA_real_, length(x))
+  token <- sub(paste0("^[<>=~]*\\s*(", num, ").*$"), "\\1", x[hit], perl = TRUE)
+  token <- sub("^([+-]?0),", "\\1.", token)
+  out[hit] <- as.numeric(gsub(",", "", token, fixed = TRUE))
+  out
 }
 
 # ---- within-source numeric spread ------------------------------------------
@@ -347,7 +364,7 @@
       out    <- .attach_num_spread(out, oc, spread, out_k)
     } else {
       vv <- trimws(.to_utf8(v))
-      vv[!nzchar(vv) | vv == "NA"] <- NA_character_
+      vv[!nzchar(vv) | vv %in% c("NA", "NULL")] <- NA_character_
       agg <- tapply(vv, src_k, .cat_mode)
       out[[oc]] <- as.character(agg[out_k])
     }

@@ -17,7 +17,8 @@ data.frame with canonical_name + lang + common_name.
 Merges vernacular names from three sources:
 \itemize{
 \item GBIF: VernacularName.tsv (has ISO 639-1 language codes)
-\item NCBI: names.dmp where name_class == "common name" (no language)
+\item NCBI: names.dmp where name_class is "genbank common name" or "common name"
+(no language)
 \item OTT: synonyms.tsv where type == "common name" (no language)
 }
 }

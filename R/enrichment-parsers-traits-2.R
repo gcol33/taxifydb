@@ -263,8 +263,15 @@ parse_coral_traits <- function(path) {
     name  = as.character(df$specie_name),
     trait = as.character(df$trait_name),
     value = as.character(df$value),
+    # A calendar year is no duration, whatever its unit column says.
+    unit  = ifelse(df$trait_name == "Year", "", as.character(df$standard_unit)),
     stringsAsFactors = FALSE
   )
+  long <- .harmonise_units(long, c(
+    "Corallite width maximum" = "mm", "Colony maximum diameter" = "cm",
+    "Growth rate" = "mm yr^-1", "Depth lower" = "m", "Depth upper" = "m",
+    "Skeletal density" = "g cm^-3"
+  ))
 
   spec <- list(
     symbiotic_state         = list(trait = "Zooxanthellate", type = "cat"),

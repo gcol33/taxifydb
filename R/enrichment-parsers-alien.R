@@ -766,8 +766,8 @@ parse_iucn <- function(dir_path) {
 parse_wcvp <- function(dir_path) {
   csvs <- list.files(dir_path, pattern = "\\.csv$|\\.txt$",
                      full.names = TRUE, recursive = TRUE)
-  names_file <- grep("(?i)name", csvs, value = TRUE)
-  dist_file <- grep("(?i)distribut", csvs, value = TRUE)
+  names_file <- csvs[grepl("name", basename(csvs), ignore.case = TRUE)]
+  dist_file <- csvs[grepl("distribut", basename(csvs), ignore.case = TRUE)]
 
   if (length(names_file) == 0L || length(dist_file) == 0L) {
     stop(sprintf(

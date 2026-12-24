@@ -17,5 +17,9 @@ Host-parasite association records for wild ungulates, carnivores and
 primates, aggregated to one row per host species. Reported traits are the
 parasite richness (distinct parasite species), the distinct-parasite count by
 parasite type (helminth, virus, bacteria, protozoan, arthropod, fungus,
-prion), the mean reported prevalence and the host group.
+prion), the mean reported prevalence and the host group. Hosts the source
+could not name to species are left out. A parasite recorded as
+"no binomial name" or "not identified to genus" may be one of the named ones,
+so it adds to the richness only where the host has no named parasite of that
+type.
 }

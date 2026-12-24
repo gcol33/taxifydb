@@ -27,10 +27,13 @@ Imports:
     utils,
     vectra (>= 0.14.0)
 Suggests:
+    BIEN,
+    codetools,
     data.table,
     DBI,
     GIFT,
     openxlsx2,
+    pdftools,
     readxl,
     rfishbase,
     rvest,

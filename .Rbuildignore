@@ -21,3 +21,4 @@
 ^coverage_results\.json$
 ^README\.Rmd$
 ^sidecars$
+^\.claude$

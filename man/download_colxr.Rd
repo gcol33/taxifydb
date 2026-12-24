@@ -12,6 +12,9 @@ download_colxr(dest = tempdir(), key = NULL, url = NULL, verbose = TRUE)
 \item{key}{Character or NULL. ChecklistBank dataset key. Resolved from
 \code{\link[=colxr_latest_release]{colxr_latest_release()}} when \code{NULL}.}
 
+\item{url}{Character or NULL. Archive URL to download in place of the
+dataset's export; \code{key} is not consulted when it is given.}
+
 \item{verbose}{Logical.}
 }
 \value{

@@ -162,6 +162,8 @@ colxr_latest_release <- function(verbose = TRUE,
 #' @param dest Character. Destination directory.
 #' @param key Character or NULL. ChecklistBank dataset key. Resolved from
 #'   [colxr_latest_release()] when `NULL`.
+#' @param url Character or NULL. Archive URL to download in place of the
+#'   dataset's export; `key` is not consulted when it is given.
 #' @param verbose Logical.
 #' @return Path to the extracted TSV.
 #' @export

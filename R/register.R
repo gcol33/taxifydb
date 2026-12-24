@@ -1105,14 +1105,11 @@ build_genus_register <- function(backbone_paths = NULL, output_dir = NULL,
     message(sprintf("  Pattern-based kingdom inference filled %d genera.", n_pattern))
   }
 
-  # Sync kingdom_group/taxon_group for all newly filled genera
+  # Sync kingdom_group for all newly filled genera
   newly_filled <- !is.na(resolved$kingdom) & resolved$kingdom_group == "unknown"
   if (any(newly_filled)) {
     kg_mapped <- kingdom_to_group[resolved$kingdom[newly_filled]]
     resolved$kingdom_group[newly_filled] <- ifelse(is.na(kg_mapped), "unknown", kg_mapped)
-    no_taxon <- newly_filled & resolved$taxon_group == "unknown"
-    tg_mapped <- kingdom_to_taxon[resolved$kingdom[no_taxon]]
-    resolved$taxon_group[no_taxon] <- ifelse(is.na(tg_mapped), "unknown", tg_mapped)
   }
 
   # Reorder columns

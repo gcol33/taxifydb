@@ -749,24 +749,3 @@ test_that("a cached backbone is replaced once the manifest names another build",
   expect_equal(unname(tools::md5sum(got)), manifest$backends$wfo$content_id)
   expect_true("version=2" %in% readLines(file.path(cache, "wfo.meta")))
 })
-
-test_that("a genus whose kingdom comes from its family gets the taxon group too", {
-  col <- withr::local_tempfile(fileext = ".vtr")
-  wfo <- withr::local_tempfile(fileext = ".vtr")
-  write_genus_fixture(col, data.frame(
-    taxon_id = "1", canonical_name = "Aus", taxon_rank = "GENUS",
-    family = "Nosuchidae", kingdom = "Animalia", phylum = "Chordata",
-    class = NA_character_, order = NA_character_))
-  write_genus_fixture(wfo, data.frame(
-    taxon_id = "1", canonical_name = "Bus", taxon_rank = "GENUS",
-    family = "Nosuchidae", genus = "Bus"))
-  path <- with_isolated_wd(build_genus_register(
-    backbone_paths = list(col = col, wfo = wfo),
-    output_dir = withr::local_tempdir(), version = "2026.09",
-    manifest_path = tempfile(fileext = ".json"), verbose = FALSE))
-  reg <- as.data.frame(vectra::collect(vectra::tbl(path)))
-  bus <- reg[reg$genus == "Bus", ]
-  expect_equal(bus$kingdom, "Animalia")
-  expect_equal(bus$kingdom_group, "animalia")
-  expect_equal(bus$taxon_group, "animal")
-})

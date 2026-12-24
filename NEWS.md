@@ -8,8 +8,6 @@
 * A backbone cached under `<output_dir>/_cache` is downloaded again once the
   manifest names another build; the register and the COL XR crosswalks kept using
   the first file they had fetched.
-* A genus that takes its kingdom from its family now takes the taxon group as
-  well.
 * `update_manifest()` writes a new manifest with the `enrichments` key that every
   reader uses.
 

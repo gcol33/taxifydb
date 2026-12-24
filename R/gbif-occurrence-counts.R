@@ -128,7 +128,9 @@ count_gbif_occurrences <- function(keys, batch_size = 200L,
                       format(length(keys), big.mark = ",")))
     }
   }
-  counts <- unlist(out, use.names = TRUE)
+  # No keys leaves nothing to unlist; the frame keeps its two columns.
+  counts <- unlist(out, use.names = TRUE) %||%
+    stats::setNames(numeric(0), character(0))
   data.frame(taxon_id = names(counts), n_occurrences = unname(counts),
              stringsAsFactors = FALSE)
 }

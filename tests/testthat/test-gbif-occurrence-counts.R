@@ -100,3 +100,12 @@ test_that("an occurrence-count snapshot round-trips through the reader", {
   expect_equal(taxifydb::read_gbif_occurrence_counts(path),
                c("3875069" = 663, "11399973" = 0))
 })
+
+test_that("counting no keys returns an empty frame with both columns", {
+  for (keys in list(character(0), NA_character_)) {
+    out <- taxifydb::count_gbif_occurrences(keys, verbose = FALSE)
+    expect_identical(names(out), c("taxon_id", "n_occurrences"))
+    expect_identical(out$taxon_id, character(0))
+    expect_identical(out$n_occurrences, numeric(0))
+  }
+})

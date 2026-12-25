@@ -83,7 +83,7 @@ read_dmp <- function(path, col_names) {
   latin <- !is.na(genus) & rank %in% .below_genus_ranks &
     startsWith(bare, paste0(genus, " ")) |
     rank %in% .below_genus_ranks & grepl("^\\[[A-Z][a-z-]+\\] ", name)
-  bare <- sub(paste0("^(\\S+(?: (?:x|\u00d7|\\([A-Z][a-z]+\\)|[a-z]+\\.|",
+  bare <- sub(paste0("^(\\S+(?: (?:[xX]|\u00d7|\\([A-Z][a-z]+\\)|[a-z]+\\.|",
                      "[a-z][a-z-]+)(?![^ ]))*).*$"), "\\1", bare, perl = TRUE)
   parts <- rank_epithets(bare, rank, genus)
   lapply(parts, function(x) {

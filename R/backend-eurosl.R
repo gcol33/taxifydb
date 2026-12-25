@@ -244,7 +244,7 @@ read_eurosl <- function(path, verbose = TRUE) {
   # "Achillea millefolium agg." splits as a species, and only below genus.
   bare <- sub(" aggr\\.$", "",
               taxify::normalize_aggregate_name(d$TaxonName, toupper(rank)))
-  split <- split_scientific_name(bare, cls$genus)
+  split <- rank_epithets(bare, rank, cls$genus)
   split$specific[!below_genus] <- NA_character_
   split$infraspecific[!below_genus] <- NA_character_
   out <- data.frame(

@@ -14,7 +14,8 @@
   "(Abaridius)" as its specific epithet. OTT now carries infraspecific epithets,
   and WoRMS stores them without the rank marker ("nigra", not "var. nigra").
 * FishBase and SeaLifeBase trinomials carry their infraspecific epithet, and an
-  ITIS synonym carries its genus.
+  ITIS synonym carries its genus. An ITIS species in a subgenus has its own
+  epithet, where it had the subgenus.
 * `read_colxr()` reads an export that carries no classification columns, and uses
   the parsed epithets of the export to cut a nomenclatural note off the name.
 * `split_scientific_name()` keeps a free-standing hybrid sign with the genus it

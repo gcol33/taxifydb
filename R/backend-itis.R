@@ -128,24 +128,21 @@ read_itis <- function(sqlite_path, verbose = TRUE) {
   taxa <- resolve_hierarchy(taxa,
                             target_ranks = c("family", "genus", "kingdom"))
 
-  # A name below genus opens with its genus; a synonym has no parent to walk to.
-  # A subgenus keeps its own name in unit_name2, in parentheses.
-  has_epithet <- !is.na(taxa$unit_name2) & nzchar(trimws(taxa$unit_name2)) &
-    !startsWith(trimws(taxa$unit_name2), "(")
-  no_genus <- has_epithet & is.na(taxa$resolved_genus)
-  taxa$resolved_genus[no_genus] <- trimws(taxa$unit_name1[no_genus])
+  # The unit columns hold the words of the name. A subgenus, in parentheses,
+  # takes unit_name2 and moves the epithets one column on.
+  unit <- function(i) {
+    x <- trimws(taxa[[paste0("unit_name", i)]])
+    x[!nzchar(x)] <- NA_character_
+    x
+  }
+  subgenus <- startsWith(unit(2L), "(") %in% TRUE
+  taxa$specific_epithet <- ifelse(subgenus, unit(3L), unit(2L))
+  taxa$infraspecific_epithet <- ifelse(subgenus | !is.na(unit(4L)),
+                                       unit(4L), unit(3L))
 
-  taxa$specific_epithet <- ifelse(has_epithet, trimws(taxa$unit_name2),
-                                  NA_character_)
-  taxa$infraspecific_epithet <- ifelse(
-    !is.na(taxa$unit_name3) & nzchar(trimws(taxa$unit_name3)),
-    trimws(taxa$unit_name3),
-    ifelse(
-      !is.na(taxa$unit_name4) & nzchar(trimws(taxa$unit_name4)),
-      trimws(taxa$unit_name4),
-      NA_character_
-    )
-  )
+  # A name below genus opens with its genus; a synonym has no parent to walk to.
+  no_genus <- !is.na(taxa$specific_epithet) & is.na(taxa$resolved_genus)
+  taxa$resolved_genus[no_genus] <- unit(1L)[no_genus]
 
   if (verbose) message("Normalizing to unified schema...")
   col_map <- list(

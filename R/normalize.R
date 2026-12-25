@@ -340,7 +340,7 @@ split_scientific_name <- function(name, genus = NULL) {
                  substring(n, nchar(g) + 2L))
   rest <- ifelse(is.na(grp$after), rest, grp$after)
 
-  rest <- gsub("(^| )[x\u00d7](?= )", "", rest, perl = TRUE)
+  rest <- gsub("(^| )[xX\u00d7](?= )", "", rest, perl = TRUE)
   rest <- trimws(gsub("\\s+", " ", rest))
   rest[!is.na(rest) & !nzchar(rest)] <- NA_character_
 

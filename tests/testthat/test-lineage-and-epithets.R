@@ -144,32 +144,37 @@ test_that("read_itis gives a subgenus no epithet and a synonym its genus", {
   db <- withr::local_tempfile(fileext = ".sqlite")
   con <- DBI::dbConnect(RSQLite::SQLite(), db)
   DBI::dbWriteTable(con, "taxonomic_units", data.frame(
-    tsn = 1:4,
+    tsn = 1:6,
     complete_name = c("Abaris", "Abaris (Abaridius)", "Abaris aenea",
-                      "Feronia aenea"),
-    rank_id = c(180L, 190L, 220L, 220L),
-    name_usage = c("valid", "valid", "valid", "invalid"),
-    parent_tsn = c(0L, 1L, 1L, 0L),
-    unit_name1 = c("Abaris", "Abaris", "Abaris", "Feronia"),
-    unit_name2 = c(NA, "(Abaridius)", "aenea", "aenea"),
-    unit_name3 = NA_character_, unit_name4 = NA_character_,
+                      "Feronia aenea", "Abaris (Abaridius) picipes",
+                      "Abaris aenea ssp. aenea var. minor"),
+    rank_id = c(180L, 190L, 220L, 220L, 220L, 240L),
+    name_usage = c("valid", "valid", "valid", "invalid", "valid", "valid"),
+    parent_tsn = c(0L, 1L, 1L, 0L, 2L, 3L),
+    unit_name1 = c("Abaris", "Abaris", "Abaris", "Feronia", "Abaris", "Abaris"),
+    unit_name2 = c(NA, "(Abaridius)", "aenea", "aenea", "(Abaridius)", "aenea"),
+    unit_name3 = c(NA, NA, NA, "", "picipes", "aenea"),
+    unit_name4 = c(NA, NA, NA, NA, NA, "minor"),
     taxon_author_id = 0L, kingdom_id = 5L))
   DBI::dbWriteTable(con, "taxon_unit_types", data.frame(
-    rank_id = c(180L, 190L, 220L), kingdom_id = 5L,
-    rank_name = c("Genus", "Subgenus", "Species")))
+    rank_id = c(180L, 190L, 220L, 240L), kingdom_id = 5L,
+    rank_name = c("Genus", "Subgenus", "Species", "Variety")))
   DBI::dbWriteTable(con, "taxon_authors_lkp", data.frame(
     taxon_author_id = 0L, taxon_author = ""))
   DBI::dbWriteTable(con, "synonym_links", data.frame(
     tsn = 4L, tsn_accepted = 3L))
   DBI::dbDisconnect(con)
   out <- read_itis(db, verbose = FALSE)
-  expect_equal(out$specific_epithet, c(NA, NA, "aenea", "aenea"))
-  expect_equal(out$genus, c("Abaris", "Abaris", "Abaris", "Feronia"))
+  expect_equal(out$specific_epithet,
+               c(NA, NA, "aenea", "aenea", "picipes", "aenea"))
+  expect_equal(out$infraspecific_epithet, c(rep(NA, 5L), "minor"))
+  expect_equal(out$genus, c("Abaris", "Abaris", "Abaris", "Feronia", "Abaris",
+                            "Abaris"))
 })
 
 test_that(".ncbi_epithets and synonym_genus read the forms NCBI writes", {
   name <- c("Terebratalia xanthica", "[Candida] wancherniae",
-            "Festuca x loliacea", "Pinctada birnavirus",
+            "Festuca X loliacea", "Pinctada birnavirus",
             "Sporothrix schenckii var. luriei Ajello & Kaplan",
             "Aeromonas sp. E1")
   rank <- c("species", "species", "species", "species", "varietas", "species")

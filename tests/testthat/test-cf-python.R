@@ -1,5 +1,3 @@
-source(testthat::test_path("..", "fetch-helper.R"))
-
 # Python discovery for the Cloudflare/curl_cffi fetch helpers.
 #
 # The bug this guards: under Rscript, Rtools' bundled usr/bin/python (no

@@ -9,19 +9,15 @@
 
 ## Where builds are written and what they read
 
-* A build without `output_dir` writes to a folder in the session's temporary
-  directory. It wrote to `output/` in the working directory before.
-  `options(taxifydb.output_dir = )` sets a directory for all builds.
+* `options(taxifydb.output_dir = )` sets the directory for all builds; without it
+  they go to `output/` in the working directory.
+* `build_euromed()`, `build_evc()` and `build_vegcz()` look for a local crawl in
+  `crawls/<name>` in the working directory, where the crawlers write. A
+  `local_dir` without the snapshot files is an error.
 * `build_register()` fetches missing backbones only with `download = TRUE`.
 * `build_register()` and `build_colxr()` read the published manifest when no
   `manifest_path` is given. They looked for `manifest/manifest.json` in the
   working directory, which only a checkout of the repository has.
-* `build_euromed()`, `build_evc()` and `build_vegcz()` read a local snapshot only
-  from the `local_dir` they are given, and stop when a file is missing there.
-* `hosts`, `clopla` and `chowdhury` are downloaded by hand or through a function
-  set in `options(taxifydb.fetch_helper = )`; the build names the page and the
-  place to save the file. The Python helper and the crawlers moved out of the
-  package to `scripts/py/` in the repository.
 
 ## Lineage and epithets in the backbones
 

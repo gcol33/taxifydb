@@ -2087,8 +2087,9 @@
       "Natural History Museum, London (doi:10.5519/havt50xw), CC0. ",
       "Rolled up to distinct hostplants and hostplant families per insect."
     ),
-    # The portal serves web browsers only and caps `offset` at 10000 records;
-    # see harvest_ckan_datastore().
+    # Cloudflare-gated portal: the offset-capped datastore is harvested past the
+    # 10000-record window via the search_after cursor through curl_cffi
+    # impersonation (see harvest_ckan_datastore / inst/py/cf_fetch.py).
     download_fn = function(url, dest) {
       harvest_ckan_datastore(
         "https://data.nhm.ac.uk/api/3/action",
@@ -2142,7 +2143,7 @@
       "Metadatabase, DSMZ. Strain phenotypes aggregated to per-species traits ",
       "from the open /fetch API (accessed 2026-07)."
     ),
-    # Snapshot crawled via scripts/py/crawlers/crawl_bacdive.py (open /fetch API).
+    # Snapshot crawled via inst/py/crawlers/crawl_bacdive.py (open /fetch API).
     download_fn = function(url, dest) {
       download_curl_file(url, dest, "bacdive.jsonl.gz")
     },
@@ -2165,7 +2166,7 @@
       "underlying records carry the licenses of their original data ",
       "contributors. Snapshot 2026-06-24, accessed 2026-07."
     ),
-    # Snapshot crawled via scripts/py/crawlers/crawl_globi.py: distinct interaction
+    # Snapshot crawled via inst/py/crawlers/crawl_globi.py: distinct interaction
     # edges. parse_globi resolves both endpoints to accepted names and counts
     # distinct partners at the accepted grain, so it self-resolves.
     download_fn = function(url, dest) {
@@ -2191,7 +2192,7 @@
       "Fungi 9(5):556 (doi:10.3390/jof9050556). Taxon-page descriptors ",
       "released under CC BY-SA 4.0."
     ),
-    # Snapshot crawled via scripts/py/crawlers/crawl_italic.py from the ITALIC 8.0
+    # Snapshot crawled via inst/py/crawlers/crawl_italic.py from the ITALIC 8.0
     # taxon pages, whose data are CC BY-SA 4.0 per the system's How-to-cite page.
     download_fn = function(url, dest) {
       download_curl_file(url, dest, "italic.jsonl")

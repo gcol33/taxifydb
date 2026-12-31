@@ -10,7 +10,7 @@
 # realms; the ecoregion is the finest grain and its ECO_CODE is the join key
 # both here and in the marine_distribution enrichment. The GeoJSON is a frozen
 # snapshot released as a taxifydb asset, assembled from the Marine Regions WFS
-# (CC BY) by scripts/py/crawlers/build_meow_geojson.py -- it joins the
+# (CC BY) by inst/py/crawlers/build_meow_geojson.py -- it joins the
 # Ecoregions:ecoregions, :provinces and :realm layers into one file with
 # eco_code / ecoregion / province / realm properties (the canonical MEOW
 # shapefile is a form-gated download with no stable URL). Frozen like the

@@ -35,7 +35,7 @@ import urllib.error, urllib.parse, urllib.request
 CLB = "https://api.checklistbank.org"
 WORMS_DATASET = 2011  # World Register of Marine Species on ChecklistBank
 REST = "https://www.marinespecies.org/rest"
-OUTDIR = os.path.expanduser(os.environ.get("WORMS_OUTDIR", "~/dev/taxify-crawls/worms_dist"))
+OUTDIR = os.path.expanduser(os.environ.get("WORMS_OUTDIR", "crawls/worms_dist"))
 
 MIN_INTERVAL = float(os.environ.get("WORMS_MIN_INTERVAL", "0.3"))
 INCLUDE_FOSSIL = os.environ.get("WORMS_INCLUDE_FOSSIL", "0") == "1"

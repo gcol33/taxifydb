@@ -379,50 +379,148 @@ download_dryad_file <- function(doi, dest_dir, filename,
 }
 
 
-# --- Sources that need a download helper ------------------------------------
+# --- Cloudflare-fronted sources ---------------------------------------------
 #
-# A few hosts serve their files only to a web browser. The package does not
-# imitate one: it asks for the file to be saved by hand, or hands the request
-# to a function set in `options(taxifydb.fetch_helper = )`.
+# R's libcurl sends a static TLS ClientHello whose JA3/JA4 fingerprint every
+# anti-bot has catalogued, so a plain download of a Cloudflare-gated source
+# returns the "Just a moment" HTML challenge instead of the data. Reproducing a
+# real Chrome ClientHello needs curl-impersonate (patched libcurl + BoringSSL),
+# which has no R binding; the bundled inst/py/cf_fetch.py (curl_cffi) does it.
+# These helpers shell out to it. Build-time only -- the runtime downloads the
+# pre-built .vtr and never touches python.
 
 
-#' Fetch a file through the configured download helper
+#' pyenv-managed interpreters, newest version first
 #'
-#' The helper is called as `helper(mode, args, dest)` and writes the file to
-#' `dest`. Cached: a file already at `dest` is used as it is, which is also how
-#' a file saved by hand is picked up.
+#' PATH-based discovery cannot see these under Rscript, where Rtools' own
+#' `usr/bin/python` shadows the user's python on PATH. Scans the pyenv versions
+#' tree directly (Windows `pyenv-win` layout and the unix layout), honouring
+#' `PYENV_ROOT`.
+#' @return Character vector of python executable paths (may be empty).
+#' @noRd
+.pyenv_pythons <- function() {
+  win  <- .Platform$OS.type == "windows"
+  root <- Sys.getenv("PYENV_ROOT", unset = "")
+  if (!nzchar(root)) {
+    root <- if (win) file.path(path.expand("~"), ".pyenv", "pyenv-win")
+            else     file.path(path.expand("~"), ".pyenv")
+  }
+  glob <- if (win) file.path(root, "versions", "*", "python.exe")
+          else     file.path(root, "versions", "*", "bin", "python")
+  pv <- Sys.glob(glob)
+  if (!length(pv)) return(character(0))
+  # Order by the version directory name, newest first.
+  vdir  <- if (win) dirname(pv) else dirname(dirname(pv))
+  ord   <- tryCatch(order(numeric_version(basename(vdir), strict = FALSE),
+                          decreasing = TRUE),
+                    error = function(e) seq_along(pv))
+  pv[ord]
+}
+
+#' Paths registered with the Windows Python launcher (`py -0p`)
+#' @return Character vector of python executable paths (may be empty).
+#' @noRd
+.py_launcher_pythons <- function() {
+  if (.Platform$OS.type != "windows") return(character(0))
+  launcher <- Sys.which("py")
+  if (!nzchar(launcher)) return(character(0))
+  out <- tryCatch(system2(launcher, "-0p", stdout = TRUE, stderr = FALSE),
+                  error = function(e) character(0))
+  m <- regmatches(out, regexpr("[A-Za-z]:\\\\.*python\\.exe", out))
+  m[nzchar(m)]
+}
+
+#' Locate a Python interpreter that can import curl_cffi
 #'
-#' @param mode Character. The kind of request: `"wiley"` (a supporting-
-#'   information file) or `"ckan"` (every record of a CKAN datastore resource).
-#' @param args Character vector. The arguments of that request.
-#' @param page Character. The page a reader downloads the file from.
+#' Discovery is not limited to PATH, because under Rscript Rtools' bundled
+#' `usr/bin/python` (no curl_cffi) shadows the user's interpreter. Candidates,
+#' in order: `TAXIFYDB_PYTHON`, `RETICULATE_PYTHON`, pyenv-managed versions
+#' (newest first), interpreters registered with the Windows `py` launcher, then
+#' `python3` / `python` on PATH. The first candidate that can import `curl_cffi`
+#' wins. Errors (listing what was tried) if none qualifies.
+#' @return Path to a usable python executable.
+#' @noRd
+.cf_python <- function() {
+  cands <- c(Sys.getenv("TAXIFYDB_PYTHON", ""),
+             Sys.getenv("RETICULATE_PYTHON", ""),
+             .pyenv_pythons(),
+             .py_launcher_pythons(),
+             Sys.which("python3"), Sys.which("python"))
+  cands <- unique(unname(cands[nzchar(cands)]))
+  has <- function(py, mods) {
+    tryCatch(
+      system2(py, c("-c", shQuote(paste0("import ", paste(mods, collapse = ", ")))),
+              stdout = FALSE, stderr = FALSE) == 0L,
+      error = function(e) FALSE)
+  }
+  # curl_cffi clears most walls, but a host running a JavaScript challenge
+  # needs nodriver too, so an interpreter carrying both is preferred over the
+  # first one that merely imports curl_cffi -- otherwise the browser rung is
+  # unavailable on a machine where the two live in different interpreters.
+  with_curl <- Filter(function(py) has(py, "curl_cffi"), cands)
+  if (!length(with_curl)) {
+    stop("No Python with curl_cffi found. Cloudflare-gated enrichments ",
+         "(hosts, usda_fungus_host, clopla) need it at build time.\n",
+         "Tried:\n  ", paste(cands, collapse = "\n  "), "\n",
+         "Install with:\n  pip install curl_cffi nodriver\n",
+         "or point TAXIFYDB_PYTHON at a suitable interpreter.", call. = FALSE)
+  }
+  both <- Filter(function(py) has(py, c("curl_cffi", "nodriver")), with_curl)
+  if (length(both)) both[[1L]] else with_curl[[1L]]
+}
+
+
+#' Path to the bundled cf_fetch.py helper
+#' @noRd
+.cf_fetch_script <- function() {
+  p <- system.file("py", "cf_fetch.py", package = "taxifydb")
+  if (!nzchar(p) || !file.exists(p)) {
+    stop("Bundled cf_fetch.py not found (inst/py/cf_fetch.py).", call. = FALSE)
+  }
+  p
+}
+
+
+#' Download a Cloudflare-fronted file via the curl_cffi helper
+#'
+#' Downloads `url` into `dest_dir/filename` with a browser TLS impersonation
+#' that passes Cloudflare's "Just a moment" challenge. A host running a
+#' JavaScript challenge, which no impersonation can satisfy, is instead cleared
+#' once in a visible Chrome window and the resulting cookies reused for 12h;
+#' that rung needs the Python package nodriver. Cached: skips if the
+#' destination exists and is non-empty.
+#'
+#' @param url Character. URL to download.
 #' @param dest_dir Character. Directory to save into. Created if missing.
 #' @param filename Character. Output filename.
-#' @param min_size Numeric. Smallest size in bytes of a complete file.
 #' @return Path to the downloaded file.
 #' @noRd
-.fetch_with_helper <- function(mode, args, page, dest_dir, filename,
-                               min_size = 100) {
+download_cf_file <- function(url, dest_dir, filename) {
   dir.create(dest_dir, recursive = TRUE, showWarnings = FALSE)
   dest <- file.path(dest_dir, filename)
-  complete <- function() file.exists(dest) && file.size(dest) >= min_size
-  if (complete()) return(dest)
+  if (file.exists(dest) && file.size(dest) > 100L) return(dest)
 
-  helper <- getOption("taxifydb.fetch_helper")
-  if (!is.function(helper)) {
-    stop("This source is served to web browsers only. Download it from\n  ",
-         page, "\nsave it as\n  ", dest, "\nand run the build again in this ",
-         "session.", call. = FALSE)
+  py <- .cf_python()
+  status <- system2(py, c(shQuote(.cf_fetch_script()), "get",
+                          shQuote(url), shQuote(dest)))
+  if (status != 0L || !file.exists(dest) || file.size(dest) < 100L) {
+    stop(sprintf("Cloudflare download failed: %s", url), call. = FALSE)
   }
-  helper(mode, args, dest)
-  if (!complete()) stop("Download failed: ", page, call. = FALSE)
   dest
 }
 
 
-#' Download a Wiley supporting-information file
+#' Download a Wiley/Atypon supporting-information file
 #'
-#' @param article_url Character. The article landing-page URL.
+#' Wiley's supplement endpoint (`/action/downloadSupplement`) returns 403 to a
+#' cold request: it requires session cookies set by first loading the article
+#' page and an article Referer. The bundled cf_fetch.py `wiley` mode primes the
+#' session and sends the correct headers through a browser TLS impersonation,
+#' clearing both the Cloudflare tier and the cookie/Referer check. Cached: skips
+#' if the destination exists and is non-empty.
+#'
+#' @param article_url Character. The article landing-page URL (used to prime the
+#'   session and as Referer), e.g. a `.../doi/10.1002/ecy.1745` URL.
 #' @param doi Character. The article DOI.
 #' @param sup_file Character. The supplement file name, e.g.
 #'   `ecy1745-sup-0001-DataS1.zip`.
@@ -432,15 +530,27 @@ download_dryad_file <- function(doi, dest_dir, filename,
 #' @noRd
 download_wiley_supplement <- function(article_url, doi, sup_file, dest_dir,
                                       filename) {
-  .fetch_with_helper("wiley", c(article_url, doi, sup_file),
-                     page = article_url, dest_dir, filename)
+  dir.create(dest_dir, recursive = TRUE, showWarnings = FALSE)
+  dest <- file.path(dest_dir, filename)
+  if (file.exists(dest) && file.size(dest) > 100L) return(dest)
+
+  py <- .cf_python()
+  status <- system2(py, c(shQuote(.cf_fetch_script()), "wiley",
+                          shQuote(article_url), shQuote(doi),
+                          shQuote(sup_file), shQuote(dest)))
+  if (status != 0L || !file.exists(dest) || file.size(dest) < 100L) {
+    stop(sprintf("Wiley supplement download failed: %s (%s)", sup_file, doi),
+         call. = FALSE)
+  }
+  dest
 }
 
 
-#' Harvest every record of a CKAN datastore resource
+#' Harvest an entire CKAN datastore resource past the offset window
 #'
-#' CKAN's datastore caps `offset` at 10000 records; the helper pages the full
-#' table and writes one JSON record per line.
+#' CKAN's elasticsearch-backed datastore caps `offset` at `max_result_window`
+#' (10000); the helper pages the full table via the `after` (search_after)
+#' cursor, through Cloudflare, writing one JSON record per line. Cached.
 #'
 #' @param api_base Character. CKAN action root, e.g.
 #'   `https://data.nhm.ac.uk/api/3/action`.
@@ -450,11 +560,20 @@ download_wiley_supplement <- function(article_url, doi, sup_file, dest_dir,
 #' @return Path to the downloaded JSONL file.
 #' @noRd
 harvest_ckan_datastore <- function(api_base, resource_id, dest_dir,
-                                   filename) {
-  .fetch_with_helper("ckan", c(api_base, resource_id),
-                     page = sprintf("%s/datastore_search?resource_id=%s",
-                                    api_base, resource_id),
-                     dest_dir, filename, min_size = 1000)
+                                    filename) {
+  dir.create(dest_dir, recursive = TRUE, showWarnings = FALSE)
+  dest <- file.path(dest_dir, filename)
+  if (file.exists(dest) && file.size(dest) > 1000L) return(dest)
+
+  py <- .cf_python()
+  status <- system2(py, c(shQuote(.cf_fetch_script()), "ckan",
+                          shQuote(api_base), shQuote(resource_id),
+                          shQuote(dest)))
+  if (status != 0L || !file.exists(dest) || file.size(dest) < 1000L) {
+    stop(sprintf("CKAN harvest failed: %s (resource %s)", api_base,
+                 resource_id), call. = FALSE)
+  }
+  dest
 }
 
 

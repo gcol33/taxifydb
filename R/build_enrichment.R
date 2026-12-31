@@ -26,8 +26,8 @@ list_enrichments <- function() {
 #'
 #' @param name Character. Enrichment identifier. See `list_enrichments()`.
 #' @param output_dir Character or `NULL`. Output directory. Default
-#'   `enrichment/<name>` under `getOption("taxifydb.output_dir")`, which is a
-#'   folder in the session's temporary directory when the option is not set.
+#'   `enrichment/<name>` under `getOption("taxifydb.output_dir")`, which is
+#'   `output` in the working directory when the option is not set.
 #' @param version Character or `NULL`. Version override. If `NULL`, uses the
 #'   registry's pinned version.
 #' @param url Character or `NULL`. Custom source URL override. If supplied,

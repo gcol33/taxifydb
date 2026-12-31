@@ -1,6 +1,9 @@
 # Build outputs
 output/
 
+# Crawl snapshots
+crawls/
+
 # Raw downloads
 raw/
 *.zip

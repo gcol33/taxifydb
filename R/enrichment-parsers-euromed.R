@@ -2,7 +2,7 @@
 #
 # The euromed backbone (R/backend-euromed.R) holds names, ids and synonymy. The
 # same CyberTaxonomy CDM server states, per accepted taxon, its status in each
-# Euro+Med area. scripts/py/crawlers/crawl_euromed_distribution.py freezes those
+# Euro+Med area. inst/py/crawlers/crawl_euromed_distribution.py freezes those
 # Distribution elements as euromed_distribution.jsonl, one line per accepted
 # taxon carrying the taxon's CDM UUID (the euromed backbone's `taxon_id`), its
 # canonical name and one record per (area, status, citing reference set).

@@ -18,7 +18,7 @@
 #
 # Frozen inputs, assets of the vegcz-snapshot-<YYYY.MM> release: the unit list
 # and `vegcz_synonyms.jsonl`, harvested by
-# scripts/py/crawlers/crawl_pladias_vegetation.py.
+# inst/py/crawlers/crawl_pladias_vegetation.py.
 
 .vegcz_url <- "https://pladias.cz/en/vegetation/"
 .vegcz_list_file <- "vegetation_units_of_the_czech_republic.xlsx"
@@ -33,21 +33,15 @@
 #' Download the frozen Pladias vegetation snapshot
 #'
 #' @param dest Character. Destination directory.
-#' @param local_dir Character or NULL. A local crawl output directory to use
-#'   instead of downloading.
+#' @param local_dir Character or NULL. Directory of a local crawl to use instead
+#'   of downloading. `NULL` looks in `crawls/vegcz`.
 #' @param verbose Logical.
 #' @return Named list with `synonyms` and `units` paths.
 #' @noRd
 download_vegcz <- function(dest = tempdir(), local_dir = NULL,
                            verbose = TRUE) {
-  if (!is.null(local_dir)) {
-    local <- file.path(local_dir, .vegcz_snapshot_assets)
-    absent <- local[!file.exists(local)]
-    if (length(absent)) {
-      stop("Snapshot files not found: ", paste(absent, collapse = ", "),
-           call. = FALSE)
-    }
-    if (verbose) message("Using local Pladias vegetation snapshot: ", local_dir)
+  local <- .local_crawl("vegcz", .vegcz_snapshot_assets, local_dir, verbose)
+  if (!is.null(local)) {
     return(list(synonyms = local[[1L]], units = local[[2L]]))
   }
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)

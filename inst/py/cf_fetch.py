@@ -19,7 +19,7 @@ through a one-shot interactive scheduled task and driven over its DevTools
 port, because Turnstile re-issues its challenge after every click in a
 session-0 Chrome.
 
-Invoked from R via `scripts/fetch-helper.R` by `harvest_ckan_datastore()` in
+Invoked from R via `download_cf_file()` / `harvest_ckan_datastore()` in
 R/enrichment-helpers.R. curl_cffi is the only hard requirement; nodriver is
 needed just by the browser rung, and only for a source that runs a JS
 challenge. Build-time only; the taxify runtime never calls this.

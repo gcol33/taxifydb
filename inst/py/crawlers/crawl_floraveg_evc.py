@@ -26,7 +26,7 @@ LIST_URL = ("https://files.ibot.cas.cz/cevs/downloads/floraveg/"
             "List_of_European_vegetation_units_version_4.xlsx")
 PAGE_URL = "https://floraveg.eu/vegetation/nomenclature/{}"
 OUTDIR = os.path.expanduser(os.environ.get("EVC_CRAWL_DIR",
-                                           "~/dev/taxify-crawls/evc"))
+                                           "crawls/evc"))
 OUT = os.path.join(OUTDIR, "evc_synonyms.jsonl")
 XLSX = os.path.join(OUTDIR, os.path.basename(LIST_URL))
 DONE = os.path.join(OUTDIR, "DONE")

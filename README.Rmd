@@ -53,7 +53,7 @@ clopla_vtr <- build_enrichment("clopla")
 build_all_name_lookups()
 ```
 
-Each build downloads the full source from its provider and returns the path of the `.vtr` file it wrote, in a temporary folder unless `output_dir` or `options(taxifydb.output_dir = )` names one to keep. taxify builds through taxifydb when a ready-built download is not available. `list_backends()`, `list_geometry()` and `list_enrichments()` list what can be built.
+Each build downloads the full source from its provider and returns the path of the `.vtr` file it wrote, under `output/` in the working directory unless `output_dir` or `options(taxifydb.output_dir = )` names another folder. taxify builds through taxifydb when a ready-built download is not available. `list_backends()`, `list_geometry()` and `list_enrichments()` list what can be built.
 
 ## Backbones
 
@@ -89,7 +89,7 @@ Built files are published as GitHub release assets: one tag per backbone release
 
 Some builders need an optional package: [RSQLite](https://cran.r-project.org/package=RSQLite) for ITIS, [openxlsx2](https://cran.r-project.org/package=openxlsx2) for Excel sources, [rfishbase](https://cran.r-project.org/package=rfishbase) for FishBase and SeaLifeBase, [GIFT](https://cran.r-project.org/package=GIFT) for the GIFT database. A builder that needs one stops with a message naming the package to install.
 
-Three datasets (`hosts`, `clopla`, `chowdhury`) come from hosts that serve web browsers only. Their build stops with the page to download the file from and the place to save it; a repeated build in the same session picks the file up. `scripts/fetch-helper.R` in the repository automates the download.
+A few sources sit behind Cloudflare or a publisher's bot check and are fetched with a bundled Python helper. The interpreter is taken from the environment variable `TAXIFYDB_PYTHON` when it is set, and otherwise found among the pyenv and system installations.
 
 ## Adding a backbone or dataset
 

@@ -26,7 +26,7 @@ LIST_URL = ("https://files.ibot.cas.cz/cevs/downloads/"
             "vegetation_units_of_the_czech_republic.xlsx")
 PAGE_URL = "https://pladias.cz/en/vegetation/nomenclature/{}"
 OUTDIR = os.path.expanduser(os.environ.get("PLADIAS_CRAWL_DIR",
-                                           "~/dev/taxify-crawls/vegcz"))
+                                           "crawls/vegcz"))
 OUT = os.path.join(OUTDIR, "vegcz_synonyms.jsonl")
 XLSX = os.path.join(OUTDIR, os.path.basename(LIST_URL))
 DONE = os.path.join(OUTDIR, "DONE")

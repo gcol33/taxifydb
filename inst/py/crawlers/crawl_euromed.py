@@ -37,7 +37,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 BASE = "https://api.cybertaxonomy.org/euromed"
 CLASSIFICATION = "314a68f9-8449-495a-91c2-92fde8bcf344"  # "Euro+Med 2018"
-OUTDIR = os.path.expanduser("~/dev/taxify-crawls/euromed")
+OUTDIR = "crawls/euromed"
 
 LISTING = os.path.join(OUTDIR, "taxa_listing.tsv")
 JSONL = os.path.join(OUTDIR, "euromed.jsonl")

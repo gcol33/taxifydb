@@ -8,7 +8,7 @@
 # frozen mrgid -> ecoregion crosswalk, giving the marine analogue of the WCVP
 # range table: canonical_name + region_code (MEOW ECO_CODE) + native_status.
 #
-# The two frozen snapshots are produced by scripts/py/crawlers:
+# The two frozen snapshots are produced by inst/py/crawlers:
 #   worms_distributions.jsonl  -- one line per (species, MRGID) distribution
 #                                 record, keyed on the accepted canonical name
 #                                 (crawl_worms_distributions.py)

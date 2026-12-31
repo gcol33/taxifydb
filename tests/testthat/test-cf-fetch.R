@@ -1,17 +1,15 @@
-source(testthat::test_path("..", "fetch-helper.R"))
-
 # Wiley's supplement endpoint answers the same request with 200 or 403 from
 # one attempt to the next, so the fetcher has to retry rather than fail the
 # build on the first 403.
 
 run_cf_fetch_py <- function(code) {
-  py <- tryCatch(.cf_python(), error = function(e) "")
+  py <- tryCatch(taxifydb:::.cf_python(), error = function(e) "")
   skip_if(!nzchar(py) || !file.exists(py), "no Python interpreter for cf_fetch.py")
   script <- tempfile(fileext = ".py")
   writeLines(c(
     "import importlib.util, sys",
     sprintf("spec = importlib.util.spec_from_file_location('cf_fetch', r'%s')",
-            .cf_fetch_script()),
+            taxifydb:::.cf_fetch_script()),
     "cf = importlib.util.module_from_spec(spec); spec.loader.exec_module(cf)",
     "cf.time.sleep = lambda s: None",
     "class Resp:",

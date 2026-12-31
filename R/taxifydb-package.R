@@ -12,13 +12,10 @@
 #'   dataset across backbones, and [build_register()] the genus register.
 #'
 #' @section Options:
-#' * `taxifydb.output_dir`: directory builds are written to. By default a folder
-#'   in the session's temporary directory.
+#' * `taxifydb.output_dir`: directory builds are written to. By default
+#'   `output` in the working directory.
 #' * `taxifydb.manifest`: path of a `manifest.json` naming the published builds.
 #'   By default the manifest of the taxifydb repository is read.
-#' * `taxifydb.fetch_helper`: a function `helper(mode, args, dest)` that
-#'   downloads the few files whose hosts serve web browsers only. Without it such
-#'   a build stops and names the page to download the file from.
 #'
 #' @keywords internal
 "_PACKAGE"

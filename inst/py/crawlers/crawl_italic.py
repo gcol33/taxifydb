@@ -12,7 +12,7 @@ import json, os, re, ssl, sys, time, urllib.error, urllib.request
 
 BASE = "https://italic.units.it/index.php?procedure=taxonpage&num={}"
 MAXNUM = 3624
-OUTDIR = os.path.expanduser("~/dev/taxify-crawls/italic")
+OUTDIR = "crawls/italic"
 OUT = os.path.join(OUTDIR, "italic.jsonl")
 CKPT = os.path.join(OUTDIR, "italic.ckpt")
 DONE = os.path.join(OUTDIR, "DONE")

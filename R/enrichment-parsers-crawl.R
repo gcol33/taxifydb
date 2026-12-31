@@ -4,7 +4,7 @@
 #   parse_bacdive   BacDive open /fetch strains -> per-species microbial traits
 #   parse_globi     GloBI interaction edges -> per-species interaction degree
 #
-# The snapshots are produced by scripts/py/crawlers/crawl_{italic,bacdive,globi}.py
+# The snapshots are produced by inst/py/crawlers/crawl_{italic,bacdive,globi}.py
 # on a network machine and hosted as release assets; these parsers read the
 # frozen snapshot, exactly like the ecoflora/floraweb scrape snapshots.
 

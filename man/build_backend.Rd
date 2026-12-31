@@ -132,7 +132,8 @@ published builds. \code{NULL} reads \code{getOption("taxifydb.manifest")}, or th
 manifest of the taxifydb repository when that option is not set.}
 
 \item{local_dir}{Character or \code{NULL}. Directory holding a copy of the source
-snapshot, read in place of the download.}
+snapshot, read in place of the download. \code{NULL} uses \verb{crawls/<name>} in the
+working directory when it holds the snapshot.}
 
 \item{source_path}{Character or \code{NULL}. A GeoJSON file, read in place of the
 download.}
@@ -158,9 +159,7 @@ only for a newer release or a changed one.
 \section{Output directory}{
 
 \code{output_dir = NULL} writes to \verb{<name>} under \code{getOption("taxifydb.output_dir")}.
-Without that option the folder is in the session's temporary directory and is
-deleted when R exits. Set \code{options(taxifydb.output_dir = "path")} to keep
-builds.
+Without that option the folder is \code{output} in the working directory.
 }
 
 \section{Sources}{

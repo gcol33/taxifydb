@@ -18,8 +18,8 @@ build_enrichment(
 \item{name}{Character. Enrichment identifier. See \code{list_enrichments()}.}
 
 \item{output_dir}{Character or \code{NULL}. Output directory. Default
-\verb{enrichment/<name>} under \code{getOption("taxifydb.output_dir")}, which is a
-folder in the session's temporary directory when the option is not set.}
+\verb{enrichment/<name>} under \code{getOption("taxifydb.output_dir")}, which is
+\code{output} in the working directory when the option is not set.}
 
 \item{version}{Character or \code{NULL}. Version override. If \code{NULL}, uses the
 registry's pinned version.}

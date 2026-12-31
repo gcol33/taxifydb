@@ -48,7 +48,7 @@ sys.path.insert(0, os.path.expanduser("~/.python"))
 
 BASE = "https://europlusmed.org"
 OUTDIR = os.environ.get("EUROMED_OUTDIR",
-                        os.path.expanduser("~/dev/taxify-crawls/euromed"))
+                        "crawls/euromed")
 HERE = os.path.dirname(os.path.abspath(__file__))
 AREAS = os.path.join(HERE, "euromed_areas.json")
 JSONL_IN = os.path.join(OUTDIR, "euromed.jsonl")

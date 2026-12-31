@@ -23,13 +23,10 @@ dataset across backbones, and \code{\link[=build_register]{build_register()}} th
 \section{Options}{
 
 \itemize{
-\item \code{taxifydb.output_dir}: directory builds are written to. By default a folder
-in the session's temporary directory.
+\item \code{taxifydb.output_dir}: directory builds are written to. By default
+\code{output} in the working directory.
 \item \code{taxifydb.manifest}: path of a \code{manifest.json} naming the published builds.
 By default the manifest of the taxifydb repository is read.
-\item \code{taxifydb.fetch_helper}: a function \code{helper(mode, args, dest)} that
-downloads the few files whose hosts serve web browsers only. Without it such
-a build stops and names the page to download the file from.
 }
 }
 

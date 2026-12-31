@@ -11,10 +11,10 @@
 # The backbone is built from three frozen inputs, all hosted as assets of the
 # evc-snapshot-<YYYY.MM> release: the unit list of the current version;
 # `evc_synonyms.jsonl`, harvested from the Nomenclature pages by
-# scripts/py/crawlers/crawl_floraveg_evc.py (one line per accepted unit, its
+# inst/py/crawlers/crawl_floraveg_evc.py (one line per accepted unit, its
 # synonyms nested with their nomenclatural annotation); and
 # `evc2016_synonyms.tsv`, the synonym lists the 2016 paper prints under each
-# unit, extracted by scripts/py/crawlers/extract_evc2016_synonyms.py. Some
+# unit, extracted by inst/py/crawlers/extract_evc2016_synonyms.py. Some
 # Nomenclature pages fail on the server partway through the list (an HTTP 500
 # body inside the page, the same on every request); for those units alone the
 # paper's synonyms of the unit restore what the page lost.
@@ -59,20 +59,14 @@
 #' files (the machine that ran the crawl) is used directly.
 #'
 #' @param dest Character. Destination directory.
-#' @param local_dir Character or NULL. A local crawl output directory to use
-#'   instead of downloading.
+#' @param local_dir Character or NULL. Directory of a local crawl to use instead
+#'   of downloading. `NULL` looks in `crawls/evc`.
 #' @param verbose Logical.
 #' @return Named list with `synonyms`, `units` and `synonyms_2016` paths.
 #' @noRd
 download_evc <- function(dest = tempdir(), local_dir = NULL, verbose = TRUE) {
-  if (!is.null(local_dir)) {
-    local <- file.path(local_dir, .evc_snapshot_assets)
-    absent <- local[!file.exists(local)]
-    if (length(absent)) {
-      stop("Snapshot files not found: ", paste(absent, collapse = ", "),
-           call. = FALSE)
-    }
-    if (verbose) message("Using local EuroVegChecklist snapshot: ", local_dir)
+  local <- .local_crawl("evc", .evc_snapshot_assets, local_dir, verbose)
+  if (!is.null(local)) {
     return(list(synonyms = local[[1L]], units = local[[2L]],
                 synonyms_2016 = local[[3L]]))
   }

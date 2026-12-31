@@ -31,10 +31,6 @@ jobs:
           extra-packages: any::covr, any::xml2
           needs: coverage
 
-      - name: Test the download helper
-        run: testthat::test_dir("scripts/tests", stop_on_failure = TRUE)
-        shell: Rscript {0}
-
       - name: Test coverage
         run: |
           cov <- covr::package_coverage(

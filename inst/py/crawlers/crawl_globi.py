@@ -18,7 +18,7 @@ Memory-bounded dedup via a set of 64-bit edge hashes. Stdlib + system curl.
 import gzip, os, shutil, ssl, subprocess, sys, zlib
 
 URL = "https://depot.globalbioticinteractions.org/snapshot/target/data/tsv/interactions.tsv.gz"
-OUTDIR = os.path.expanduser("~/dev/taxify-crawls/globi")
+OUTDIR = "crawls/globi"
 RAW = os.path.join(OUTDIR, "interactions.tsv.gz")
 EDGES = os.path.join(OUTDIR, "globi_edges.tsv.gz")
 ROLLUP = os.path.join(OUTDIR, "globi_degree.tsv")

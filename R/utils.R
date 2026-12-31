@@ -158,17 +158,15 @@ strip_authorship <- function(sci_name, authorship) {
 
 #' Directory a build writes into
 #'
-#' Builds go under `getOption("taxifydb.output_dir")`, by default a folder in
-#' the session's temporary directory. The register and COL XR builds look for
+#' Builds go under `getOption("taxifydb.output_dir")`, by default `output`
+#' in the working directory. The register and COL XR builds look for
 #' earlier backbone builds in the same place.
 #'
 #' @param ... Path components below the output directory.
 #' @return Character path.
 #' @noRd
 .output_dir <- function(...) {
-  root <- getOption("taxifydb.output_dir",
-                    file.path(tempdir(), "taxifydb"))
-  file.path(root, ...)
+  file.path(getOption("taxifydb.output_dir", "output"), ...)
 }
 
 
@@ -199,4 +197,31 @@ strip_authorship <- function(sci_name, authorship) {
   }
   if (!file.exists(path)) return(list(backends = list()))
   jsonlite::read_json(path, simplifyVector = FALSE)
+}
+
+
+#' Files of a crawl snapshot on this machine
+#'
+#' The crawlers in `inst/py/crawlers` write to `crawls/<name>` in the working
+#' directory, and a build looks there before it downloads the published snapshot.
+#'
+#' @param name Character. Backbone name, the folder below `crawls`.
+#' @param assets Character vector. File names of the snapshot.
+#' @param local_dir Character or NULL. Directory to read instead of
+#'   `crawls/<name>`; it must hold every file.
+#' @param verbose Logical.
+#' @return Character vector of paths in the order of `assets`, or `NULL` when
+#'   `crawls/<name>` does not hold the snapshot.
+#' @noRd
+.local_crawl <- function(name, assets, local_dir = NULL, verbose = TRUE) {
+  dir <- local_dir %||% file.path("crawls", name)
+  paths <- file.path(dir, assets)
+  absent <- paths[!file.exists(paths)]
+  if (length(absent)) {
+    if (is.null(local_dir)) return(NULL)
+    stop("Snapshot files not found: ", paste(absent, collapse = ", "),
+         call. = FALSE)
+  }
+  if (verbose) message("Using local ", name, " snapshot: ", dir)
+  paths
 }

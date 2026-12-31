@@ -3,7 +3,7 @@
 # Euro+Med is the taxonomic reference for European and Mediterranean vascular
 # plants, bryophytes and some fungi/algae. The maintained checklist lives on
 # the EDIT CyberTaxonomy CDM server behind europlusmed.org; it exposes no
-# working bulk export, so `scripts/py/crawlers/crawl_euromed.py` harvests the full
+# working bulk export, so `inst/py/crawlers/crawl_euromed.py` harvests the full
 # classification through the per-taxon portal API and freezes it as an NDJSON
 # snapshot (one accepted taxon per line, its synonyms nested) plus a nodes.tsv
 # of genus/suprageneric treeIndex paths. read_euromed() builds the unified
@@ -30,21 +30,15 @@
 #' the crawl), they are used directly.
 #'
 #' @param dest Character. Destination directory.
-#' @param local_dir Character or NULL. A local crawl output directory to use
-#'   instead of downloading.
+#' @param local_dir Character or NULL. Directory of a local crawl to use instead
+#'   of downloading. `NULL` looks in `crawls/euromed`.
 #' @param verbose Logical.
 #' @return Named list with `jsonl` and `nodes` paths.
 #' @noRd
 download_euromed <- function(dest = tempdir(), local_dir = NULL,
                              verbose = TRUE) {
-  if (!is.null(local_dir)) {
-    local <- file.path(local_dir, .euromed_snapshot_assets)
-    absent <- local[!file.exists(local)]
-    if (length(absent)) {
-      stop("Snapshot files not found: ", paste(absent, collapse = ", "),
-           call. = FALSE)
-    }
-    if (verbose) message("Using local Euro+Med crawl snapshot: ", local_dir)
+  local <- .local_crawl("euromed", .euromed_snapshot_assets, local_dir, verbose)
+  if (!is.null(local)) {
     return(list(jsonl = local[[1L]], nodes = local[[2L]]))
   }
 

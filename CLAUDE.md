@@ -1,6 +1,6 @@
 # taxifydb — Build Pipeline (`taxifydb` package)
 
-## CRAN shape of the package
+## Exports, output and manifest
 
 - Exports are the 36 names taxify and users call: `build_*()`, `list_*()`,
   `enrichment_emergency_fallback()`, `build_all_name_lookups()`, the publish and
@@ -9,14 +9,12 @@
   line in that page's *Sources*. Repository scripts reach internals with `:::`
   or `load_all()`.
 - `output_dir = NULL` resolves through `.output_dir()` (option
-  `taxifydb.output_dir`, else the session temp directory) and
+  `taxifydb.output_dir`, else `output/`) and
   `manifest_path = NULL` through `.read_manifest()` (option `taxifydb.manifest`,
   else the published manifest). `build_all.R`, `build_enrichments.R` and
   `scripts/rebuild_register.R` set the options to this checkout.
-- Hosts that serve browsers only (`hosts`, `clopla`, `chowdhury`) go through
-  `.fetch_with_helper()`, which calls `getOption("taxifydb.fetch_helper")` and
-  otherwise asks for the file by hand. `scripts/fetch-helper.R` sets the option
-  and runs `scripts/py/cf_fetch.py`; its tests are in `scripts/tests/`.
+- taxifydb is not on CRAN and is not meant to be (user decision, 2026-12-31): it
+  is distributed through GitHub and r-universe.
 
 ## What This Is
 
@@ -112,7 +110,7 @@ R/betsi-recovery.R         — BETSI recovery: published BETSI-derived matrices 
 | ncbi | pipe-delimited .dmp | aggressive noise filter |
 | ott | TSV (Open Tree) | NCBI+GBIF+WoRMS+IRMNG synthesis |
 | worms | DwC-A (ChecklistBank) | marine taxa, denormalized; ChecklistBank double-quotes TSV fields, so the reader parses `"` as a quote, not `quote = ""` (see WoRMS quote note below). `read_worms` reads via `fread` + `unescape_quotes()`, NOT `read.delim` (#43); `build_worms` streams |
-| euromed | CDM REST snapshot (NDJSON) | Euro+Med PlantBase, harvested live from the EDIT CyberTaxonomy CDM API (`api.cybertaxonomy.org/euromed`) by `scripts/py/crawlers/crawl_euromed.py` into a frozen `euromed.jsonl` + `nodes.tsv` snapshot (accepted taxa with nested synonyms; genus->family from node `treeIndex`). Replaces the frozen 2020 v1.2 flat file that could not refresh (#7). No working bulk export exists (the CDM `/dwca` and `/checklist/export` endpoints time out through the public proxy), so the per-taxon portal API is crawled |
+| euromed | CDM REST snapshot (NDJSON) | Euro+Med PlantBase, harvested live from the EDIT CyberTaxonomy CDM API (`api.cybertaxonomy.org/euromed`) by `inst/py/crawlers/crawl_euromed.py` into a frozen `euromed.jsonl` + `nodes.tsv` snapshot (accepted taxa with nested synonyms; genus->family from node `treeIndex`). Replaces the frozen 2020 v1.2 flat file that could not refresh (#7). No working bulk export exists (the CDM `/dwca` and `/checklist/export` endpoints time out through the public proxy), so the per-taxon portal API is crawled |
 | fungorum | (depends) | Index Fungorum |
 | algaebase | ChecklistBank /nameusage/search | paginated API; /archive disabled (CC BY-NC) |
 | fishbase | rfishbase `load_taxa()` + `synonyms()` | fishes; shared reader `.read_rfishbase_backbone()`; needs rfishbase |
@@ -290,9 +288,9 @@ ecomorphosis (its own asset) are not carried.
 `canonical_name` + `region_code` + `native_status` asset so taxify's
 `region=`/`coords=` filter can constrain animal/marine matches, not just plants.
 WoRMS distributions are not in the ChecklistBank export, so they are harvested
-per taxon from the WoRMS REST API (`scripts/py/crawlers/crawl_worms_distributions.py`,
+per taxon from the WoRMS REST API (`inst/py/crawlers/crawl_worms_distributions.py`,
 a multi-day throttled crawl like euromed) keyed on Marine Regions localities
-(MRGID). `scripts/py/crawlers/crosswalk_mrgid_meow.py` rolls each MRGID up to the
+(MRGID). `inst/py/crawlers/crosswalk_mrgid_meow.py` rolls each MRGID up to the
 MEOW ecoregion(s) it falls in (point-in-polygon against the frozen MEOW
 GeoJSON), and `parse_marine_distribution()` joins the two frozen snapshots. Its
 `region_code` is the MEOW ECO_CODE, the same key `backend-meow.R`'s `meow.vtr`

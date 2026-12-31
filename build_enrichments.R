@@ -29,7 +29,6 @@
 # Builds and the manifest live in this checkout.
 options(taxifydb.output_dir = "output",
         taxifydb.manifest = "manifest/manifest.json")
-source("scripts/fetch-helper.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 action <- if (length(args) >= 1L) args[1L] else "all"

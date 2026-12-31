@@ -83,9 +83,7 @@
 #'
 #' @section Output directory:
 #' `output_dir = NULL` writes to `<name>` under `getOption("taxifydb.output_dir")`.
-#' Without that option the folder is in the session's temporary directory and is
-#' deleted when R exits. Set `options(taxifydb.output_dir = "path")` to keep
-#' builds.
+#' Without that option the folder is `output` in the working directory.
 #'
 #' @section Sources:
 #' * **General:** `build_col()` (Catalogue of Life), `build_colxr()` (its
@@ -127,7 +125,8 @@
 #'   published builds. `NULL` reads `getOption("taxifydb.manifest")`, or the
 #'   manifest of the taxifydb repository when that option is not set.
 #' @param local_dir Character or `NULL`. Directory holding a copy of the source
-#'   snapshot, read in place of the download.
+#'   snapshot, read in place of the download. `NULL` uses `crawls/<name>` in the
+#'   working directory when it holds the snapshot.
 #' @param source_path Character or `NULL`. A GeoJSON file, read in place of the
 #'   download.
 #' @return Path of the `.vtr` file, invisibly.

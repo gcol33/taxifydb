@@ -37,7 +37,7 @@ Stdlib only. Resume-safe (done set), throttled. Output feeds the build host.
 import json, os, sys, time
 import urllib.error, urllib.request
 
-OUTDIR = os.path.expanduser(os.environ.get("WORMS_OUTDIR", "~/dev/taxify-crawls/worms_dist"))
+OUTDIR = os.path.expanduser(os.environ.get("WORMS_OUTDIR", "crawls/worms_dist"))
 DIST_JSONL = os.path.join(OUTDIR, "worms_distributions.jsonl")
 XW_TSV = os.path.join(OUTDIR, "mrgid_meow.tsv")
 XW_DONE = os.path.join(OUTDIR, "crosswalk.done")

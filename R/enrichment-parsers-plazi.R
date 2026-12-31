@@ -241,7 +241,7 @@
 
 #' Parse Plazi Collembola treatments into per-species body length
 #'
-#' Reads the Darwin Core archives harvested by [harvest_plazi_dwca()], keeps the
+#' Reads the Darwin Core archives harvested by `harvest_plazi_dwca()`, keeps the
 #' Collembola taxa, and extracts body length (mm) from the prose of their
 #' treatments. `plazi_body_length_mm` is the median of the recorded values,
 #' `plazi_body_length_min_mm` / `plazi_body_length_max_mm` bound them, and
@@ -255,7 +255,7 @@
 #'   about 6 percent of the species.
 #' @return data.frame with `canonical_name` and the `plazi_body_length_*`
 #'   columns, one row per species.
-#' @export
+#' @noRd
 parse_plazi_collembola_body_length <- function(
     path,
     sections = c("description", "diagnosis", "type_taxon", "discussion",

@@ -48,7 +48,7 @@
 #'
 #' @param path Character. Directory holding the three Tree of Sex CSVs.
 #' @return data.frame with canonical_name + sex-determination traits.
-#' @export
+#' @noRd
 parse_tree_of_sex <- function(path) {
   files <- list.files(path, pattern = "\\.csv$", full.names = TRUE,
                       recursive = TRUE)
@@ -139,7 +139,7 @@ parse_tree_of_sex <- function(path) {
 #'
 #' @param path Character. Path to the WCUP PDF.
 #' @return data.frame with canonical_name + use-category booleans.
-#' @export
+#' @noRd
 parse_useful_plants <- function(path) {
   if (!requireNamespace("pdftools", quietly = TRUE)) {
     stop("Package 'pdftools' is required to parse the Useful Plants PDF.",
@@ -325,7 +325,7 @@ parse_useful_plants <- function(path) {
 #'
 #' @param path Unused.
 #' @return data.frame with canonical_name + plant traits.
-#' @export
+#' @noRd
 parse_bien <- function(path) {
   if (!requireNamespace("BIEN", quietly = TRUE)) {
     stop("Package 'BIEN' is required to build the BIEN enrichment.",

@@ -154,3 +154,49 @@ strip_authorship <- function(sci_name, authorship) {
   sub("(\\.[A-Za-z0-9]+)$", paste0(".", .published_format, "\\1"),
       basename(file))
 }
+
+
+#' Directory a build writes into
+#'
+#' Builds go under `getOption("taxifydb.output_dir")`, by default a folder in
+#' the session's temporary directory. The register and COL XR builds look for
+#' earlier backbone builds in the same place.
+#'
+#' @param ... Path components below the output directory.
+#' @return Character path.
+#' @noRd
+.output_dir <- function(...) {
+  root <- getOption("taxifydb.output_dir",
+                    file.path(tempdir(), "taxifydb"))
+  file.path(root, ...)
+}
+
+
+.published_manifest_url <-
+  "https://raw.githubusercontent.com/gcol33/taxifydb/main/manifest/manifest.json"
+
+
+#' Read the manifest of published builds
+#'
+#' @param path Character or NULL. A manifest file; one that does not exist reads
+#'   as a manifest with no entries. `NULL` reads
+#'   `getOption("taxifydb.manifest")`, or the published manifest when the option
+#'   is not set.
+#' @return The parsed manifest.
+#' @noRd
+.read_manifest <- function(path = NULL) {
+  path <- path %||% getOption("taxifydb.manifest")
+  if (is.null(path)) {
+    path <- tempfile("manifest_", fileext = ".json")
+    on.exit(unlink(path), add = TRUE)
+    tryCatch(
+      curl::curl_download(.published_manifest_url, path, quiet = TRUE),
+      error = function(e) {
+        stop("Cannot read the list of published builds at ",
+             .published_manifest_url, ": ", conditionMessage(e), call. = FALSE)
+      }
+    )
+  }
+  if (!file.exists(path)) return(list(backends = list()))
+  jsonlite::read_json(path, simplifyVector = FALSE)
+}

@@ -11,10 +11,10 @@
 # The backbone is built from three frozen inputs, all hosted as assets of the
 # evc-snapshot-<YYYY.MM> release: the unit list of the current version;
 # `evc_synonyms.jsonl`, harvested from the Nomenclature pages by
-# inst/py/crawlers/crawl_floraveg_evc.py (one line per accepted unit, its
+# scripts/py/crawlers/crawl_floraveg_evc.py (one line per accepted unit, its
 # synonyms nested with their nomenclatural annotation); and
 # `evc2016_synonyms.tsv`, the synonym lists the 2016 paper prints under each
-# unit, extracted by inst/py/crawlers/extract_evc2016_synonyms.py. Some
+# unit, extracted by scripts/py/crawlers/extract_evc2016_synonyms.py. Some
 # Nomenclature pages fail on the server partway through the list (an HTTP 500
 # body inside the page, the same on every request); for those units alone the
 # paper's synonyms of the unit restore what the page lost.
@@ -60,14 +60,18 @@
 #'
 #' @param dest Character. Destination directory.
 #' @param local_dir Character or NULL. A local crawl output directory to use
-#'   instead of downloading (default `~/dev/taxify-crawls/evc`).
+#'   instead of downloading.
 #' @param verbose Logical.
 #' @return Named list with `synonyms`, `units` and `synonyms_2016` paths.
-#' @export
+#' @noRd
 download_evc <- function(dest = tempdir(), local_dir = NULL, verbose = TRUE) {
-  if (is.null(local_dir)) local_dir <- path.expand("~/dev/taxify-crawls/evc")
-  local <- file.path(local_dir, .evc_snapshot_assets)
-  if (all(file.exists(local))) {
+  if (!is.null(local_dir)) {
+    local <- file.path(local_dir, .evc_snapshot_assets)
+    absent <- local[!file.exists(local)]
+    if (length(absent)) {
+      stop("Snapshot files not found: ", paste(absent, collapse = ", "),
+           call. = FALSE)
+    }
     if (verbose) message("Using local EuroVegChecklist snapshot: ", local_dir)
     return(list(synonyms = local[[1L]], units = local[[2L]],
                 synonyms_2016 = local[[3L]]))
@@ -159,7 +163,7 @@ read_evc_units <- function(path) {
 #'   `nomenclatural_note`, `remark`, `class`, `order`, `alliance`,
 #'   `association` (always `NA`: the EVC stops at alliances), `evc_mnemonic`,
 #'   `description`.
-#' @export
+#' @noRd
 read_evc <- function(synonyms_path, units_path, synonyms_2016_path = NULL,
                      verbose = TRUE) {
   units <- read_evc_units(units_path)
@@ -268,18 +272,11 @@ identical_na <- function(a, b) {
 }
 
 
-#' Build the EuroVegChecklist syntaxon backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL. The EuroVegChecklist version the unit
-#'   list carries (default the snapshot's).
-#' @param local_dir Character or NULL. Local crawl snapshot directory (see
-#'   [download_evc()]).
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_evc <- function(output_dir = "output/evc", version = NULL,
+build_evc <- function(output_dir = NULL, version = NULL,
                       local_dir = NULL, verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("evc")
   if (is.null(version)) version <- .evc_list_version
 
   tmp <- tempfile("evc_")

@@ -81,7 +81,7 @@
 #' Darwin Core export can be downloaded. Each monthly release carries its own
 #' dataset key, so the key is looked up rather than hard-coded. ChecklistBank
 #' generates an export only when a logged-in account asks for one, so when the
-#' newest release has none, one is requested with [colxr_request_export()].
+#' newest release has none, one is requested with `colxr_request_export()`.
 #' When that cannot run (no `GBIF_USER` / `GBIF_PWD`) or does not finish, the
 #' newest release with an export is built instead.
 #'
@@ -91,7 +91,7 @@
 #' @param request_export Function of a dataset key that requests its export
 #'   and returns `TRUE` once it can be downloaded.
 #' @return A list with `key`, `alias`, `version` and `issued`.
-#' @export
+#' @noRd
 colxr_latest_release <- function(verbose = TRUE,
                                  export_ready = colxr_export_ready,
                                  request_export = function(key) {
@@ -163,12 +163,12 @@ colxr_latest_release <- function(verbose = TRUE,
 #'
 #' @param dest Character. Destination directory.
 #' @param key Character or NULL. ChecklistBank dataset key. Resolved from
-#'   [colxr_latest_release()] when `NULL`.
+#'   `colxr_latest_release()` when `NULL`.
 #' @param url Character or NULL. Archive URL to download in place of the
 #'   dataset's export; `key` is not consulted when it is given.
 #' @param verbose Logical.
 #' @return Path to the extracted TSV.
-#' @export
+#' @noRd
 download_colxr <- function(dest = tempdir(), key = NULL, url = NULL,
                            verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
@@ -208,8 +208,8 @@ download_colxr <- function(dest = tempdir(), key = NULL, url = NULL,
 #' (the dataset's export URL serves whichever export it last generated). An
 #' export requested with `classification` carries the higher classification as
 #' columns and is preferred; any other is still usable, since
-#' [normalize_colxr()] takes the classification columns an extended export
-#' carries and otherwise the table [colxr_parent_classification()] rebuilds
+#' `normalize_colxr()` takes the classification columns an extended export
+#' carries and otherwise the table `colxr_parent_classification()` rebuilds
 #' from `parentNameUsageID`. Among the rest the newest is taken.
 #'
 #' @param key Character. ChecklistBank dataset key.
@@ -269,7 +269,7 @@ colxr_export_ready <- function(key) {
 #' @return A data.frame of `taxonID`, `kingdom`, `phylum`, `class`, `order`,
 #'   `family`, `genus`, or `NULL` when the export carries the classification
 #'   columns itself.
-#' @export
+#' @noRd
 colxr_parent_classification <- function(tsv_path, verbose = TRUE) {
   header <- strsplit(readLines(tsv_path, n = 1L, warn = FALSE), "\t")[[1L]]
   bare <- sub("^[a-z]+:", "", header)
@@ -333,7 +333,7 @@ colxr_parent_classification <- function(tsv_path, verbose = TRUE) {
 #' @param verbose Logical.
 #' @return `TRUE` when the export finished, `FALSE` when no account is
 #'   configured or the job did not finish.
-#' @export
+#' @noRd
 colxr_request_export <- function(key, poll = 30, timeout = 3600,
                                  verbose = TRUE) {
   user <- Sys.getenv("GBIF_USER")
@@ -390,8 +390,8 @@ colxr_request_export <- function(key, poll = 30, timeout = 3600,
 #'
 #' @param tsv_path Character. Path to the extracted COL XR TSV.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_colxr <- function(tsv_path, verbose = TRUE) {
   if (!file.exists(tsv_path)) {
     stop("COL XR TSV not found: ", tsv_path, call. = FALSE)
@@ -423,20 +423,20 @@ read_colxr <- function(tsv_path, verbose = TRUE) {
 
 #' Normalize one block of COL XR rows to the unified schema
 #'
-#' Split out of [read_colxr()] so the streaming build can apply it to a chunk
+#' Split out of `read_colxr()` so the streaming build can apply it to a chunk
 #' at a time. Nothing here depends on rows outside the block.
 #'
 #' @param df A data.frame of raw COL XR rows, with the export's own column
 #'   names.
-#' @param gbif_crosswalk A [colxr_gbif_crosswalk()], or `NULL` to leave
+#' @param gbif_crosswalk A `colxr_gbif_crosswalk()`, or `NULL` to leave
 #'   `gbif_key` unset.
-#' @param publications A [colxr_col_publications()] table, or `NULL` to carry
+#' @param publications A `colxr_col_publications()` table, or `NULL` to carry
 #'   no publication columns.
-#' @param classification A [colxr_parent_classification()] table, used when
+#' @param classification A `colxr_parent_classification()` table, used when
 #'   the export carries no classification columns.
 #' @param verbose Logical.
 #' @return A normalized data.frame.
-#' @export
+#' @noRd
 normalize_colxr <- function(df, gbif_crosswalk = NULL, publications = NULL,
                             classification = NULL, verbose = TRUE) {
   # Strip namespace prefixes (dwc:taxonID -> taxonID, clb:taxGroup -> taxGroup)
@@ -577,8 +577,8 @@ collapse_keys <- function(key, id) {
 #'
 #' @param gbif_path Character. Path to the `gbif` `.vtr`.
 #' @return A `colxr_gbif_crosswalk`: the key sets grouped by full authorship
-#'   and by outer authorship, for [colxr_gbif_lookup()].
-#' @export
+#'   and by outer authorship, for `colxr_gbif_lookup()`.
+#' @noRd
 colxr_gbif_crosswalk <- function(gbif_path) {
   if (!file.exists(gbif_path)) {
     stop("GBIF backbone not found: ", gbif_path, call. = FALSE)
@@ -615,11 +615,11 @@ colxr_gbif_crosswalk <- function(gbif_path) {
 #' the name, the name and rank alone. A GBIF usage that names a different
 #' author is a different name and is never matched.
 #'
-#' @param crosswalk A [colxr_gbif_crosswalk()].
+#' @param crosswalk A `colxr_gbif_crosswalk()`.
 #' @param canonical_name,authorship,taxon_rank Character vectors of the COL XR
 #'   usages.
 #' @return Character vector of `|`-delimited GBIF keys, `NA` where none.
-#' @export
+#' @noRd
 colxr_gbif_lookup <- function(crosswalk, canonical_name, authorship,
                               taxon_rank) {
   taxon_rank <- rep_len(taxon_rank, length(canonical_name))
@@ -646,11 +646,7 @@ colxr_gbif_lookup <- function(crosswalk, canonical_name, authorship,
 #' local build is read only when the manifest lists none.
 #' @noRd
 colxr_gbif_path <- function(gbif_path, output_dir, manifest_path, verbose) {
-  manifest <- if (file.exists(manifest_path)) {
-    jsonlite::read_json(manifest_path, simplifyVector = FALSE)
-  } else {
-    list(backends = list())
-  }
+  manifest <- .read_manifest(manifest_path)
   path <- .resolve_one_backbone_path(
     "gbif", if (is.null(gbif_path)) list() else list(gbif = gbif_path),
     file.path(output_dir, "_gbif"), manifest, verbose, prefer_local = FALSE
@@ -662,7 +658,7 @@ colxr_gbif_path <- function(gbif_path, output_dir, manifest_path, verbose) {
   if (is.null(path)) {
     stop("COL XR carries the legacy GBIF key from the GBIF backbone, which ",
          "was found neither at `gbif_path`, nor in the manifest, nor in ",
-         "output/gbif. Build or publish `gbif` first.", call. = FALSE)
+         .output_dir("gbif"), ". Build or publish `gbif` first.", call. = FALSE)
   }
   path
 }
@@ -677,7 +673,7 @@ colxr_gbif_path <- function(gbif_path, output_dir, manifest_path, verbose) {
 #' @param col_path Path to a COL `.vtr` carrying `name_published_in`.
 #' @return A data.frame of `taxon_id`, `canonical_name`, `authorship`,
 #'   `name_published_in` and `year`.
-#' @export
+#' @noRd
 colxr_col_publications <- function(col_path) {
   cols <- c("taxon_id", "canonical_name", "authorship", "name_published_in",
             "year")
@@ -702,7 +698,7 @@ colxr_col_publications <- function(col_path) {
 #' name's citation.
 #'
 #' @param out Normalized COL XR rows.
-#' @param publications A [colxr_col_publications()] table.
+#' @param publications A `colxr_col_publications()` table.
 #' @return `out` with `name_published_in` and `year`.
 #' @noRd
 colxr_attach_publications <- function(out, publications) {
@@ -724,11 +720,7 @@ colxr_attach_publications <- function(out, publications) {
 #' The published COL build named in the manifest, else a local build.
 #' @noRd
 colxr_col_path <- function(col_path, output_dir, manifest_path, verbose) {
-  manifest <- if (file.exists(manifest_path)) {
-    jsonlite::read_json(manifest_path, simplifyVector = FALSE)
-  } else {
-    list(backends = list())
-  }
+  manifest <- .read_manifest(manifest_path)
   path <- .resolve_one_backbone_path(
     "col", if (is.null(col_path)) list() else list(col = col_path),
     file.path(output_dir, "_col"), manifest, verbose, prefer_local = FALSE
@@ -740,32 +732,19 @@ colxr_col_path <- function(col_path, output_dir, manifest_path, verbose) {
   if (is.null(path)) {
     stop("COL XR takes its publication references from the COL build, which ",
          "was found neither at `col_path`, nor in the manifest, nor in ",
-         "output/col. Build or publish `col` first.", call. = FALSE)
+         .output_dir("col"), ". Build or publish `col` first.", call. = FALSE)
   }
   path
 }
 
 
-#' Build the COL XR backbone .vtr
-#'
-#' @param output_dir Character. Output directory.
-#' @param version Character or NULL. The COL XR release version, resolved from
-#'   ChecklistBank when `NULL` so the stamped version is the date of the data
-#'   rather than the date of the build.
-#' @param gbif_path Character or NULL. The `gbif` `.vtr` the `gbif_key` column
-#'   is derived from. Defaults to the published build named in
-#'   `manifest_path`, else `output/gbif/gbif.vtr`.
-#' @param col_path Character or NULL. The `col` `.vtr` the publication
-#'   references are read from. Defaults to the published build named in
-#'   `manifest_path`, else `output/col/col.vtr`.
-#' @param manifest_path Character. Path to `manifest.json`.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_colxr <- function(output_dir = "output/colxr", version = NULL,
+build_colxr <- function(output_dir = NULL, version = NULL,
                         gbif_path = NULL, col_path = NULL,
-                        manifest_path = "manifest/manifest.json",
+                        manifest_path = NULL,
                         verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("colxr")
   release <- colxr_latest_release(verbose = verbose)
   if (is.null(version)) version <- release$version
 

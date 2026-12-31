@@ -144,7 +144,7 @@
 #'   directory containing it).
 #' @return data.frame with `canonical_name`, `affected_taxon`, and the
 #'   `gidias_*` aggregate columns.
-#' @export
+#' @noRd
 parse_gidias <- function(path) {
   file <- if (dir.exists(path)) {
     f <- list.files(path, pattern = "(?i)gidias.*\\.csv$", full.names = TRUE)

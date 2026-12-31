@@ -22,7 +22,7 @@ test_that("identical bytes are not a change", {
   dd <- withr::local_tempdir()
   vtr <- vtr_fixture(dd)
   mf <- manifest_fixture(dd, "same", list(
-    demo = list(latest = "2026.07", full_sha256 = taxifydb::sha256(vtr))
+    demo = list(latest = "2026.07", full_sha256 = taxifydb:::sha256(vtr))
   ))
   expect_false(vtr_changed(mf, "demo", vtr))
 })
@@ -40,7 +40,7 @@ test_that("a rebuild that really changed is caught", {
   dd <- withr::local_tempdir()
   vtr <- vtr_fixture(dd)
   mf <- manifest_fixture(dd, "rebuilt", list(
-    demo = list(latest = "2026.07", full_sha256 = taxifydb::sha256(vtr))
+    demo = list(latest = "2026.07", full_sha256 = taxifydb:::sha256(vtr))
   ))
   expect_false(vtr_changed(mf, "demo", vtr))
   writeBin(as.raw(c(1:199, 255L)), vtr)          # one byte differs
@@ -53,7 +53,7 @@ test_that("identical bytes under a different version are a change", {
   dd <- withr::local_tempdir()
   vtr <- vtr_fixture(dd)
   mf <- manifest_fixture(dd, "relabel", list(
-    demo = list(latest = "2026.08", full_sha256 = taxifydb::sha256(vtr))
+    demo = list(latest = "2026.08", full_sha256 = taxifydb:::sha256(vtr))
   ))
   expect_true(vtr_changed(mf, "demo", vtr, version = "2023.08"))
   expect_false(vtr_changed(mf, "demo", vtr, version = "2026.08"))

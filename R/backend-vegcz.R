@@ -18,7 +18,7 @@
 #
 # Frozen inputs, assets of the vegcz-snapshot-<YYYY.MM> release: the unit list
 # and `vegcz_synonyms.jsonl`, harvested by
-# inst/py/crawlers/crawl_pladias_vegetation.py.
+# scripts/py/crawlers/crawl_pladias_vegetation.py.
 
 .vegcz_url <- "https://pladias.cz/en/vegetation/"
 .vegcz_list_file <- "vegetation_units_of_the_czech_republic.xlsx"
@@ -34,15 +34,19 @@
 #'
 #' @param dest Character. Destination directory.
 #' @param local_dir Character or NULL. A local crawl output directory to use
-#'   instead of downloading (default `~/dev/taxify-crawls/vegcz`).
+#'   instead of downloading.
 #' @param verbose Logical.
 #' @return Named list with `synonyms` and `units` paths.
-#' @export
+#' @noRd
 download_vegcz <- function(dest = tempdir(), local_dir = NULL,
                            verbose = TRUE) {
-  if (is.null(local_dir)) local_dir <- path.expand("~/dev/taxify-crawls/vegcz")
-  local <- file.path(local_dir, .vegcz_snapshot_assets)
-  if (all(file.exists(local))) {
+  if (!is.null(local_dir)) {
+    local <- file.path(local_dir, .vegcz_snapshot_assets)
+    absent <- local[!file.exists(local)]
+    if (length(absent)) {
+      stop("Snapshot files not found: ", paste(absent, collapse = ", "),
+           call. = FALSE)
+    }
     if (verbose) message("Using local Pladias vegetation snapshot: ", local_dir)
     return(list(synonyms = local[[1L]], units = local[[2L]]))
   }
@@ -71,9 +75,9 @@ download_vegcz <- function(dest = tempdir(), local_dir = NULL,
 #' @param synonyms_path Path to `vegcz_synonyms.jsonl`.
 #' @param units_path Path to the unit list `.xlsx`.
 #' @param verbose Logical.
-#' @return A data.frame in the shape of [read_evc()], with `vegcz_code`,
+#' @return A data.frame in the shape of `read_evc()`, with `vegcz_code`,
 #'   `description_cz` and `description_en` for its own columns.
-#' @export
+#' @noRd
 read_vegcz <- function(synonyms_path, units_path, verbose = TRUE) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("openxlsx2 is required to read the Pladias unit list.", call. = FALSE)
@@ -156,17 +160,11 @@ read_vegcz <- function(synonyms_path, units_path, verbose = TRUE) {
 }
 
 
-#' Build the Czech vegetation classification syntaxon backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL. Default the snapshot's.
-#' @param local_dir Character or NULL. Local crawl snapshot directory (see
-#'   [download_vegcz()]).
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_vegcz <- function(output_dir = "output/vegcz", version = NULL,
+build_vegcz <- function(output_dir = NULL, version = NULL,
                         local_dir = NULL, verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("vegcz")
   if (is.null(version)) version <- .vegcz_snapshot_version
   tmp <- tempfile("vegcz_")
   dir.create(tmp, recursive = TRUE)

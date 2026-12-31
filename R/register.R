@@ -11,7 +11,7 @@
 # installed, so taxify()'s kingdom_group/taxon_group/life_form output and
 # inspect() depended on the caller's local install rather than being
 # reproducible. Here the build always unions the same fixed backbone set --
-# each backbone's `.vtr` resolved from a local `output/<name>/<name>.vtr`
+# each backbone's `.vtr` resolved from a local `<name>/<name>.vtr` in the output directory
 # build or downloaded from the published manifest entry -- and the two
 # results are published like any other taxifydb asset, so every user gets the
 # same genus_register.vtr / backend_coverage.vtr regardless of which
@@ -463,7 +463,7 @@ extract_algaebase_genera <- function(bb_path) {
 #' Genus extractor registry
 #'
 #' Maps each backend the register unions to its genus-row extractor. Single
-#' source of truth: [build_genus_register()] and [build_backend_coverage()]
+#' source of truth: `build_genus_register()` and `build_backend_coverage()`
 #' both read this instead of each keeping its own backend list.
 #'
 #' @noRd
@@ -519,7 +519,7 @@ extract_algaebase_genera <- function(bb_path) {
 #' Names of the backbones the genus register and backend coverage union
 #'
 #' @return Character vector of backend identifiers.
-#' @export
+#' @noRd
 register_backbones <- function() {
   names(.register_extractors)
 }
@@ -850,7 +850,7 @@ empty_resolved_genus_df <- function() {
 #' Resolve one backbone's `.vtr` path for a register build
 #'
 #' Preference order: (1) an explicit path in `backbone_paths`, (2) the
-#' standard local build output `output/<name>/<name>.vtr` (from a prior
+#' standard local build output `<name>/<name>.vtr` in the output directory (from a prior
 #' [build_backend()] run), (3) the version published in `manifest.json`,
 #' downloaded into `<output_dir>/_cache/<name>.vtr`.
 #'
@@ -881,7 +881,7 @@ empty_resolved_genus_df <- function() {
     return(explicit)
   }
 
-  local_path <- file.path("output", name, paste0(name, ".vtr"))
+  local_path <- .output_dir(name, paste0(name, ".vtr"))
   if (prefer_local && file.exists(local_path)) {
     if (verbose) message(sprintf("  [%s] Using local build: %s", name, local_path))
     return(local_path)
@@ -891,8 +891,8 @@ empty_resolved_genus_df <- function() {
   if (is.null(entry) || is.null(entry$full_url)) {
     if (verbose) {
       message(sprintf(
-        "  [%s] Not found locally (output/%s/%s.vtr) or in manifest, skipping.",
-        name, name, name))
+        "  [%s] Not found locally (%s) or in manifest, skipping.",
+        name, local_path))
     }
     return(NULL)
   }
@@ -937,24 +937,20 @@ empty_resolved_genus_df <- function() {
 #'
 #' @param backbone_paths Named list/character vector or `NULL`. Explicit
 #'   `.vtr` path overrides (`name = path`) for one or more of
-#'   [register_backbones()]. Backbones not named here resolve from
-#'   `output/<name>/<name>.vtr` or `manifest.json`.
+#'   `register_backbones()`. Backbones not named here resolve from
+#'   `<name>/<name>.vtr` in the output directory or `manifest.json`.
 #' @param output_dir Character. The register/coverage build's own output
 #'   directory (used for the download cache subdirectory).
 #' @param manifest_path Character. Path to `manifest.json`.
 #' @param verbose Logical.
 #' @return Named character vector of resolved paths, one per backbone that
-#'   could be resolved (possibly not all of [register_backbones()]).
+#'   could be resolved (possibly not all of `register_backbones()`).
 #' @noRd
 resolve_register_backbone_paths <- function(backbone_paths = NULL,
-                                            output_dir = "output/register",
-                                            manifest_path = "manifest/manifest.json",
+                                            output_dir = .output_dir("register"),
+                                            manifest_path = NULL,
                                             verbose = TRUE) {
-  manifest <- if (file.exists(manifest_path)) {
-    jsonlite::read_json(manifest_path, simplifyVector = FALSE)
-  } else {
-    list(backends = list())
-  }
+  manifest <- .read_manifest(manifest_path)
   backbone_paths <- backbone_paths %||% list()
 
   names_needed <- register_backbones()
@@ -972,7 +968,7 @@ resolve_register_backbone_paths <- function(backbone_paths = NULL,
 
 #' Build the genus register from a fixed backbone set
 #'
-#' Reads genus-rank rows from each of [register_backbones()] (resolved via
+#' Reads genus-rank rows from each of `register_backbones()` (resolved via
 #' `resolve_register_backbone_paths()`), unions them, resolves classification
 #' conflicts, normalizes non-standard kingdom names, assigns `kingdom_group` /
 #' `taxon_group` / `life_form` (via `assign_life_form()`), and writes
@@ -983,24 +979,24 @@ resolve_register_backbone_paths <- function(backbone_paths = NULL,
 #' on the machine running the build.
 #'
 #' @param backbone_paths Named list/character vector or `NULL`. Explicit
-#'   `.vtr` path overrides for one or more of [register_backbones()].
-#'   Backbones not named here resolve from `output/<name>/<name>.vtr` (a
+#'   `.vtr` path overrides for one or more of `register_backbones()`.
+#'   Backbones not named here resolve from `<name>/<name>.vtr` in the output directory (a
 #'   prior [build_backend()] run) or from the version published in
 #'   `manifest.json`.
 #' @param output_dir Character or `NULL`. Output directory. Default
-#'   `output/genus_register`.
+#'   `genus_register` in the output directory.
 #' @param version Character or `NULL`. Version string for the build. If
 #'   `NULL`, defaults to the current `YYYY.MM`.
 #' @param manifest_path Character. Path to `manifest.json`, used to resolve
 #'   backbones not present locally.
 #' @param verbose Logical. Print progress messages. Default `TRUE`.
 #' @return Path to `genus_register.vtr` (invisibly).
-#' @export
+#' @noRd
 build_genus_register <- function(backbone_paths = NULL, output_dir = NULL,
                                  version = NULL,
-                                 manifest_path = "manifest/manifest.json",
+                                 manifest_path = NULL,
                                  verbose = TRUE) {
-  output_dir <- output_dir %||% file.path("output", "genus_register")
+  output_dir <- output_dir %||% .output_dir("genus_register")
   version <- version %||% format(Sys.Date(), "%Y.%m")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -1008,8 +1004,8 @@ build_genus_register <- function(backbone_paths = NULL, output_dir = NULL,
                                            manifest_path, verbose)
   if (length(paths) == 0L) {
     stop(paste0(
-      "No backbone .vtr files resolved (checked output/<name>/<name>.vtr, ",
-      manifest_path, ", and backbone_paths)."
+      "No backbone .vtr files resolved (checked ", .output_dir(),
+      ", the manifest, and backbone_paths)."
     ), call. = FALSE)
   }
 
@@ -1137,21 +1133,21 @@ build_genus_register <- function(backbone_paths = NULL, output_dir = NULL,
 
 #' Build the backend coverage table
 #'
-#' For each backbone in [register_backbones()] (resolved via
+#' For each backbone in `register_backbones()` (resolved via
 #' `resolve_register_backbone_paths()`), extracts the genus list and writes a
 #' long-format `backend_coverage.vtr` recording which genera are covered by
 #' which backend and at what version/date.
 #'
 #' @inheritParams build_genus_register
 #' @param output_dir Character or `NULL`. Output directory. Default
-#'   `output/backend_coverage`.
+#'   `backend_coverage` in the output directory.
 #' @return Path to `backend_coverage.vtr` (invisibly).
-#' @export
+#' @noRd
 build_backend_coverage <- function(backbone_paths = NULL, output_dir = NULL,
                                    version = NULL,
-                                   manifest_path = "manifest/manifest.json",
+                                   manifest_path = NULL,
                                    verbose = TRUE) {
-  output_dir <- output_dir %||% file.path("output", "backend_coverage")
+  output_dir <- output_dir %||% .output_dir("backend_coverage")
   version <- version %||% format(Sys.Date(), "%Y.%m")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -1159,19 +1155,15 @@ build_backend_coverage <- function(backbone_paths = NULL, output_dir = NULL,
                                            manifest_path, verbose)
   if (length(paths) == 0L) {
     stop(paste0(
-      "No backbone .vtr files resolved (checked output/<name>/<name>.vtr, ",
-      manifest_path, ", and backbone_paths)."
+      "No backbone .vtr files resolved (checked ", .output_dir(),
+      ", the manifest, and backbone_paths)."
     ), call. = FALSE)
   }
 
   # `version` is the release a user installs: the manifest's `latest` for a
   # backbone whose file is the build the manifest publishes (same content id).
   # Any other file has no release to name.
-  released <- if (file.exists(manifest_path)) {
-    jsonlite::read_json(manifest_path, simplifyVector = FALSE)$backends
-  } else {
-    list()
-  }
+  released <- .read_manifest(manifest_path)$backends
 
   coverage_rows <- list()
   unpublished <- character()
@@ -1217,8 +1209,8 @@ build_backend_coverage <- function(backbone_paths = NULL, output_dir = NULL,
   }
   if (length(unpublished) > 0L) {
     warning(sprintf(
-      "Not the build %s publishes: %s. Their coverage rows carry no version.",
-      manifest_path, paste(unpublished, collapse = ", ")), call. = FALSE)
+      "Not the published build: %s. Their coverage rows carry no version.",
+      paste(unpublished, collapse = ", ")), call. = FALSE)
   }
 
   coverage <- do.call(rbind, coverage_rows)
@@ -1241,27 +1233,41 @@ build_backend_coverage <- function(backbone_paths = NULL, output_dir = NULL,
 }
 
 
-#' Build both genus_register.vtr and backend_coverage.vtr
+#' Build the genus register and backbone coverage
 #'
-#' Convenience wrapper that calls [build_genus_register()] and
-#' [build_backend_coverage()] in sequence. Resolves every backbone's `.vtr`
-#' exactly once (via `resolve_register_backbone_paths()`, downloading into
-#' `output/genus_register/_cache` when needed) and passes the fully resolved
-#' paths to both builders as `backbone_paths`, so a manifest-downloaded
-#' backbone (several hundred MB each, ~5 GB across the set) is fetched once
-#' for both artifacts rather than once per builder.
+#' Unions the genera of a fixed set of backbones into `genus_register.vtr`
+#' (one row per genus, with its classification and life form) and
+#' `backend_coverage.vtr` (one row per genus and backbone). The set does not
+#' depend on which backbones are installed, so two machines build the same
+#' register.
 #'
-#' @inheritParams build_genus_register
-#' @return Named list with paths to `genus_register.vtr` and
-#'   `backend_coverage.vtr` (invisibly).
+#' A backbone that is neither named in `backbone_paths` nor found as an earlier
+#' build in the output directory is downloaded from the published release. The
+#' whole set is about 2 GB, and each file is fetched once.
+#'
+#' @param backbone_paths Named list or character vector, or `NULL`. Paths of
+#'   backbone `.vtr` files to use, named by backbone.
+#' @param version Character or `NULL`. Version string for the build. `NULL`
+#'   uses the current `YYYY.MM`.
+#' @param manifest_path Character or `NULL`. A `manifest.json` naming the
+#'   published builds. `NULL` reads `getOption("taxifydb.manifest")`, or the
+#'   manifest of the taxifydb repository when that option is not set.
+#' @param verbose Logical. Print progress messages.
+#' @return Named list with the paths of `genus_register.vtr` (`register`) and
+#'   `backend_coverage.vtr` (`coverage`), invisibly.
+#' @examples
+#' \dontrun{
+#' # downloads about 2 GB of backbones
+#' build_register()
+#' }
 #' @export
 build_register <- function(backbone_paths = NULL, version = NULL,
-                           manifest_path = "manifest/manifest.json",
+                           manifest_path = NULL,
                            verbose = TRUE) {
   version <- version %||% format(Sys.Date(), "%Y.%m")
 
   resolved <- resolve_register_backbone_paths(
-    backbone_paths, file.path("output", "genus_register"), manifest_path,
+    backbone_paths, .output_dir("genus_register"), manifest_path,
     verbose
   )
 

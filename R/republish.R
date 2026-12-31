@@ -39,7 +39,7 @@
 #' @param upload Logical. `FALSE` re-encodes and verifies without uploading.
 #' @param repo Character. GitHub repo.
 #' @return The per-store records, invisibly.
-#' @export
+#' @noRd
 republish_store_format <- function(manifests, work_dir, cache_dir = NULL,
                                    only = NULL,
                                    drop_cols = list(wfo = "normalizedName"),

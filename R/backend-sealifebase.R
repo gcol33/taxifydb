@@ -5,15 +5,11 @@
 .sealifebase_url <- "https://sealifebase.ropensci.org"
 
 
-#' Build the SeaLifeBase backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_sealifebase <- function(output_dir = "output/sealifebase", version = NULL,
+build_sealifebase <- function(output_dir = NULL, version = NULL,
                               verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("sealifebase")
   rel <- rfishbase_release("sealifebase")
   if (is.null(version)) version <- rel$version
 

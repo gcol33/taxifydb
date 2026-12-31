@@ -37,7 +37,7 @@
 #' @param path Character. Path to `InvaCost_database_v4.1.xlsx`.
 #' @return data.frame with `canonical_name`, `cost_total_usd` (2017 USD),
 #'   `cost_n` (number of cost estimates), `cost_type` (dominant cost type).
-#' @export
+#' @noRd
 parse_invacost <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Package 'openxlsx2' is required to parse InvaCost.", call. = FALSE)

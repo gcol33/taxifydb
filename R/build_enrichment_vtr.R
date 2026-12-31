@@ -14,7 +14,7 @@
 #' @param columns Character vector of `.vtr` column names.
 #' @param group_col Character or `NULL`. The enrichment's group column.
 #' @return Character vector of trait column names, in `.vtr` order.
-#' @export
+#' @noRd
 enrichment_trait_cols <- function(columns, group_col = NULL) {
   setdiff(as.character(columns),
           c("canonical_name", "accepted_name", "genus", group_col))
@@ -35,11 +35,11 @@ enrichment_trait_cols <- function(columns, group_col = NULL) {
 #' @param source_doi Character or NULL. DOI of the source dataset.
 #' @param source_record Character or NULL. The host record a download URL
 #'   belongs to, where neither the URL nor `source_doi` names it (a Figshare
-#'   file URL beside a journal DOI). Read by [check_figshare_version()].
+#'   file URL beside a journal DOI). Read by `check_figshare_version()`.
 #' @param upstream_id Character or NULL. The identity the source host gives the
 #'   version this build read -- a Zenodo record number, a Figshare or Dryad
 #'   version number, a `Last-Modified` stamp. Recorded so the weekly freshness
-#'   check compares upstream against upstream; see [probe_upstream_identity()].
+#'   check compares upstream against upstream; see `probe_upstream_identity()`.
 #' @param license Character. License string (e.g., "CC0", "CC BY 4.0").
 #' @param attribution Character. Human-readable attribution string.
 #' @param group_col Character or NULL. Column to index for group-based
@@ -57,7 +57,7 @@ enrichment_trait_cols <- function(columns, group_col = NULL) {
 #' @param source_format Character or NULL. Raw source format (e.g. "csv",
 #'   "xlsx", "zip"), recorded for the runtime manifest.
 #' @param references data.frame or NULL. The reference table behind the
-#'   enrichment's `<col>_source` provenance columns (see [attach_references()]).
+#'   enrichment's `<col>_source` provenance columns (see `attach_references()`).
 #'   Written as `<name>_references.vtr` beside `vtr_path`, keeping the references
 #'   some cell names, and declared in `meta.json` as `references` (`file`,
 #'   `nrow`, `content_id`). Every id a provenance cell names must be in the
@@ -68,7 +68,7 @@ enrichment_trait_cols <- function(columns, group_col = NULL) {
 #'   complete one, which is what a bare warning at build time did not achieve.
 #' @param batch_size Integer. Row group size for vectra (default 50000).
 #' @return The path to the .vtr file (invisibly).
-#' @export
+#' @noRd
 build_enrichment_vtr <- function(df, vtr_path, name, version, source_url,
                                  source_doi = NULL, source_record = NULL,
                                  upstream_id = NULL,

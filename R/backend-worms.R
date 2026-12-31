@@ -19,7 +19,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the extracted DwC-A directory.
-#' @export
+#' @noRd
 download_worms <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -58,7 +58,7 @@ download_worms <- function(dest = tempdir(), verbose = TRUE) {
 #' @param worms_dir Character. Path to the extracted DwC-A directory.
 #' @param verbose Logical.
 #' @return A normalized data.frame.
-#' @export
+#' @noRd
 read_worms <- function(worms_dir, verbose = TRUE) {
   taxon_file <- worms_taxon_file(worms_dir)
 
@@ -151,14 +151,14 @@ worms_taxon_file <- function(worms_dir) {
 
 #' Normalize one block of WoRMS rows to the unified schema
 #'
-#' Split out of [read_worms()] so the streaming build can apply it to a chunk at
+#' Split out of `read_worms()` so the streaming build can apply it to a chunk at
 #' a time. Nothing here depends on rows outside the block.
 #'
 #' @param df A data.frame of raw WoRMS rows, with the archive's own column
 #'   names.
 #' @param verbose Logical.
 #' @return A normalized data.frame.
-#' @export
+#' @noRd
 normalize_worms <- function(df, verbose = TRUE) {
   names(df) <- sub("^[a-z]+:", "", names(df))
 
@@ -239,18 +239,11 @@ normalize_worms <- function(df, verbose = TRUE) {
 }
 
 
-#' Build the WoRMS backbone .vtr
-#'
-#' Also writes the SpeciesProfile.tsv (habitat flags) as a separate
-#' `worms_species_profile.vtr` next to the main backbone.
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_worms <- function(output_dir = "output/worms", version = NULL,
+build_worms <- function(output_dir = NULL, version = NULL,
                         verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("worms")
   release <- checklistbank_release(.worms_dataset_key)
   if (is.null(version)) version <- release$version
 

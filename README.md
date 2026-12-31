@@ -68,10 +68,11 @@ build_all_name_lookups()
 ```
 
 Each build downloads the full source from its provider and returns the
-path of the `.vtr` file it wrote, under `output/` in the working
-directory. taxify builds through taxifydb when a ready-built download is
-not available. `list_backends()`, `list_geometry()` and
-`list_enrichments()` list what can be built.
+path of the `.vtr` file it wrote, in a temporary folder unless
+`output_dir` or `options(taxifydb.output_dir = )` names one to keep.
+taxify builds through taxifydb when a ready-built download is not
+available. `list_backends()`, `list_geometry()` and `list_enrichments()`
+list what can be built.
 
 ## Backbones
 
@@ -127,10 +128,11 @@ FishBase and SeaLifeBase,
 builder that needs one stops with a message naming the package to
 install.
 
-A few sources sit behind Cloudflare or a publisher’s bot check and are
-fetched with a bundled Python helper. The interpreter is taken from the
-environment variable `TAXIFYDB_PYTHON` when it is set, and otherwise
-found among the pyenv and system installations.
+Three datasets (`hosts`, `clopla`, `chowdhury`) come from hosts that
+serve web browsers only. Their build stops with the page to download the
+file from and the place to save it; a repeated build in the same session
+picks the file up. `scripts/fetch-helper.R` in the repository automates
+the download.
 
 ## Adding a backbone or dataset
 
@@ -185,8 +187,8 @@ dataset’s data, cite the original dataset.
 ## Citation
 
 ``` text
-Colling G (2026). _taxifydb: Build Backbones and Enrichments for the
-'taxify' Package_. R package version 0.1.23.9000,
+Colling G (2026). _taxifydb: Build Taxonomic Backbones and Trait Tables
+for 'taxify'_. R package version 0.2.0,
 <https://github.com/gcol33/taxifydb>.
 ```
 
@@ -194,10 +196,10 @@ BibTeX:
 
 ``` bibtex
 @Manual{colling2026taxifydb,
-  title = {taxifydb: Build Backbones and Enrichments for the 'taxify' Package},
+  title = {taxifydb: Build Taxonomic Backbones and Trait Tables for 'taxify'},
   author = {Gilles Colling},
   year = {2026},
-  note = {R package version 0.1.23.9000},
+  note = {R package version 0.2.0},
   url = {https://github.com/gcol33/taxifydb},
 }
 ```

@@ -11,7 +11,7 @@
 #' Parse Zanne et al. 2014 woodiness CSV
 #' @param path Character. Path to GlobalWoodinessDatabase.csv.
 #' @return data.frame with canonical_name + woodiness.
-#' @export
+#' @noRd
 parse_zanne <- function(path) {
   df <- utils::read.csv(path, stringsAsFactors = FALSE)
 
@@ -50,7 +50,7 @@ parse_zanne <- function(path) {
 #' Parse EIVE 1.0 ecological indicator values (XLSX)
 #' @param path Character. Path to EIVE_1.0.xlsx.
 #' @return data.frame with canonical_name + indicator columns.
-#' @export
+#' @noRd
 parse_eive <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("openxlsx2 is required to read EIVE xlsx. ",
@@ -137,7 +137,7 @@ parse_eive <- function(path) {
 #' @param birds_path Character. Path to BirdFuncDat.txt.
 #' @param mammals_path Character. Path to MamFuncDat.txt.
 #' @return data.frame with canonical_name + diet/foraging/body mass columns.
-#' @export
+#' @noRd
 parse_elton_traits <- function(birds_path, mammals_path) {
   col_map <- list(
     diet_inv        = c("Diet.Inv", "Diet-Inv"),
@@ -216,7 +216,7 @@ parse_elton_traits <- function(birds_path, mammals_path) {
 #' Parse AVONET bird morphology XLSX
 #' @param path Character. Path to AVONET_BirdLife.xlsx.
 #' @return data.frame with canonical_name + morphology columns.
-#' @export
+#' @noRd
 parse_avonet <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("openxlsx2 is required to read AVONET xlsx. ",
@@ -318,7 +318,7 @@ parse_avonet <- function(path) {
 #' Parse PanTHERIA mammal life-history traits (TSV)
 #' @param path Character. Path to PanTHERIA.txt.
 #' @return data.frame with canonical_name + life-history columns.
-#' @export
+#' @noRd
 parse_pantheria <- function(path) {
   df <- utils::read.delim(path, stringsAsFactors = FALSE,
                           na.strings = c("-999", "-999.00"))
@@ -386,7 +386,7 @@ parse_pantheria <- function(path) {
 #' Parse AmphiBIO amphibian traits (CSV from ZIP)
 #' @param path Character. Path to the AmphiBIO CSV.
 #' @return data.frame with canonical_name + trait columns.
-#' @export
+#' @noRd
 parse_amphibio <- function(path) {
   df <- utils::read.csv(path, stringsAsFactors = FALSE)
 
@@ -466,7 +466,7 @@ parse_amphibio <- function(path) {
 #' Parse FISHMORPH freshwater fish morphological traits (CSV)
 #' @param path Character. Path to FISHMORPH_Database.csv.
 #' @return data.frame with canonical_name + morphology columns.
-#' @export
+#' @noRd
 parse_fishmorph <- function(path) {
   df <- utils::read.csv2(path, stringsAsFactors = FALSE,
                          fileEncoding = "latin1", dec = ".")
@@ -568,13 +568,13 @@ parse_fishmorph <- function(path) {
 #' `original reference` where LEDA gives one (the publication the value was
 #' taken from), with the contributing `reference` kept as `via`; otherwise its
 #' `reference`. Ids are the first 12 hex digits of the md5 of the citation and
-#' `via`, and resolve against the table attached with [attach_references()].
+#' `via`, and resolve against the table attached with `attach_references()`.
 #' `dispersal_type.txt` is an aggregated query export with no reference field,
 #' so `dispersal_type` has no provenance column.
 #'
 #' @param dir_path Character. Directory containing the LEDA *.txt files.
 #' @return data.frame with canonical_name + LEDA trait columns.
-#' @export
+#' @noRd
 parse_leda <- function(dir_path) {
   spec <- .leda_trait_spec()
   tables <- list()
@@ -830,7 +830,7 @@ parse_leda <- function(dir_path) {
 #' Parse Diaz et al. 2022 supplementary traits (XLSX)
 #' @param path Character. Path to the Diaz 2022 XLSX.
 #' @return data.frame with canonical_name + seed_mass_mg + plant_height_m.
-#' @export
+#' @noRd
 parse_diaz_traits <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("openxlsx2 is required to read Diaz supplementary xlsx. ",
@@ -910,7 +910,7 @@ parse_diaz_traits <- function(path) {
 #' Parse GRIIS Country Compendium CSV
 #' @param path Character. Path to GRIIS_Country_Compendium_V1_0.csv.
 #' @return data.frame with canonical_name + country_code + invasive_status.
-#' @export
+#' @noRd
 parse_griis <- function(path) {
   # "NA" is Namibia's ISO country code, so the reader must not take it for a
   # missing value; in every other column it is one.

@@ -76,7 +76,7 @@
 #' @param record Unused; the URL names the record.
 #' @return Named list with `id`, `version`, `date`, `pinned` (absent for a
 #'   concept record), and `url`; `NULL` if the record cannot be read.
-#' @export
+#' @noRd
 check_zenodo_version <- function(source_url, record = NULL) {
   # Zenodo serves both the current /records/ and the legacy /record/ path.
   m <- regmatches(source_url, regexpr("records?/([0-9]+)", source_url))
@@ -136,7 +136,7 @@ check_zenodo_version <- function(source_url, record = NULL) {
 #' @param record Character or NULL. The source's host record, as above.
 #' @return Named list with `id`, `version`, `date`, `pinned` (file URLs only),
 #'   and `url`; `NULL` if the article cannot be read.
-#' @export
+#' @noRd
 check_figshare_version <- function(source_url, record = NULL) {
   api <- "https://api.figshare.com/v2"
   id_after <- function(x, pattern) {
@@ -207,7 +207,7 @@ check_figshare_version <- function(source_url, record = NULL) {
 #' @param record Unused; the URL names the dataset.
 #' @return Named list with `id` and `version` (both the newest version number),
 #'   `date`, and `url`; `NULL` if the dataset cannot be read.
-#' @export
+#' @noRd
 check_dryad_version <- function(source_url, record = NULL) {
   m <- regmatches(source_url,
                   regexpr("10\\.5061/dryad\\.[A-Za-z0-9]+", source_url))
@@ -244,7 +244,7 @@ check_dryad_version <- function(source_url, record = NULL) {
 #' @param record Unused; the URL names the file.
 #' @return Named list with `id` (the commit SHA), `version` (its short form),
 #'   `date`, and `url`; `NULL` if the commit cannot be read.
-#' @export
+#' @noRd
 check_github_version <- function(source_url, record = NULL) {
   parts <- strsplit(sub("^https?://raw\\.githubusercontent\\.com/", "",
                         sub("[?#].*$", "", source_url)), "/")[[1L]]
@@ -291,7 +291,7 @@ check_github_version <- function(source_url, record = NULL) {
 #' @param record Unused.
 #' @return Named list with `id` (the `Last-Modified` stamp), `version` (that
 #'   stamp as `YYYY.MM`), `date`, and `url`; `NULL` if the header is absent.
-#' @export
+#' @noRd
 check_last_modified <- function(source_url, record = NULL) {
   headers <- tryCatch(curlGetHeaders(source_url), error = function(e) NULL)
   if (is.null(headers)) return(NULL)
@@ -319,7 +319,7 @@ check_last_modified <- function(source_url, record = NULL) {
 #' @return Named list with `id` (the dataset's `modified` timestamp), `version`
 #'   (that timestamp as `YYYY.MM`), `date`, and `url`; `NULL` if the dataset
 #'   cannot be read.
-#' @export
+#' @noRd
 check_gbif_api_version <- function(source_url, record = NULL) {
   api_url <- "https://api.gbif.org/v1/dataset/d7dddbf4-2cf0-4f39-9b2a-bb099caae36c"
   resp <- .api_json(api_url)
@@ -350,7 +350,7 @@ check_gbif_api_version <- function(source_url, record = NULL) {
 #' @param record Unused.
 #' @return Named list with `id` (the md5), `version` (its first 8 characters),
 #'   and `url`; `NULL` if the file cannot be read.
-#' @export
+#' @noRd
 check_content_md5 <- function(source_url, record = NULL) {
   tmp <- tempfile()
   on.exit(unlink(tmp))
@@ -382,7 +382,7 @@ check_content_md5 <- function(source_url, record = NULL) {
 #' @return Named list with `id` and `pinned` (entity checksums, or revision
 #'   numbers), `version` (the newest revision), `date` (its publication date),
 #'   and `url`; `NULL` without a key or when PASTA cannot be read.
-#' @export
+#' @noRd
 check_edi_version <- function(source_url, record = NULL) {
   m <- regmatches(source_url, regexec(
     "pasta\\.lternet\\.edu/package/data/eml/([^/]+)/([0-9]+)/([0-9]+)/?([0-9a-f]*)",
@@ -444,7 +444,7 @@ check_edi_version <- function(source_url, record = NULL) {
 #' @return Named list with `id` (the newest capture's digest), `version` (its
 #'   timestamp), `date`, `pinned` (the digest of the capture the URL names), and
 #'   `url`; `NULL` if the capture index cannot be read.
-#' @export
+#' @noRd
 check_wayback_version <- function(source_url, record = NULL) {
   m <- regmatches(source_url, regexec(
     "web\\.archive\\.org/web/([0-9]{14})[a-z_]*/(.+)$", source_url))[[1L]]
@@ -482,7 +482,7 @@ check_wayback_version <- function(source_url, record = NULL) {
 #' @param record Character. The dataset DOI.
 #' @return Named list with `id` and `version` (DataCite's `version`), `date`,
 #'   and `url`; `NULL` if the record has no version.
-#' @export
+#' @noRd
 check_datacite_version <- function(source_url, record = NULL) {
   doi <- regmatches(record %||% "", regexpr("10\\.[0-9]{4,}/[^ ?#]+",
                                             record %||% ""))
@@ -512,7 +512,7 @@ check_datacite_version <- function(source_url, record = NULL) {
 #' @return Named list with `id` (the newest identifier), `version`, `date`,
 #'   `pinned` (the identifier the URL names), and `url`; `NULL` if the system
 #'   metadata cannot be read.
-#' @export
+#' @noRd
 check_dataone_version <- function(source_url, record = NULL) {
   if (!grepl("/object/", source_url)) return(NULL)
   pid <- utils::URLdecode(sub("[?#].*$", "", sub("^.*/object/", "", source_url)))
@@ -563,7 +563,7 @@ check_dataone_version <- function(source_url, record = NULL) {
 #' @param record Unused.
 #' @return Named list with `id` and `version` (`major.minor`), `date`, and
 #'   `url`; `NULL` if the versions cannot be read.
-#' @export
+#' @noRd
 check_dataverse_version <- function(source_url, record = NULL) {
   m <- regmatches(source_url, regexpr("10\\.[0-9]+/[^?&# ]+", source_url))
   if (length(m) == 0L) return(NULL)
@@ -609,7 +609,7 @@ check_dataverse_version <- function(source_url, record = NULL) {
 #'   not carry one.
 #' @return Named list with `id` (the resource's `last_modified` stamp),
 #'   `version`, `date`, and `url`; `NULL` if the resource cannot be read.
-#' @export
+#' @noRd
 check_ckan_version <- function(source_url, record = NULL) {
   pattern <- "/resource/([0-9a-f-]{36})"
   where <- if (grepl(pattern, source_url)) source_url else record %||% ""
@@ -640,7 +640,7 @@ check_ckan_version <- function(source_url, record = NULL) {
 #' @return Named list with `id` and `version` (the newest version), `date`,
 #'   `pinned` (the version the URL names), and `url`; `NULL` if the archive
 #'   cannot be read.
-#' @export
+#' @noRd
 check_ipt_version <- function(source_url, record = NULL) {
   resource <- regmatches(source_url,
                          regexec("[?&]r=([^&#]+)", source_url))[[1L]]
@@ -681,7 +681,7 @@ check_ipt_version <- function(source_url, record = NULL) {
 #' @param record Unused.
 #' @return Named list with `id` and `version` (the newest version), `date`,
 #'   and `url`; `NULL` if the versions cannot be read.
-#' @export
+#' @noRd
 check_gift_version <- function(source_url, record = NULL) {
   api_url <- "https://gift.uni-goettingen.de/api/index.php?query=versions"
   versions <- .api_json(api_url)
@@ -712,7 +712,7 @@ check_gift_version <- function(source_url, record = NULL) {
 #' @return Named list with `id` (the updating DOIs, or `"none"`), `version`,
 #'   `date` (the latest of publication and update), and `url`; `NULL` if
 #'   Crossref does not know the DOI.
-#' @export
+#' @noRd
 check_crossref_version <- function(source_url, record = NULL) {
   pattern <- "10\\.[0-9]{4,}/[^ ?#]+"
   doi <- regmatches(source_url, regexpr(pattern, source_url))
@@ -755,7 +755,7 @@ check_crossref_version <- function(source_url, record = NULL) {
 #' @return Named list with `id` and `version` (the release label), `date` (the
 #'   dataset's last change, an upper bound on the release date), and `url`;
 #'   `NULL` if the releases cannot be read.
-#' @export
+#' @noRd
 check_rfishbase_version <- function(source_url, record = NULL) {
   server <- if (grepl("sealifebase", source_url)) "slb" else "fb"
   repo <- "https://huggingface.co/api/datasets/cboettig/fishbase"
@@ -783,7 +783,7 @@ check_rfishbase_version <- function(source_url, record = NULL) {
 #' @return Named list with `id` and `version` (the release number), `date`
 #'   (the release month), and `url`; `NULL` if the release history cannot be
 #'   read.
-#' @export
+#' @noRd
 check_kew_cvalues_version <- function(source_url, record = NULL) {
   page <- "https://cvalues.science.kew.org/releases"
   html <- tryCatch(paste(suppressWarnings(readLines(page, warn = FALSE)),
@@ -815,7 +815,7 @@ check_kew_cvalues_version <- function(source_url, record = NULL) {
 #' @return Named list with `id` (the newest object), `version`, `date`,
 #'   `pinned` (the object the URL names), and `url`; `NULL` if the object
 #'   cannot be read.
-#' @export
+#' @noRd
 check_phaidra_version <- function(source_url, record = NULL) {
   pid <- regmatches(source_url, regexpr("o:[0-9]+", source_url))
   if (length(pid) == 0L) return(NULL)
@@ -861,7 +861,7 @@ check_phaidra_version <- function(source_url, record = NULL) {
 #' @param record Unused.
 #' @return Named list with `id` (the sorted file names), `version` (the file
 #'   count), and `url`; `NULL` if the dataset cannot be read.
-#' @export
+#' @noRd
 check_seanoe_version <- function(source_url, record = NULL) {
   id <- regmatches(source_url,
                    regexec("/data/[0-9]+/([0-9]+)", source_url))[[1L]]
@@ -888,7 +888,7 @@ check_seanoe_version <- function(source_url, record = NULL) {
 #' @return Named list with `id` and `version` (the newest release), `pinned`
 #'   (the release the URL names), and `url`; `NULL` if the listing cannot be
 #'   read.
-#' @export
+#' @noRd
 check_ott_version <- function(source_url, record = NULL) {
   listing <- "https://files.opentreeoflife.org/ott/"
   html <- tryCatch(paste(suppressWarnings(readLines(listing, warn = FALSE)),
@@ -922,7 +922,7 @@ check_ott_version <- function(source_url, record = NULL) {
 #' @return Named list with `id`, `version` and `date` (the newest dump's
 #'   date), `pinned` (the date the URL names), and `url`; `NULL` if the archive
 #'   listing cannot be read.
-#' @export
+#' @noRd
 check_ncbi_archive_version <- function(source_url, record = NULL) {
   listing <- "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump_archive/"
   html <- tryCatch(paste(suppressWarnings(readLines(listing, warn = FALSE)),
@@ -955,7 +955,7 @@ check_ncbi_archive_version <- function(source_url, record = NULL) {
 #' @param record Unused.
 #' @return Named list with `id` (last modification, status and any successor),
 #'   `version`, `date`, and `url`; `NULL` if the record cannot be read.
-#' @export
+#' @noRd
 check_pangaea_version <- function(source_url, record = NULL) {
   doi <- regmatches(source_url, regexpr("10\\.1594/PANGAEA\\.[0-9]+", source_url))
   if (length(doi) == 0L) return(NULL)
@@ -995,7 +995,7 @@ check_pangaea_version <- function(source_url, record = NULL) {
 #' @param record Unused.
 #' @return Named list with `id`, `version`, `date` (the newest upload), and
 #'   `url`; `NULL` if the dataset list cannot be read.
-#' @export
+#' @noRd
 check_wst_version <- function(source_url, record = NULL) {
   # The API serves at most 100 datasets per page.
   api_url <- "https://spidertraits.sci.muni.cz/backend/datasets"
@@ -1028,7 +1028,7 @@ check_wst_version <- function(source_url, record = NULL) {
 #' @param source_url Character. LCVP `tab_lcvp.rda` download URL (unused; the
 #'   `DESCRIPTION` location is derived from the fixed repository).
 #' @return Named list with `version` and `url`.
-#' @export
+#' @noRd
 check_lcvp_version <- function(source_url) {
   desc_url <- paste0("https://raw.githubusercontent.com/",
                      "idiv-biodiversity/LCVP/master/DESCRIPTION")
@@ -1140,7 +1140,7 @@ check_lcvp_version <- function(source_url) {
 #'
 #' @param source_url Character. The URL a build downloads its source from.
 #' @param record Character or NULL. The source's host record (registry
-#'   `source_record`, else `source_doi`); see [check_figshare_version()].
+#'   `source_record`, else `source_doi`); see `check_figshare_version()`.
 #' A source downloading from several URLs (`url ; url`) is probed part by
 #' part, and its identity is theirs joined: it moves when any part moves, it is
 #' pinned only when every part is, and it dates from its newest part.
@@ -1148,7 +1148,7 @@ check_lcvp_version <- function(source_url) {
 #' @return The probe's result (`id`, `version`, `date`, optionally `pinned`,
 #'   `url`), or `NULL` when no probe covers the host or the host cannot be
 #'   reached (for a multi-URL source: any of its hosts).
-#' @export
+#' @noRd
 probe_upstream_identity <- function(source_url, record = NULL) {
   url <- source_url %||% ""
   if (grepl(.source_sep, url, fixed = TRUE)) {
@@ -1200,10 +1200,10 @@ probe_upstream_identity <- function(source_url, record = NULL) {
 #'   `source_version`, `upstream_id`, `latest`, `static`, and optionally
 #'   `source_record` / `source_doi`.
 #' @param probe Function taking a URL and a host record and returning an
-#'   upstream identity. Defaults to [probe_upstream_identity()].
+#'   upstream identity. Defaults to `probe_upstream_identity()`.
 #' @return Named list with `source_version`, `built_id`, `upstream_id`,
 #'   `upstream_version`, `outdated`, `check_url`, and optionally `note`.
-#' @export
+#' @noRd
 check_enrichment_source_version <- function(entry,
                                             probe = probe_upstream_identity) {
   unknown <- function(note, check_url = NA_character_) {
@@ -1299,9 +1299,8 @@ check_enrichment_source_version <- function(entry,
 #' @param manifest_path Character. Path to manifest.json.
 #' @return Data.frame with columns: name, source_version, built_id,
 #'   upstream_id, upstream_version, outdated, check_url, note.
-#' @export
-check_all_enrichment_versions <- function(
-    manifest_path = "manifest/manifest.json") {
+#' @noRd
+check_all_enrichment_versions <- function(manifest_path) {
   manifest <- jsonlite::read_json(manifest_path, simplifyVector = FALSE)
   enrichments <- manifest$enrichments
   if (is.null(enrichments) || length(enrichments) == 0L) {

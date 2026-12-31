@@ -91,17 +91,17 @@ write_gbif_fixture <- function(dir) {
 
 # The streamed half of build_gbif(), without the download.
 stream_gbif <- function(txt, chunk_rows) {
-  higher <- taxifydb::delim_fk_lookup(
+  higher <- taxifydb:::delim_fk_lookup(
     txt, id_col = "id", value_col = "canonical_name",
     key_cols = c("kingdom_key", "phylum_key", "class_key", "order_key",
                  "family_key"),
     quote = "", na_strings = "\\N",
     col_names = taxifydb:::.gbif_col_names, verbose = FALSE
   )
-  feed <- taxifydb::delim_chunk_feed(
+  feed <- taxifydb:::delim_chunk_feed(
     txt,
     normalize = function(chunk) {
-      taxifydb::normalize_gbif(chunk, higher, verbose = FALSE)
+      taxifydb:::normalize_gbif(chunk, higher, verbose = FALSE)
     },
     chunk_rows = chunk_rows, quote = "", na_strings = "\\N",
     col_names = taxifydb:::.gbif_col_names, verbose = FALSE
@@ -186,7 +186,7 @@ test_that("the lookup covers only the ids the keys reference", {
   dir <- withr::local_tempdir()
   paths <- write_gbif_fixture(dir)
 
-  higher <- taxifydb::delim_fk_lookup(
+  higher <- taxifydb:::delim_fk_lookup(
     paths$txt, id_col = "id", value_col = "canonical_name",
     key_cols = c("kingdom_key", "phylum_key", "class_key", "order_key",
                  "family_key"),

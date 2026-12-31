@@ -18,7 +18,8 @@ build_enrichment(
 \item{name}{Character. Enrichment identifier. See \code{list_enrichments()}.}
 
 \item{output_dir}{Character or \code{NULL}. Output directory. Default
-\verb{output/enrichment/<name>}.}
+\verb{enrichment/<name>} under \code{getOption("taxifydb.output_dir")}, which is a
+folder in the session's temporary directory when the option is not set.}
 
 \item{version}{Character or \code{NULL}. Version override. If \code{NULL}, uses the
 registry's pinned version.}
@@ -27,7 +28,7 @@ registry's pinned version.}
 the build version defaults to \code{format(Sys.Date(), "\%Y.\%m")} and
 \code{source_doi} is set to \code{NULL}.}
 
-\item{resolve_names}{Logical. Run \code{\link[=resolve_enrichment_names]{resolve_enrichment_names()}} before
+\item{resolve_names}{Logical. Run \code{resolve_enrichment_names()} before
 writing. Default \code{TRUE}.}
 
 \item{strict_names}{Logical. Error when a backbone has no
@@ -44,7 +45,13 @@ Path to the built \code{.vtr} file (invisibly).
 }
 \description{
 Downloads the raw source for an enrichment, parses it via the registered
-parser, expands names across all 7 taxify backbones via
-\code{\link[=resolve_enrichment_names]{resolve_enrichment_names()}}, and writes a \code{.vtr} plus \code{meta.json} sidecar
-via \code{\link[=build_enrichment_vtr]{build_enrichment_vtr()}}.
+parser, expands names across the backbones of \code{\link[=list_backends]{list_backends()}} via
+\code{resolve_enrichment_names()}, and writes a \code{.vtr} plus \code{meta.json} sidecar
+via \code{build_enrichment_vtr()}.
+}
+\examples{
+\dontrun{
+# downloads the dataset from its provider
+build_enrichment("elton_traits")
+}
 }

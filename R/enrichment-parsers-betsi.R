@@ -56,7 +56,7 @@
 #'   containing it).
 #' @return data.frame with `canonical_name` and the `betsi_body_length_*`
 #'   columns, one row per species.
-#' @export
+#' @noRd
 parse_betsi_collembola_body_length <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Package 'openxlsx2' is required to parse BETSI.", call. = FALSE)

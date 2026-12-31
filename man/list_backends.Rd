@@ -10,7 +10,10 @@ list_backends()
 Character vector of backend identifiers.
 }
 \description{
-The taxonomic backbones only. This is the set enrichment name resolution
-unions over, so reference geometry (\code{\link[=list_geometry]{list_geometry()}}) is not part of it even
-though \code{\link[=build_backend]{build_backend()}} builds both.
+The taxonomic backbones. The names of an enrichment are resolved against
+all of them. \code{\link[=build_backend]{build_backend()}} also builds region polygons
+(\code{\link[=list_geometry]{list_geometry()}}) and two vegetation classifications (\code{"evc"}, \code{"vegcz"}).
+}
+\examples{
+list_backends()
 }

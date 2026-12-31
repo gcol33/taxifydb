@@ -12,3 +12,6 @@ Character vector of enrichment identifiers.
 \description{
 List available enrichment builders
 }
+\examples{
+head(list_enrichments())
+}

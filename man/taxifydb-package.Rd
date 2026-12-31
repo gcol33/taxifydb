@@ -4,44 +4,32 @@
 \name{taxifydb-package}
 \alias{taxifydb}
 \alias{taxifydb-package}
-\title{taxifydb: Build Backbones and Enrichments for the taxify Package}
+\title{taxifydb: Build Backbones and Trait Tables for 'taxify'}
 \description{
-Build pipeline for the \href{https://github.com/gcol33/taxify}{taxify} package.
-Downloads raw source data from official providers (WFO, COL, GBIF, ITIS,
-NCBI Taxonomy, Open Tree of Life, WoRMS, Euro+Med PlantBase, Index Fungorum,
-AlgaeBase) and a wide set of trait and conservation datasets, normalizes
-to a unified Darwin Core-like schema, and writes pre-compiled \code{.vtr}
-files that the taxify runtime consumes.
+Builds the files the \href{https://github.com/gcol33/taxify}{taxify} package
+matches species names against. Each builder downloads a source from its
+provider, converts it to a shared column layout and writes a \code{.vtr} file.
 }
 \details{
-Separates build-time concerns (network access, parsing, schema
-normalization) from runtime concerns so that taxify itself stays lean.
-}
-\section{Backbone build pipeline}{
-
-Each backend has a \verb{build_<name>()} function that:
-\enumerate{
-\item Downloads the raw source archive.
-\item Parses it into a data.frame.
-\item Calls \code{\link[=normalize_backbone]{normalize_backbone()}} to map to the unified schema.
-\item Calls \code{\link[=precompute_backbone]{precompute_backbone()}} to add matching keys and embed
-synonym resolution.
-\item Calls \code{\link[=build_vtr]{build_vtr()}} to write the final \code{.vtr} with indexes and
-metadata sidecar.
+\itemize{
+\item \code{\link[=build_backend]{build_backend()}} builds a taxonomic backbone; \code{\link[=list_backends]{list_backends()}} and
+\code{\link[=list_geometry]{list_geometry()}} list what it can build.
+\item \code{\link[=build_enrichment]{build_enrichment()}} builds a trait, status or distribution dataset;
+\code{\link[=list_enrichments]{list_enrichments()}} lists them.
+\item \code{\link[=build_all_name_lookups]{build_all_name_lookups()}} builds the tables that resolve the names of a
+dataset across backbones, and \code{\link[=build_register]{build_register()}} the genus register.
 }
 }
+\section{Options}{
 
-\section{Enrichment build pipeline}{
-
-Each enrichment is registered with a download URL, parse function, and
-optional group column. The build pipeline runs:
-\enumerate{
-\item Download + parse to a data.frame with \code{canonical_name} + trait
-columns.
-\item Pass through \code{\link[=resolve_enrichment_names]{resolve_enrichment_names()}} to expand names across
-all 7 backbones.
-\item Call \code{\link[=build_enrichment_vtr]{build_enrichment_vtr()}} to write the indexed \code{.vtr} plus
-\code{meta.json} sidecar.
+\itemize{
+\item \code{taxifydb.output_dir}: directory builds are written to. By default a folder
+in the session's temporary directory.
+\item \code{taxifydb.manifest}: path of a \code{manifest.json} naming the published builds.
+By default the manifest of the taxifydb repository is read.
+\item \code{taxifydb.fetch_helper}: a function \code{helper(mode, args, dest)} that
+downloads the few files whose hosts serve web browsers only. Without it such
+a build stops and names the page to download the file from.
 }
 }
 

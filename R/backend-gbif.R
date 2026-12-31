@@ -57,7 +57,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the .gz file.
-#' @export
+#' @noRd
 download_gbif <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -75,10 +75,10 @@ download_gbif <- function(dest = tempdir(), verbose = TRUE) {
 #'
 #' @param gz_path Character. Path to simple.txt.gz.
 #' @param counts Named numeric vector of occurrence counts by taxon key, from
-#'   [read_gbif_occurrence_counts()], or `NULL` for none.
+#'   `read_gbif_occurrence_counts()`, or `NULL` for none.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_gbif <- function(gz_path, counts = NULL, verbose = TRUE) {
   if (verbose) message("Reading simple.txt.gz (this may take a while)...")
   df <- utils::read.delim(
@@ -99,7 +99,7 @@ read_gbif <- function(gz_path, counts = NULL, verbose = TRUE) {
 
 #' Normalize one block of GBIF rows to the unified schema
 #'
-#' Split out of [read_gbif()] so the streaming build can apply it to a chunk at
+#' Split out of `read_gbif()` so the streaming build can apply it to a chunk at
 #' a time. Everything here depends only on the row in hand once `higher` is
 #' supplied, which is the whole reason that lookup is a separate argument: the
 #' `*_key` columns point at rows anywhere in the file.
@@ -107,13 +107,13 @@ read_gbif <- function(gz_path, counts = NULL, verbose = TRUE) {
 #' @param df A data.frame of raw GBIF rows, carrying the 30 positional columns of
 #'   GBIF's headerless `simple.txt` under the names in `.gbif_col_names`.
 #' @param higher Named character vector of canonical names by id, from
-#'   [gbif_higher_lookup()].
+#'   `gbif_higher_lookup()`.
 #' @param counts Named numeric vector of occurrence counts by taxon key, from
-#'   [read_gbif_occurrence_counts()], or `NULL`. When given, the rows gain an
+#'   `read_gbif_occurrence_counts()`, or `NULL`. When given, the rows gain an
 #'   `n_occurrences` column (`NA` for a key the snapshot does not hold).
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 normalize_gbif <- function(df, higher, counts = NULL, verbose = TRUE) {
   if (verbose) message("Denormalizing higher classification via self-join...")
   # Resolve the denormalized ancestor names from each row's *_key columns while
@@ -196,15 +196,11 @@ normalize_gbif <- function(df, higher, counts = NULL, verbose = TRUE) {
 }
 
 
-#' Build the GBIF backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_gbif <- function(output_dir = "output/gbif", version = NULL,
+build_gbif <- function(output_dir = NULL, version = NULL,
                        verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("gbif")
   release <- release_from_date(.gbif_release)
   if (is.null(version)) version <- release$version
 
@@ -264,7 +260,7 @@ build_gbif <- function(output_dir = "output/gbif", version = NULL,
 #' @param id Vector of row identifiers.
 #' @param canonical_name Character vector of canonical names.
 #' @return A named character vector of names by id.
-#' @export
+#' @noRd
 gbif_higher_lookup <- function(id, canonical_name) {
   stats::setNames(canonical_name, as.character(id))
 }
@@ -272,7 +268,7 @@ gbif_higher_lookup <- function(id, canonical_name) {
 
 #' Resolve higher classification keys to names
 #'
-#' @param higher Named character vector from [gbif_higher_lookup()].
+#' @param higher Named character vector from `gbif_higher_lookup()`.
 #' @param key_col Vector of keys to resolve.
 #' @return Character vector of resolved names.
 #' @noRd

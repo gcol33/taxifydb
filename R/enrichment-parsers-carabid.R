@@ -38,7 +38,7 @@
 #'
 #' @param path Character. Path to the downloaded `.xlsx`.
 #' @return data.frame with `canonical_name` plus trait and trend columns.
-#' @export
+#' @noRd
 parse_chowdhury <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Parsing the Chowdhury table requires the 'openxlsx2' package.",
@@ -111,7 +111,7 @@ parse_chowdhury <- function(path) {
 #'
 #' @param path Character. Path to `Species_traits_zenodo.xlsx`.
 #' @return data.frame with `canonical_name` plus trait columns.
-#' @export
+#' @noRd
 parse_finand <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Parsing the Finand table requires the 'openxlsx2' package.",
@@ -179,7 +179,7 @@ parse_finand <- function(path) {
 #'
 #' @param path Character. Path to the downloaded `.csv`.
 #' @return data.frame with `canonical_name` plus trait columns.
-#' @export
+#' @noRd
 parse_eberswalde <- function(path) {
   d <- utils::read.csv(path, sep = ";", dec = ",", stringsAsFactors = FALSE,
                        fileEncoding = "UTF-8-BOM")
@@ -243,7 +243,7 @@ parse_eberswalde <- function(path) {
 #'
 #' @param path Character. Path to `BeetleMeasurements.csv`.
 #' @return data.frame with `canonical_name` plus elytra measurements.
-#' @export
+#' @noRd
 parse_imageomics_neon <- function(path) {
   d <- utils::read.csv(path, stringsAsFactors = FALSE)
   need <- c("scientificName", "structure", "dist_cm", "lying_flat")
@@ -304,7 +304,7 @@ parse_imageomics_neon <- function(path) {
 #'
 #' @param path Character. Path to the downloaded `Traits.csv`.
 #' @return data.frame with `canonical_name`, `body_length_mm`, `wing_morph`.
-#' @export
+#' @noRd
 parse_alpine_carabids <- function(path) {
   d <- utils::read.csv(path, sep = ";", stringsAsFactors = FALSE)
   need <- c("Species", "Body_size", "Wings")

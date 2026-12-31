@@ -69,20 +69,84 @@
 }
 
 
-#' Build a taxify backbone `.vtr` file from source
+#' Build a backbone from its source
 #'
-#' Single entry point for backbone builds. Downloads the raw source,
-#' normalizes to the unified schema, precomputes matching keys, and writes
-#' the final `.vtr` with indexes and metadata sidecar.
+#' Downloads a taxonomic database from its provider, converts it to the columns
+#' every taxify backbone shares, adds the matching keys and the accepted name of
+#' each synonym, and writes a `.vtr` file with its indexes and a `.meta` file
+#' naming the source release. `build_backend("itis")` and `build_itis()` do the
+#' same.
 #'
-#' @param name Character. Backend identifier (e.g., "itis"). See
-#'   [list_backends()] for the taxonomic backbones and [list_geometry()] for the
-#'   reference-geometry artifacts; both are buildable here.
-#' @param output_dir Character. Output directory. Default: `output/<name>`.
-#' @param version Character or NULL. Version string for the build. If `NULL`,
-#'   defaults to the current YYYY.MM (or the backend's bundled default).
-#' @param verbose Logical.
-#' @return Path to the built `.vtr` file (invisibly).
+#' Most sources are large: a build downloads up to several GB and can take an
+#' hour. taxify downloads the published builds, so a build from source is needed
+#' only for a newer release or a changed one.
+#'
+#' @section Output directory:
+#' `output_dir = NULL` writes to `<name>` under `getOption("taxifydb.output_dir")`.
+#' Without that option the folder is in the session's temporary directory and is
+#' deleted when R exits. Set `options(taxifydb.output_dir = "path")` to keep
+#' builds.
+#'
+#' @section Sources:
+#' * **General:** `build_col()` (Catalogue of Life), `build_colxr()` (its
+#'   extended release), `build_gbif()` (Global Biodiversity Information
+#'   Facility), `build_itis()` (Integrated Taxonomic Information System),
+#'   `build_ncbi()` (NCBI Taxonomy), `build_ott()` (Open Tree of Life).
+#' * **Plants:** `build_wfo()` (World Flora Online), `build_wcvp()` (World
+#'   Checklist of Vascular Plants), `build_lcvp()` (Leipzig Catalogue of Vascular
+#'   Plants), `build_euromed()` (Euro+Med PlantBase), `build_eurosl()` (EuroSL).
+#' * **Animals:** `build_worms()` (World Register of Marine Species),
+#'   `build_fishbase()`, `build_sealifebase()`, `build_reptiledb()` (Reptile
+#'   Database), `build_mdd()` (Mammal Diversity Database), `build_avilist()`
+#'   (AviList).
+#' * **Fungi, algae and prokaryotes:** `build_fungorum()` (Species Fungorum),
+#'   `build_algaebase()` (AlgaeBase), `build_lpsn()` (List of Prokaryotic names
+#'   with Standing in Nomenclature).
+#' * **Vegetation units:** `build_evc()` (EuroVegChecklist), `build_vegcz()`
+#'   (Czech vegetation classification).
+#' * **Region polygons:** `build_wgsrpd()` (World Geographical Scheme for
+#'   Recording Plant Distributions, level 3), `build_meow()` (Marine Ecoregions of
+#'   the World). These hold one row per polygon vertex and no names.
+#'
+#' `build_col()` and `build_worms()` also write a `<name>_species_profile.vtr`
+#' with the extinct and habitat flags of the source.
+#'
+#' @param name Character. One of [list_backends()] or [list_geometry()], or
+#'   `"evc"` or `"vegcz"`.
+#' @param output_dir Character or `NULL`. Directory to write to, see *Output
+#'   directory*.
+#' @param version Character or `NULL`. Version recorded for the build. `NULL`
+#'   takes the release the source reports, or the release the builder is pinned
+#'   to.
+#' @param verbose Logical. Print progress messages.
+#' @param gbif_path,col_path Character or `NULL`. The `gbif` and `col` `.vtr`
+#'   files the extended Catalogue of Life takes its GBIF keys and publication
+#'   references from. `NULL` uses the published builds, and an earlier build in
+#'   the output directory when there is none.
+#' @param manifest_path Character or `NULL`. A `manifest.json` naming the
+#'   published builds. `NULL` reads `getOption("taxifydb.manifest")`, or the
+#'   manifest of the taxifydb repository when that option is not set.
+#' @param local_dir Character or `NULL`. Directory holding a copy of the source
+#'   snapshot, read in place of the download.
+#' @param source_path Character or `NULL`. A GeoJSON file, read in place of the
+#'   download.
+#' @return Path of the `.vtr` file, invisibly.
+#' @seealso [build_enrichment()] for trait and status datasets.
+#' @examples
+#' # Build region polygons from a local GeoJSON file
+#' geojson <- tempfile(fileext = ".geojson")
+#' writeLines(paste0(
+#'   '{"type": "FeatureCollection", "features": [{"type": "Feature",',
+#'   '"properties": {"ECO_CODE": 20164}, "geometry": {"type": "Polygon",',
+#'   '"coordinates": [[[0, 50], [10, 50], [10, 60], [0, 60], [0, 50]]]}}]}'
+#' ), geojson)
+#' path <- build_meow(source_path = geojson, output_dir = tempfile("meow_"))
+#' vectra::collect(vectra::tbl(path))
+#'
+#' \dontrun{
+#' # downloads the full source from its provider
+#' build_backend("itis")
+#' }
 #' @export
 build_backend <- function(name, output_dir = NULL, version = NULL,
                           verbose = TRUE) {
@@ -94,7 +158,7 @@ build_backend <- function(name, output_dir = NULL, version = NULL,
   }
 
   if (is.null(output_dir)) {
-    output_dir <- file.path("output", name)
+    output_dir <- .output_dir(name)
   }
 
   builders[[name]](output_dir = output_dir, version = version,
@@ -104,11 +168,13 @@ build_backend <- function(name, output_dir = NULL, version = NULL,
 
 #' List available backend builders
 #'
-#' The taxonomic backbones only. This is the set enrichment name resolution
-#' unions over, so reference geometry ([list_geometry()]) is not part of it even
-#' though [build_backend()] builds both.
+#' The taxonomic backbones. The names of an enrichment are resolved against
+#' all of them. [build_backend()] also builds region polygons
+#' ([list_geometry()]) and two vegetation classifications (`"evc"`, `"vegcz"`).
 #'
 #' @return Character vector of backend identifiers.
+#' @examples
+#' list_backends()
 #' @export
 list_backends <- function() {
   names(.backend_builders)
@@ -121,6 +187,8 @@ list_backends <- function() {
 #' Published and versioned like a backbone, but they carry no taxonomic names.
 #'
 #' @return Character vector of geometry identifiers.
+#' @examples
+#' list_geometry()
 #' @export
 list_geometry <- function() {
   names(.geometry_builders)

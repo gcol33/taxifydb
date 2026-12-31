@@ -26,7 +26,7 @@
 #'   containing it).
 #' @return data.frame with `canonical_name` and the `ecomorphosis*` columns,
 #'   one row per species.
-#' @export
+#' @noRd
 parse_ecomorphosis <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Package 'openxlsx2' is required to parse ecomorphosis.", call. = FALSE)

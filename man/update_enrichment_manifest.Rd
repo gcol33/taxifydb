@@ -35,7 +35,7 @@ source rather than merely accompanying it. \code{citation} is rewritten when the
 a different \code{source_url} or \code{source_doi}, since the stored text names the
 source it was written for; a stored citation that already names the entry's
 \code{source_doi} is kept, as it names the same work the new URL serves.
-\code{trait_cols} is always taken from the build (\code{\link[=enrichment_trait_cols]{enrichment_trait_cols()}}),
+\code{trait_cols} is always taken from the build (\code{enrichment_trait_cols()}),
 since the runtime exposes whatever the \code{.vtr} carries. Used when
 writing
 taxify's \code{inst/manifest_v3.json}; left \code{FALSE} for this repo's lean build-side
@@ -54,4 +54,11 @@ while \code{source_version} holds the dataset's own version (from the meta
 sidecar). Pass \code{release_version} to set the release tag explicitly; when
 omitted it falls back to the dataset version (correct only when the two
 happen to coincide).
+}
+\examples{
+\dontrun{
+path <- build_enrichment("elton_traits")
+update_enrichment_manifest(tempfile(fileext = ".json"), "elton_traits",
+                           path, release_version = "2026.10")
+}
 }

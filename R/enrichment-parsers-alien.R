@@ -564,7 +564,7 @@
 #' @param path Character. Path to the `FirstRecords` dataset CSV.
 #' @return data.frame with canonical_name + location + country_code +
 #'   first-record cols.
-#' @export
+#' @noRd
 parse_alien_first_records <- function(path) {
   # Semicolon-delimited, and UTF-8 apart from one run of latin1 lines.
   df <- .read_delim_utf8(path, sep = ";", quote = "\"")
@@ -666,7 +666,7 @@ parse_alien_first_records <- function(path) {
 #' @param dir_path Character. Directory holding the extracted IUCN archive
 #'   (`taxon.txt`, `distribution.txt`).
 #' @return data.frame with canonical_name + conservation_status.
-#' @export
+#' @noRd
 parse_iucn <- function(dir_path) {
   if (!requireNamespace("data.table", quietly = TRUE)) {
     stop("Package 'data.table' is required to parse the IUCN Red List archive.",
@@ -762,7 +762,7 @@ parse_iucn <- function(dir_path) {
 #'
 #' @param dir_path Character. Directory containing wcvp_names + wcvp_distribution.
 #' @return data.frame with canonical_name + tdwg_code + native_status.
-#' @export
+#' @noRd
 parse_wcvp <- function(dir_path) {
   csvs <- list.files(dir_path, pattern = "\\.csv$|\\.txt$",
                      full.names = TRUE, recursive = TRUE)

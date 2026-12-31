@@ -54,7 +54,7 @@
 #' @param verbose Logical.
 #' @return A list with `record` (Zenodo record id), `edition` (as WFO labels
 #'   it), `version` (`YYYY.MM`) and `url` (the Darwin Core backbone archive).
-#' @export
+#' @noRd
 wfo_latest_edition <- function(verbose = TRUE) {
   api <- sprintf("https://zenodo.org/api/records/%s", .wfo_concept_record)
   rec <- tryCatch(
@@ -91,9 +91,9 @@ wfo_latest_edition <- function(verbose = TRUE) {
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @param url Character or NULL. Backbone archive URL; the newest edition's,
-#'   from [wfo_latest_edition()], when `NULL`.
+#'   from `wfo_latest_edition()`, when `NULL`.
 #' @return Path to the extracted classification file.
-#' @export
+#' @noRd
 download_wfo <- function(dest = tempdir(), verbose = TRUE, url = NULL) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   url <- url %||% wfo_latest_edition(verbose = verbose)$url
@@ -121,7 +121,7 @@ download_wfo <- function(dest = tempdir(), verbose = TRUE, url = NULL) {
 
 #' Feed the WFO classification file a block of raw rows at a time
 #'
-#' The one definition of how the file is parsed, used by both [read_wfo()] and
+#' The one definition of how the file is parsed, used by both `read_wfo()` and
 #' [build_wfo()]: tab separated, double-quoted fields, an empty field is `NA`,
 #' and the bytes are UTF-8. The file is UTF-8 throughout (`Bañares` is stored as
 #' `42 61 c3 b1 61 72 65 73`), so decoding it as anything else turns every
@@ -131,7 +131,7 @@ download_wfo <- function(dest = tempdir(), verbose = TRUE, url = NULL) {
 #' @param normalize Function applied to each raw block.
 #' @param chunk_rows Integer. Rows per block.
 #' @param verbose Logical.
-#' @return A feed function, as from [delim_chunk_feed()].
+#' @return A feed function, as from `delim_chunk_feed()`.
 #' @noRd
 wfo_feed <- function(txt_path, normalize, chunk_rows = 500000L,
                      verbose = TRUE) {
@@ -145,8 +145,8 @@ wfo_feed <- function(txt_path, normalize, chunk_rows = 500000L,
 #'
 #' @param txt_path Character. Path to the WFO classification.txt file.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_wfo <- function(txt_path, verbose = TRUE) {
   if (verbose) message("Reading classification file...")
   feed <- wfo_feed(txt_path, normalize = identity, verbose = FALSE)
@@ -164,14 +164,14 @@ read_wfo <- function(txt_path, verbose = TRUE) {
 
 #' Normalize one block of WFO rows to the unified schema
 #'
-#' Split out of [read_wfo()] so the streaming build can apply it to a chunk at a
+#' Split out of `read_wfo()` so the streaming build can apply it to a chunk at a
 #' time. Nothing here depends on rows outside the block.
 #'
 #' @param df A data.frame of raw WFO rows, with the file's own column names,
 #'   decoded from UTF-8.
 #' @param verbose Logical.
 #' @return A normalized data.frame.
-#' @export
+#' @noRd
 normalize_wfo <- function(df, verbose = TRUE) {
   keep <- intersect(c(.wfo_match_cols, .wfo_extra_cols), names(df))
   df <- df[, keep, drop = FALSE]
@@ -216,16 +216,11 @@ normalize_wfo <- function(df, verbose = TRUE) {
 }
 
 
-#' Build the WFO backbone .vtr from source
-#'
-#' @param output_dir Character. Output directory.
-#' @param version Character or NULL. Defaults to the edition
-#'   [wfo_latest_edition()] resolves.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_wfo <- function(output_dir = "output/wfo", version = NULL,
+build_wfo <- function(output_dir = NULL, version = NULL,
                       verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("wfo")
   edition <- wfo_latest_edition(verbose = verbose)
   if (is.null(version)) version <- edition$version
 

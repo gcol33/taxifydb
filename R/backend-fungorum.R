@@ -44,7 +44,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the directory containing the extracted ColDP files.
-#' @export
+#' @noRd
 download_fungorum <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -69,7 +69,7 @@ download_fungorum <- function(dest = tempdir(), verbose = TRUE) {
 #'   Synonym.tsv.
 #' @param verbose Logical.
 #' @return A normalized data.frame.
-#' @export
+#' @noRd
 read_fungorum <- function(fungorum_dir, verbose = TRUE) {
   read_coldp <- function(name) {
     path <- file.path(fungorum_dir, name)
@@ -120,15 +120,11 @@ read_fungorum <- function(fungorum_dir, verbose = TRUE) {
 }
 
 
-#' Build the Species Fungorum Plus backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_fungorum <- function(output_dir = "output/fungorum", version = NULL,
+build_fungorum <- function(output_dir = NULL, version = NULL,
                            verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("fungorum")
   release <- checklistbank_release(.fungorum_dataset_key)
   if (is.null(version)) version <- release$version
 

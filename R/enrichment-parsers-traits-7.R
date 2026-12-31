@@ -20,7 +20,7 @@
 #'
 #' @param path Path to the `Brun-etal_2016_Copepode_trait.xlsx` workbook.
 #' @return data.frame with canonical_name + copepod traits.
-#' @export
+#' @noRd
 parse_copepod_traits <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "\\.xlsx$", full.names = TRUE)[1L]
@@ -119,7 +119,7 @@ parse_copepod_traits <- function(path) {
 #'
 #' @param path Path to `FishTraits_14.3.xls` (or a directory containing it).
 #' @return data.frame with canonical_name + US freshwater-fish traits.
-#' @export
+#' @noRd
 parse_fishtraits <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "\\.xls$", full.names = TRUE,
@@ -225,7 +225,7 @@ parse_fishtraits <- function(path) {
 #'
 #' @param path Path to the Trait Matrix CSV (or a directory containing it).
 #' @return data.frame with canonical_name + benthic biological traits.
-#' @export
+#' @noRd
 parse_cefas_btrait <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "\\.csv$", full.names = TRUE)[1L]
@@ -284,12 +284,16 @@ parse_cefas_btrait <- function(path) {
 #'
 #' @param path Directory of downloaded C-values HTML pages (or a single page).
 #' @return data.frame with canonical_name + genome-size traits.
-#' @export
+#' @noRd
 parse_kew_cvalues <- function(path) {
   files <- if (dir.exists(path)) {
     list.files(path, pattern = "\\.html?$", full.names = TRUE)
   } else path
   if (!length(files)) stop("Kew C-values: no HTML pages found.", call. = FALSE)
+  if (!requireNamespace("rvest", quietly = TRUE)) {
+    stop("Package 'rvest' is required to read the Kew C-values pages.",
+         call. = FALSE)
+  }
 
   # The results page carries three tables; the data table is the one with the
   # Genus/Species columns (the other two are Mean/Min/Max summary statistics).
@@ -386,7 +390,7 @@ parse_kew_cvalues <- function(path) {
 #'
 #' @param path Path to the transposed traits `.xls` (or its directory).
 #' @return data.frame with canonical_name + freshwater macroinvertebrate traits.
-#' @export
+#' @noRd
 parse_epa_freshwater <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "Transposed.*\\.xls$", full.names = TRUE,

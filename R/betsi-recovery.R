@@ -141,7 +141,7 @@
 #'   capitalised `Genus species` binomial.
 #' @examples
 #' gen_spe(c("Brachystomella parvula", "Allacma gallica", "Onychiurus"))
-#' @export
+#' @noRd
 gen_spe <- function(binomial) {
   x <- trimws(as.character(binomial))
   pat <- "^([A-Z][a-z]+)\\s+([a-z][a-z-]*).*$"
@@ -192,8 +192,8 @@ gen_spe <- function(binomial) {
 #'   its genus name(s), or `NULL` for the plain first-three-letters rule.
 #' @return A data.frame with one row per input code: `code`, `binomial` (`NA`
 #'   when unresolved) and `method` (why it resolved or did not).
-#' @seealso [gen_spe()]
-#' @export
+#' @seealso `gen_spe()`
+#' @noRd
 resolve_betsi_codes <- function(codes, pool, code_bl = NULL, pool_bl = NULL,
                                 genus_dict = NULL) {
   codes <- unique(as.character(codes))
@@ -257,12 +257,12 @@ resolve_betsi_codes <- function(codes, pool, code_bl = NULL, pool_bl = NULL,
 #' the INRAE UU2FQT / UCYSLH code-keyed matrices, read from
 #' `inst/extdata/betsi/inrae_genus_abbr.csv`. Each token is confirmed by a named
 #' Collembola species in COLTRAIT (Salmon et al. 2014) or the built reference
-#' pool; unconfirmable tokens are omitted so [resolve_betsi_codes()] leaves them
+#' pool; unconfirmable tokens are omitted so `resolve_betsi_codes()` leaves them
 #' unresolved. Suitable to pass as the `genus_dict` argument.
 #'
 #' @return Named character vector mapping token to genus.
-#' @seealso [resolve_betsi_codes()]
-#' @export
+#' @seealso `resolve_betsi_codes()`
+#' @noRd
 inrae_genus_dict <- function() {
   f <- system.file("extdata/betsi/inrae_genus_abbr.csv", package = "taxifydb")
   d <- utils::read.csv(f, stringsAsFactors = FALSE)
@@ -274,11 +274,11 @@ inrae_genus_dict <- function() {
 #'
 #' The per-taxon assets rebuilt from published BETSI-derived matrices. Each is a
 #' normal entry in the enrichment build registry; this lists the recovery subset
-#' [build_betsi_recovery()] accepts.
+#' `build_betsi_recovery()` accepts.
 #'
 #' @return Character vector of recovery enrichment names.
-#' @seealso [build_betsi_recovery()], [parse_betsi_recovery()]
-#' @export
+#' @seealso `build_betsi_recovery()`, `parse_betsi_recovery()`
+#' @noRd
 list_betsi_recovery <- function() {
   unique(unname(vapply(.betsi_recovery_sources, `[[`, "", "enrichment")))
 }
@@ -288,15 +288,15 @@ list_betsi_recovery <- function() {
 #'
 #' Convenience wrapper over [build_enrichment()] restricted to the per-taxon
 #' assets rebuilt from published BETSI-derived matrices (see
-#' [list_betsi_recovery()]). The heavy lifting -- staging the frozen matrices,
+#' `list_betsi_recovery()`). The heavy lifting -- staging the frozen matrices,
 #' the parse, cross-backbone name resolution, T-SITA + provenance metadata, the
 #' `.vtr` write -- is the shared enrichment pipeline; this only guards the name.
 #'
 #' @param name Character. A recovery enrichment name.
 #' @param ... Passed to [build_enrichment()] (`output_dir`, `version`, ...).
 #' @return Path to the built `.vtr` (invisibly).
-#' @seealso [list_betsi_recovery()]
-#' @export
+#' @seealso `list_betsi_recovery()`
+#' @noRd
 build_betsi_recovery <- function(name, ...) {
   if (!name %in% list_betsi_recovery()) {
     stop(sprintf("'%s' is not a BETSI-recovery enrichment. Available: %s",
@@ -318,14 +318,14 @@ build_betsi_recovery <- function(name, ...) {
 #' to `meta.json` from the descriptor by the build.
 #'
 #' @param enrichment Character. A per-taxon recovery enrichment name (see
-#'   [list_betsi_recovery()]).
+#'   `list_betsi_recovery()`).
 #' @param path Character. Directory holding the source `.csv` files (staged from
 #'   `inst/extdata/betsi/` by the build), or a single `.csv` when the enrichment
 #'   has one source.
 #' @return data.frame with `canonical_name` and the trait columns, one row per
 #'   species.
-#' @seealso [build_betsi_recovery()]
-#' @export
+#' @seealso `build_betsi_recovery()`
+#' @noRd
 parse_betsi_recovery <- function(enrichment, path) {
   srcs <- Filter(function(s) identical(s$enrichment, enrichment),
                  .betsi_recovery_sources)

@@ -136,7 +136,7 @@
 #' @param path Character. Path to `GlobalTherm_upload_*.csv` (latin-1 encoded,
 #'   with duplicate header names handled by column position).
 #' @return data.frame with canonical_name + thermal-limit traits.
-#' @export
+#' @noRd
 parse_globtherm <- function(path) {
   df <- utils::read.csv(path, fileEncoding = "latin1", check.names = FALSE,
                         stringsAsFactors = FALSE)
@@ -192,7 +192,7 @@ parse_globtherm <- function(path) {
 #'
 #' @param path Character. Path to `condensed_species_NCBI.csv`.
 #' @return data.frame with canonical_name + microbial trait columns.
-#' @export
+#' @noRd
 parse_madin <- function(path) {
   df <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE,
                         na.strings = c("NA", ""))
@@ -243,7 +243,7 @@ parse_madin <- function(path) {
 #' @param path Character. Path to the extracted release directory or to
 #'   `ctdb_1.1.1_data.csv`.
 #' @return data.frame with canonical_name + coral trait columns.
-#' @export
+#' @noRd
 parse_coral_traits <- function(path) {
   file <- if (dir.exists(path)) {
     f <- list.files(path, pattern = "ctdb.*_data\\.csv$", full.names = TRUE,
@@ -305,7 +305,7 @@ parse_coral_traits <- function(path) {
 #'
 #' @param path Character. Path to the WST CSV export.
 #' @return data.frame with canonical_name + spider trait columns.
-#' @export
+#' @noRd
 parse_spider_traits <- function(path) {
   df <- if (requireNamespace("data.table", quietly = TRUE)) {
     as.data.frame(data.table::fread(path, showProgress = FALSE),
@@ -355,7 +355,7 @@ parse_spider_traits <- function(path) {
 #'
 #' @param path Character. Path to `Amniote_Database_Aug_2015.csv`.
 #' @return data.frame with canonical_name + life-history traits.
-#' @export
+#' @noRd
 parse_amniote <- function(path) {
   df <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
   num <- function(col) {
@@ -416,7 +416,7 @@ parse_amniote <- function(path) {
 #'
 #' @param path Character. Path to `trait_data_reported.csv`.
 #' @return data.frame with canonical_name + mammal traits.
-#' @export
+#' @noRd
 parse_combine <- function(path) {
   df <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE,
                         na.strings = c("NA", ""))
@@ -480,14 +480,14 @@ parse_combine <- function(path) {
 #' datasets (`dataset_id`) behind the value: for a categorical trait the
 #' datasets whose records state the reported value, for a numeric trait every
 #' dataset whose records enter the median. The ids resolve against the
-#' reference table attached with [attach_references()], built from the
+#' reference table attached with `attach_references()`, built from the
 #' release's `methods.csv` (each dataset's primary source citation) and
 #' `sources.bib` (its DOI).
 #'
 #' @param path Character. Path to the extracted release directory or to
 #'   `traits.csv`.
 #' @return data.frame with canonical_name + plant traits.
-#' @export
+#' @noRd
 parse_austraits <- function(path) {
   file <- if (dir.exists(path)) {
     f <- list.files(path, pattern = "^traits\\.csv$", full.names = TRUE,
@@ -619,7 +619,7 @@ parse_austraits <- function(path) {
 #'
 #' @param path Character. Path to `gwddagg_v2.2_species.csv`.
 #' @return data.frame with canonical_name + wood density traits.
-#' @export
+#' @noRd
 parse_gwdd <- function(path) {
   df <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
   num <- function(col) {

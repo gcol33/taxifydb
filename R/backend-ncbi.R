@@ -37,7 +37,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the extraction directory.
-#' @export
+#' @noRd
 download_ncbi <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -57,7 +57,7 @@ download_ncbi <- function(dest = tempdir(), verbose = TRUE) {
 #' @param path Character. Path to the .dmp file.
 #' @param col_names Character vector of column names.
 #' @return A data.frame.
-#' @export
+#' @noRd
 read_dmp <- function(path, col_names) {
   # Fields end in "\t|\t" and rows in "\t|", so split at the tabs every second
   # column is a field.
@@ -96,8 +96,8 @@ read_dmp <- function(path, col_names) {
 #'
 #' @param dump_dir Character. Path to the extracted taxdump directory.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_ncbi <- function(dump_dir, verbose = TRUE) {
   if (verbose) message("Reading names.dmp...")
   names_df <- read_dmp(
@@ -189,15 +189,11 @@ read_ncbi <- function(dump_dir, verbose = TRUE) {
 }
 
 
-#' Build the NCBI backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_ncbi <- function(output_dir = "output/ncbi", version = NULL,
+build_ncbi <- function(output_dir = NULL, version = NULL,
                        verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("ncbi")
   release <- last_modified_release(.ncbi_url)
   if (is.null(version)) version <- release$version
 

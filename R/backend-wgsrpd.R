@@ -20,7 +20,7 @@
 #' @param dest Character. Output path for the downloaded GeoJSON.
 #' @param verbose Logical.
 #' @return The path to the downloaded GeoJSON (invisibly).
-#' @export
+#' @noRd
 download_wgsrpd <- function(dest = tempfile(fileext = ".geojson"),
                             verbose = TRUE) {
   h <- curl::new_handle()
@@ -41,7 +41,7 @@ download_wgsrpd <- function(dest = tempfile(fileext = ".geojson"),
 #' @param path Character. Path to a WGSRPD Level 3 GeoJSON file.
 #' @return A data.frame with columns `code`, `geom`, `ring`, `seq`, `lon`,
 #'   `lat`, sorted by `code`, `geom`, `ring`, `seq`.
-#' @export
+#' @noRd
 read_wgsrpd <- function(path) {
   gj <- jsonlite::fromJSON(path, simplifyVector = FALSE)
   if (is.null(gj$features)) {
@@ -86,26 +86,13 @@ read_wgsrpd <- function(path) {
 }
 
 
-#' Build the WGSRPD Level 3 boundary `.vtr`
-#'
-#' Downloads the WGSRPD Level 3 GeoJSON (or reads a local copy), parses it to a
-#' long-format vertex table, and writes `wgsrpd.vtr` with an index on `code`
-#' and a metadata sidecar. taxify downloads this pre-built `.vtr` and rebuilds
-#' the boundary geometry offline, so the runtime never fetches the GeoJSON.
-#'
-#' @param output_dir Character. Output directory. Default: `output/wgsrpd`.
-#' @param version Character or NULL. Version string. Defaults to the current
-#'   `YYYY.MM`.
-#' @param source_path Character or NULL. A local GeoJSON to parse instead of
-#'   downloading (for offline builds and testing).
-#' @param verbose Logical.
-#' @return Path to the built `.vtr` (invisibly).
+#' @rdname build_backend
 #' @export
 build_wgsrpd <- function(output_dir = NULL, version = NULL,
                          source_path = NULL, verbose = TRUE) {
   release <- release_from_date(.wgsrpd_release)
   version <- version %||% release$version
-  output_dir <- output_dir %||% file.path("output", "wgsrpd")
+  output_dir <- output_dir %||% .output_dir("wgsrpd")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
   gj_path <- source_path %||% download_wgsrpd(verbose = verbose)

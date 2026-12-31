@@ -33,7 +33,7 @@
 #' @return Character vector of taxon keys: every record sharing a matching key
 #'   with a record of another accepted taxon, plus the accepted targets of those
 #'   records.
-#' @export
+#' @noRd
 gbif_count_keys <- function(vtr_path) {
   cols <- c("taxon_id", "key_ci", "key_normalized", "accepted_taxon_id")
   d <- vectra::tbl(vtr_path) |>
@@ -106,7 +106,7 @@ gbif_count_keys <- function(vtr_path) {
 #'   comes back full is re-counted key by key.
 #' @param verbose Logical.
 #' @return A data.frame with `taxon_id` and `n_occurrences`.
-#' @export
+#' @noRd
 count_gbif_occurrences <- function(keys, batch_size = 200L,
                                    facet_limit = 50000L, verbose = TRUE) {
   keys <- unique(as.character(keys[!is.na(keys)]))
@@ -138,7 +138,7 @@ count_gbif_occurrences <- function(keys, batch_size = 200L,
 
 #' Build the GBIF occurrence-count snapshot
 #'
-#' Collects the keys [gbif_count_keys()] selects from a built GBIF backbone,
+#' Collects the keys `gbif_count_keys()` selects from a built GBIF backbone,
 #' counts their occurrence records, and writes them as a gzipped TSV for
 #' release under `gbif-occurrence-counts-<version>`.
 #'
@@ -146,8 +146,8 @@ count_gbif_occurrences <- function(keys, batch_size = 200L,
 #' @param out_dir Character. Output directory.
 #' @param verbose Logical.
 #' @return Path to the written `.tsv.gz` (invisibly).
-#' @export
-build_gbif_occurrence_counts <- function(vtr_path, out_dir = "output/gbif",
+#' @noRd
+build_gbif_occurrence_counts <- function(vtr_path, out_dir = .output_dir("gbif"),
                                          verbose = TRUE) {
   if (verbose) message("Selecting keys whose count can decide a pick...")
   keys <- gbif_count_keys(vtr_path)
@@ -174,7 +174,7 @@ build_gbif_occurrence_counts <- function(vtr_path, out_dir = "output/gbif",
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the downloaded `.tsv.gz`.
-#' @export
+#' @noRd
 download_gbif_occurrence_counts <- function(dest = tempdir(), verbose = TRUE) {
   url <- sprintf("https://github.com/gcol33/taxifydb/releases/download/%s/%s",
                  .gbif_counts_release, .gbif_counts_asset)
@@ -187,7 +187,7 @@ download_gbif_occurrence_counts <- function(dest = tempdir(), verbose = TRUE) {
 #'
 #' @param path Character. Path to the `.tsv.gz`.
 #' @return Named numeric vector of counts by taxon key.
-#' @export
+#' @noRd
 read_gbif_occurrence_counts <- function(path) {
   df <- utils::read.delim(path, colClasses = c("character", "numeric"),
                           stringsAsFactors = FALSE)

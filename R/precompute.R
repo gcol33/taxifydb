@@ -14,12 +14,12 @@
 #'
 #' Adds the matching-key columns and embedded synonym info that taxify's
 #' runtime expects. Operates on a normalized backbone (column names from
-#' [normalize_backbone()]).
+#' `normalize_backbone()`).
 #'
 #' @param df A normalized backbone data.frame.
 #' @param synonym_pattern Regex for synonym detection.
 #' @return The data.frame ready for `build_vtr()`.
-#' @export
+#' @noRd
 precompute_backbone <- function(df, synonym_pattern = "SYNONYM") {
   # The row-local half (aggregate folding and the matching keys) is shared with
   # the streaming build, which applies it per chunk.

@@ -17,7 +17,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the extracted SQLite database file.
-#' @export
+#' @noRd
 download_itis <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -45,8 +45,8 @@ download_itis <- function(dest = tempdir(), verbose = TRUE) {
 #'
 #' @param sqlite_path Character. Path to the ITIS .sqlite file.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_itis <- function(sqlite_path, verbose = TRUE) {
   if (!requireNamespace("RSQLite", quietly = TRUE)) {
     stop("RSQLite is required for ITIS conversion. Install with: ",
@@ -170,19 +170,11 @@ read_itis <- function(sqlite_path, verbose = TRUE) {
 }
 
 
-#' Build the ITIS backbone .vtr from scratch
-#'
-#' Downloads the ITIS SQLite dump, normalizes it, precomputes matching keys,
-#' embeds synonym info, and writes the final .vtr with indexes.
-#'
-#' @param output_dir Character. Directory for the output .vtr.
-#' @param version Character or NULL. If NULL, the `YYYY.MM` of the release the
-#'   ITIS download currently holds.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_itis <- function(output_dir = "output/itis", version = NULL,
+build_itis <- function(output_dir = NULL, version = NULL,
                        verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("itis")
   release <- last_modified_release(.itis_url)
   if (is.null(version)) version <- release$version
 

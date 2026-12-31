@@ -171,6 +171,7 @@ test_that("an empty feed is an error rather than an empty store", {
 # and need quoting off. The feed must be able to express both.
 
 test_that("a chunk feed honours the quoting its source needs", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "quoted.tsv")
@@ -189,6 +190,7 @@ test_that("a chunk feed honours the quoting its source needs", {
 
 
 test_that("a chunk feed can keep genuine embedded quotes", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "embedded.tsv")
@@ -204,6 +206,7 @@ test_that("a chunk feed can keep genuine embedded quotes", {
 
 
 test_that("a chunk feed reads only the selected columns", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "wide.tsv")
@@ -225,6 +228,7 @@ test_that("a chunk feed reads only the selected columns", {
 # to record boundaries.
 
 test_that("a record spanning several lines is read as one row", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "wrapped.tsv")
@@ -256,6 +260,7 @@ test_that("a record spanning several lines is read as one row", {
 
 
 test_that("chunking a line-wrapped file does not repeat or drop records", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "wrapped.tsv")
@@ -297,6 +302,7 @@ test_that("chunking a line-wrapped file does not repeat or drop records", {
 
 
 test_that("a doubled quote inside a quoted field is unescaped once", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "escaped.tsv")
@@ -322,6 +328,7 @@ test_that("a doubled quote inside a quoted field is unescaped once", {
 
 
 test_that("a block read fixes column types instead of inferring them", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "sparse.tsv")
@@ -343,6 +350,7 @@ test_that("a block read fixes column types instead of inferring them", {
 
 
 test_that("file_encoding decodes the bytes the way read.delim does", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "latin.tsv")
@@ -368,6 +376,7 @@ test_that("file_encoding decodes the bytes the way read.delim does", {
 
 
 test_that("a chunk feed splits a file into the expected blocks", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "rows.tsv")
@@ -386,6 +395,7 @@ test_that("a chunk feed splits a file into the expected blocks", {
 
 
 test_that("a lone carriage return inside a field does not end a record", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "lonecr.tsv")
@@ -418,6 +428,7 @@ test_that("a lone carriage return inside a field does not end a record", {
 
 
 test_that("CRLF line endings are not left on the last field of a row", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "crlf.tsv")
@@ -440,6 +451,7 @@ test_that("CRLF line endings are not left on the last field of a row", {
 
 
 test_that("a quoted file is cut on records even when a block boundary splits one", {
+  skip_if_not_installed("data.table")
   skip_if_not_installed("withr")
   dir <- withr::local_tempdir()
   path <- file.path(dir, "cr_wrapped.tsv")

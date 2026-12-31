@@ -75,7 +75,7 @@ jobs:
       - name: Build enrichment
         run: |
           ENR="${{ github.event.inputs.enrichment }}"
-          "${{ steps.rscript.outputs.path }}" -e "taxifydb::build_enrichment('$ENR', output_dir = file.path('output', 'enrichment', '$ENR'), strict_names = TRUE)"
+          "${{ steps.rscript.outputs.path }}" -e "source('scripts/fetch-helper.R'); taxifydb::build_enrichment('$ENR', output_dir = file.path('output', 'enrichment', '$ENR'), strict_names = TRUE)"
         shell: bash
 
       - name: Upload .vtr to rolling release

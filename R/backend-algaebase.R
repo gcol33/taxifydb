@@ -32,7 +32,7 @@
 #'
 #' @param verbose Logical.
 #' @return A list of record objects (raw JSON list-of-lists).
-#' @export
+#' @noRd
 download_algaebase <- function(verbose = TRUE) {
   if (verbose) {
     message("NOTE: AlgaeBase is CC BY-NC (non-commercial use only).")
@@ -48,7 +48,7 @@ download_algaebase <- function(verbose = TRUE) {
 #' @param records A list of raw search records (from `download_algaebase()`).
 #' @param verbose Logical.
 #' @return A normalized data.frame.
-#' @export
+#' @noRd
 read_algaebase <- function(records, verbose = TRUE) {
   if (verbose) {
     message(sprintf("  %s records fetched",
@@ -78,15 +78,11 @@ read_algaebase <- function(records, verbose = TRUE) {
 }
 
 
-#' Build the AlgaeBase backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_algaebase <- function(output_dir = "output/algaebase", version = NULL,
+build_algaebase <- function(output_dir = NULL, version = NULL,
                             verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("algaebase")
   release <- checklistbank_release(.algaebase_dataset_key)
   if (is.null(version)) version <- release$version
 

@@ -6,7 +6,7 @@
 #' Check if xdelta3 is available on PATH
 #'
 #' @return Logical.
-#' @export
+#' @noRd
 has_xdelta3 <- function() {
   tryCatch(
     {
@@ -31,7 +31,7 @@ has_xdelta3 <- function() {
 #' @param new_path Character. Path to the new-version .vtr.
 #' @param delta_path Character. Output path for the .xdelta file.
 #' @return The delta path (invisibly), or `NULL` if xdelta3 is unavailable.
-#' @export
+#' @noRd
 create_delta <- function(old_path, new_path, delta_path) {
   base_path <- delta_base_path(delta_path)
   if (file.exists(base_path)) unlink(base_path)
@@ -97,7 +97,7 @@ read_delta_base <- function(delta_path) {
 #' @param delta_path Character. Path to the downloaded .xdelta file.
 #' @param new_path Character. Output path for the patched .vtr.
 #' @return The new path (invisibly), or `NULL` on failure.
-#' @export
+#' @noRd
 apply_delta <- function(old_path, delta_path, new_path) {
   if (!has_xdelta3()) {
     message("xdelta3 not found. Cannot apply delta.")

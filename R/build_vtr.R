@@ -26,7 +26,7 @@
 #'   `"block_key"`.
 #' @param extra Named character vector of further `.meta` fields, or `NULL`.
 #' @return The path to the .vtr file (invisibly).
-#' @export
+#' @noRd
 build_vtr <- function(df, vtr_path, backend_name, version, source_url,
                       source_date, batch_size = 50000L, block_col = NULL,
                       extra = NULL) {
@@ -178,7 +178,7 @@ read_build_meta <- function(vtr_path) {
 #'
 #' @param path Character. Path to the file.
 #' @return Character. Hex-encoded SHA-256 hash.
-#' @export
+#' @noRd
 sha256 <- function(path) {
   digest::digest(path, algo = "sha256", file = TRUE)
 }

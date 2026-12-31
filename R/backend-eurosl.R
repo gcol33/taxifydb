@@ -81,7 +81,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the unpacked `EuroSL.sqlite`.
-#' @export
+#' @noRd
 download_eurosl <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   gz <- file.path(dest, "EuroSL.sqlite.gz")
@@ -158,9 +158,9 @@ eurosl_misapplied <- function(name, author) {
 #'
 #' @param path Character. Path to the unpacked `EuroSL.sqlite`.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()], with the
+#' @return A normalized data.frame ready for `precompute_backbone()`, with the
 #'   release date in attribute `"release"`.
-#' @export
+#' @noRd
 read_eurosl <- function(path, verbose = TRUE) {
   tabs <- eurosl_tables(path)
   d <- tabs$taxa
@@ -300,16 +300,11 @@ read_eurosl <- function(path, verbose = TRUE) {
 }
 
 
-#' Build the EuroSL backbone .vtr from source
-#'
-#' @param output_dir Character. Output directory.
-#' @param version Character or NULL. Defaults to the release date in the
-#'   SQLite file's `Version` table, as `YYYY.MM` (`2026.11`).
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_eurosl <- function(output_dir = "output/eurosl", version = NULL,
+build_eurosl <- function(output_dir = NULL, version = NULL,
                          verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("eurosl")
   tmp <- tempfile("eurosl_")
   dir.create(tmp, recursive = TRUE)
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)

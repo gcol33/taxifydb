@@ -19,3 +19,9 @@ Same as \code{build_enrichment()} but returns the parsed data.frame instead of
 writing a \code{.vtr} file. Useful when the runtime needs the raw data in
 memory (e.g. emergency fallback wired into \code{taxify}).
 }
+\examples{
+\dontrun{
+# downloads the dataset from its provider
+traits <- enrichment_emergency_fallback("elton_traits")
+}
+}

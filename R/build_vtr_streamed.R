@@ -36,13 +36,13 @@
 
 #' Build a backbone .vtr from a stream of normalized chunks
 #'
-#' The streaming counterpart to [build_vtr()], for a source too large to
+#' The streaming counterpart to `build_vtr()`, for a source too large to
 #' assemble in memory. Rows arrive a chunk at a time from `feed`; the finished
-#' store is identical to what [build_vtr()] would have written from the
+#' store is identical to what `build_vtr()` would have written from the
 #' concatenation of those chunks.
 #'
 #' @param feed A function of no arguments returning the next chunk of rows as a
-#'   normalized data.frame (the schema [normalize_backbone()] produces), or
+#'   normalized data.frame (the schema `normalize_backbone()` produces), or
 #'   `NULL` when the source is exhausted. A zero-row data.frame means the block
 #'   was filtered out entirely, not that the source has ended.
 #' @param vtr_path Character. Output path for the .vtr file.
@@ -50,9 +50,9 @@
 #' @param version Character. Version string.
 #' @param source_url Character. URL the source data was downloaded from.
 #' @param source_date Character. The source's release date, as for
-#'   [build_vtr()].
+#'   `build_vtr()`.
 #' @param synonym_pattern Character. Regex matching the statuses that count as
-#'   a synonym, as passed to [precompute_backbone()].
+#'   a synonym, as passed to `precompute_backbone()`.
 #' @param meta_extra Named character vector of further `key=value` lines for
 #'   the `.meta` sidecar (e.g. the input snapshot a column was read from), or
 #'   `NULL`.
@@ -61,7 +61,7 @@
 #'   session temporary directory, removed on exit.
 #' @param verbose Logical.
 #' @return The path to the .vtr file (invisibly).
-#' @export
+#' @noRd
 build_vtr_streamed <- function(feed, vtr_path, backend_name, version,
                                source_url, source_date,
                                synonym_pattern = "SYNONYM",
@@ -216,7 +216,7 @@ build_vtr_streamed <- function(feed, vtr_path, backend_name, version,
 
 #' Apply the row-local half of precompute_backbone()
 #'
-#' [precompute_backbone()] does two things: derive the matching keys, which
+#' `precompute_backbone()` does two things: derive the matching keys, which
 #' depends only on the row, and embed the accepted name, which depends on the
 #' whole table. The streaming build needs the first on each chunk and does the
 #' second across the staged store, so the row-local half is named here and
@@ -238,7 +238,7 @@ precompute_backbone_rowwise <- function(df) {
 }
 
 
-#' Feed a delimited file to [build_vtr_streamed()] a chunk at a time
+#' Feed a delimited file to `build_vtr_streamed()` a chunk at a time
 #'
 #' Reads a header once, then hands back successive blocks of rows, so a file
 #' larger than memory can be normalized and staged block by block.
@@ -300,8 +300,8 @@ precompute_backbone_rowwise <- function(df) {
 #'   happens there.
 #' @param verbose Logical.
 #' @return A function of no arguments suitable as the `feed` of
-#'   [build_vtr_streamed()].
-#' @export
+#'   `build_vtr_streamed()`.
+#' @noRd
 delim_chunk_feed <- function(path, normalize, chunk_rows = 500000L,
                              sep = "\t", quote = "", encoding = "UTF-8",
                              select = NULL, na_strings = c("", "NA"),
@@ -509,7 +509,7 @@ unescape_quotes <- function(df, quote = "\"") {
 #' @param sep,quote Character. Field separator and quoting character.
 #' @param na_strings Character vector read as `NA`.
 #' @param file_encoding Character or `NULL`. Encoding of the file's bytes, as
-#'   in [delim_chunk_feed()].
+#'   in `delim_chunk_feed()`.
 #' @return A feed function.
 #' @noRd
 delim_block_feed <- function(path, emit, keep, chunk_rows, head_rows,
@@ -648,7 +648,7 @@ count_data_lines <- function(path, head_rows = 0L) {
 
 #' Column names of a delimited file
 #'
-#' @param path,sep,quote,encoding As in [delim_chunk_feed()].
+#' @param path,sep,quote,encoding As in `delim_chunk_feed()`.
 #' @param col_names Character vector for a headerless file, or `NULL`.
 #' @return Character vector of column names in file order.
 #' @noRd
@@ -686,10 +686,10 @@ delim_header <- function(path, sep, quote, encoding, col_names) {
 #' @param value_col Character. Column whose value the keys resolve to.
 #' @param key_cols Character vector of foreign-key columns.
 #' @param chunk_rows Integer. Rows to read per scan chunk.
-#' @param sep,quote,encoding,na_strings,col_names As in [delim_chunk_feed()].
+#' @param sep,quote,encoding,na_strings,col_names As in `delim_chunk_feed()`.
 #' @param verbose Logical.
 #' @return A named character vector of `value`, named by `id`.
-#' @export
+#' @noRd
 delim_fk_lookup <- function(path, id_col, value_col, key_cols,
                             chunk_rows = 1000000L, sep = "\t", quote = "",
                             encoding = "UTF-8", na_strings = c("", "NA"),
@@ -749,7 +749,7 @@ delim_fk_lookup <- function(path, id_col, value_col, key_cols,
 #' @param out_path Character. Path to write the decompressed file to.
 #' @param verbose Logical.
 #' @return `out_path`, invisibly.
-#' @export
+#' @noRd
 gunzip_file <- function(gz_path, out_path, verbose = TRUE) {
   if (verbose) message(sprintf("Decompressing %s...", basename(gz_path)))
   con <- gzfile(gz_path, "rb")

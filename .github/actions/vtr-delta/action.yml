@@ -71,7 +71,7 @@ runs:
       shell: bash
       run: |
         BE="${{ inputs.backend }}"
-        "${{ inputs.rscript }}" -e "taxifydb::create_delta('output/${BE}_prev/${BE}.vtr', 'output/${BE}/${BE}.vtr', 'output/${BE}/${BE}.xdelta')"
+        "${{ inputs.rscript }}" -e "taxifydb:::create_delta('output/${BE}_prev/${BE}.vtr', 'output/${BE}/${BE}.vtr', 'output/${BE}/${BE}.xdelta')"
         if [ ! -f "output/$BE/$BE.xdelta" ]; then
           echo "::warning::xdelta3 produced no patch for $BE; shipping a full .vtr only."
           exit 0

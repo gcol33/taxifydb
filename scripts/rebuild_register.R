@@ -29,6 +29,7 @@ pins <- stats::setNames(sub("^[^=]+=", "", pins), sub("=.*$", "", pins))
 repo <- normalizePath(".", winslash = "/")
 suppressMessages(devtools::load_all(repo, quiet = TRUE))
 manifest_path <- file.path(repo, "manifest", "manifest.json")
+options(taxifydb.output_dir = file.path(repo, "output"))
 manifest <- jsonlite::read_json(manifest_path)$backends
 dd <- taxify::taxify_data_dir()
 inputs <- file.path(repo, "output", "register_inputs")

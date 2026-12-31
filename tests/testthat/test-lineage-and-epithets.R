@@ -125,6 +125,7 @@ test_that("read_colxr reads an export without classification columns", {
 })
 
 test_that("read_worms stores the infraspecific epithet without its marker", {
+  skip_if_not_installed("data.table")
   dir <- withr::local_tempdir()
   utils::write.table(data.frame(
     taxonID = c("1", "2"),

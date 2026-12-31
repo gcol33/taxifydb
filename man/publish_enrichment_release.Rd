@@ -34,3 +34,10 @@ with \code{--clobber}, which replaces only the same-named file and leaves every
 other enrichment's \code{.vtr} in place. Deleting and recreating the tag (as the
 per-backbone workflow does) would wipe all the other enrichments' assets.
 }
+\examples{
+\dontrun{
+# needs the GitHub command line tool and write access to the repository
+publish_enrichment_release("2026.10", "output/enrichment/leda/leda.vtr",
+                           repo = "owner/repository")
+}
+}

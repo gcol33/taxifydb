@@ -11,18 +11,16 @@ write_genus_fixture <- function(path, rows) {
 
 #' Run `code` with the working directory set to a fresh, empty temp dir
 #'
-#' `resolve_register_backbone_paths()` falls back to the relative path
-#' `output/<name>/<name>.vtr` when a backbone is not named in
-#' `backbone_paths`. Running from this repo's own working directory would let
-#' a test accidentally pick up real local build output (e.g. `output/gbif/
-#' gbif.vtr`), making the test's outcome depend on what happens to be built on
-#' the machine running it. Isolate every test that exercises the fallback.
+#' `resolve_register_backbone_paths()` looks for an earlier build in the output
+#' directory when a backbone is not named in `backbone_paths`. An empty one keeps
+#' a build that happens to exist on the machine out of the test.
 #' @noRd
 with_isolated_wd <- function(code) {
   dir <- tempfile("register_test_wd_")
   dir.create(dir)
   old <- setwd(dir)
   on.exit(setwd(old), add = TRUE)
+  withr::local_options(taxifydb.output_dir = "output")
   force(code)
 }
 
@@ -591,7 +589,7 @@ test_that("build_genus_register() and build_backend_coverage() build from explic
         backbone_paths = bp, output_dir = cov_dir, version = "2026.09",
         manifest_path = no_manifest, verbose = FALSE
       ),
-      "Not the build .* wfo, col"
+      "Not the published build: wfo, col"
     )
     expect_true(file.exists(cov_path))
     cov <- vectra::tbl(cov_path) |> vectra::collect()
@@ -654,7 +652,7 @@ test_that("build_register() builds both artifacts from the same backbone_paths",
         backbone_paths = list(wfo = wfo_vtr), version = "2026.09",
         manifest_path = tempfile(fileext = ".json"), verbose = FALSE
       ),
-      "Not the build"
+      "Not the published build"
     )
     expect_true(file.exists(res$register))
     expect_true(file.exists(res$coverage))
@@ -710,7 +708,7 @@ test_that("backend coverage stamps the release of a published backbone", {
       cov2 <- vectra::collect(vectra::tbl(build_backend_coverage(
         backbone_paths = list(wfo = vtr), output_dir = file.path(dir, "cov2"),
         version = "2026.09", manifest_path = mf, verbose = FALSE))),
-      "Not the build .* wfo")
+      "Not the published build: wfo")
     expect_true(is.na(cov2$version))
   })
 })

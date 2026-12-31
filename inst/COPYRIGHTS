@@ -1,0 +1,26 @@
+The code of taxifydb is licensed under MIT (see LICENSE).
+
+The tables in extdata/ hold values from published sources:
+
+extdata/betsi/pelosi2014_earthworm.csv
+  Trait values from Appendix 1 of Pelosi et al. (2014), Applied Soil Ecology,
+  doi:10.1016/j.apsoil.2013.10.005.
+
+extdata/betsi/lu2025_collembola.csv
+  Trait values from Appendix S1, Table S1 of Lu et al. (2025), Ecological
+  Applications, doi:10.1002/eap.70034.
+
+extdata/betsi/inrae_collembola.csv
+  Trait values from two Data INRAE deposits, doi:10.15454/UU2FQT and
+  doi:10.15454/UCYSLH, described in Joimel et al. (2021), Frontiers in Ecology
+  and Evolution 9:630919.
+
+extdata/tsita_vocab.csv
+  Concepts of the T-SITA thesaurus, Pey et al. (2014), PLoS ONE,
+  doi:10.1371/journal.pone.0108985 (CC BY).
+
+extdata/fwt_vocab.csv
+  Classes of freshwater traits from the literature.
+
+extdata/betsi/inrae_genus_abbr.csv, extdata/tsita_crosswalk.csv and
+extdata/fwt_crosswalk.csv were made for this package.

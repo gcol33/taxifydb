@@ -31,7 +31,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the downloaded `tab_lcvp.rda`.
-#' @export
+#' @noRd
 download_lcvp <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -79,8 +79,8 @@ download_lcvp <- function(dest = tempdir(), verbose = TRUE) {
 #'
 #' @param rda_path Character. Path to `tab_lcvp.rda`.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_lcvp <- function(rda_path, verbose = TRUE) {
   if (verbose) message("Loading LCVP table...")
   env <- new.env(parent = emptyenv())
@@ -159,16 +159,11 @@ read_lcvp <- function(rda_path, verbose = TRUE) {
 }
 
 
-#' Build the LCVP backbone .vtr from source
-#'
-#' @param output_dir Character. Output directory.
-#' @param version Character or NULL. Defaults to the tagged LCVP release the
-#'   download is pinned to.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_lcvp <- function(output_dir = "output/lcvp", version = NULL,
+build_lcvp <- function(output_dir = NULL, version = NULL,
                        verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("lcvp")
   if (is.null(version)) version <- sub("^v\\.?", "", .lcvp_release)
 
   tmp <- tempfile("lcvp_")

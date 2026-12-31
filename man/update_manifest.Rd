@@ -60,3 +60,16 @@ The updated manifest (invisibly).
 release the build recorded in its \code{.meta} sidecar (WFO \code{2026.06}, OTT
 \verb{3.7.3}), so one field names both the download and the data.
 }
+\examples{
+geojson <- tempfile(fileext = ".geojson")
+writeLines(paste0(
+  '{"type": "FeatureCollection", "features": [{"type": "Feature",',
+  '"properties": {"ECO_CODE": 20164}, "geometry": {"type": "Polygon",',
+  '"coordinates": [[[0, 50], [10, 50], [10, 60], [0, 60], [0, 50]]]}}]}'
+), geojson)
+path <- build_meow(source_path = geojson, output_dir = tempfile("meow_"),
+                   version = "2026.10")
+manifest <- tempfile(fileext = ".json")
+entry <- update_manifest(manifest, "meow", "2026.10", path)
+entry$backends$meow$full_url
+}

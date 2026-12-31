@@ -3,7 +3,7 @@
 # Euro+Med is the taxonomic reference for European and Mediterranean vascular
 # plants, bryophytes and some fungi/algae. The maintained checklist lives on
 # the EDIT CyberTaxonomy CDM server behind europlusmed.org; it exposes no
-# working bulk export, so `inst/py/crawlers/crawl_euromed.py` harvests the full
+# working bulk export, so `scripts/py/crawlers/crawl_euromed.py` harvests the full
 # classification through the per-taxon portal API and freezes it as an NDJSON
 # snapshot (one accepted taxon per line, its synonyms nested) plus a nodes.tsv
 # of genus/suprageneric treeIndex paths. read_euromed() builds the unified
@@ -31,17 +31,19 @@
 #'
 #' @param dest Character. Destination directory.
 #' @param local_dir Character or NULL. A local crawl output directory to use
-#'   instead of downloading (default `~/dev/taxify-crawls/euromed`).
+#'   instead of downloading.
 #' @param verbose Logical.
 #' @return Named list with `jsonl` and `nodes` paths.
-#' @export
+#' @noRd
 download_euromed <- function(dest = tempdir(), local_dir = NULL,
                              verbose = TRUE) {
-  if (is.null(local_dir)) {
-    local_dir <- path.expand("~/dev/taxify-crawls/euromed")
-  }
-  local <- file.path(local_dir, .euromed_snapshot_assets)
-  if (all(file.exists(local))) {
+  if (!is.null(local_dir)) {
+    local <- file.path(local_dir, .euromed_snapshot_assets)
+    absent <- local[!file.exists(local)]
+    if (length(absent)) {
+      stop("Snapshot files not found: ", paste(absent, collapse = ", "),
+           call. = FALSE)
+    }
     if (verbose) message("Using local Euro+Med crawl snapshot: ", local_dir)
     return(list(jsonl = local[[1L]], nodes = local[[2L]]))
   }
@@ -119,7 +121,7 @@ download_euromed <- function(dest = tempdir(), local_dir = NULL,
 #'   treeIndex paths for family resolution).
 #' @param verbose Logical.
 #' @return A normalized data.frame in the unified backbone schema.
-#' @export
+#' @noRd
 read_euromed <- function(jsonl_path, nodes_path, verbose = TRUE) {
   if (!requireNamespace("jsonlite", quietly = TRUE)) {
     stop("jsonlite is required to read the Euro+Med snapshot.", call. = FALSE)
@@ -208,17 +210,11 @@ read_euromed <- function(jsonl_path, nodes_path, verbose = TRUE) {
 }
 
 
-#' Build the Euro+Med backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param local_dir Character or NULL. Local crawl snapshot directory (see
-#'   [download_euromed()]).
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_euromed <- function(output_dir = "output/euromed", version = NULL,
+build_euromed <- function(output_dir = NULL, version = NULL,
                           local_dir = NULL, verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("euromed")
   if (is.null(version)) version <- .euromed_snapshot_version
 
   tmp <- tempfile("euromed_")

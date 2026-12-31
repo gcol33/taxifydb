@@ -56,7 +56,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the downloaded `.xlsx`.
-#' @export
+#' @noRd
 download_avilist <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   xlsx_path <- file.path(dest, "avilist.xlsx")
@@ -87,8 +87,8 @@ download_avilist <- function(dest = tempdir(), verbose = TRUE) {
 #'
 #' @param xlsx_path Character. Path to the AviList extended workbook.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_avilist <- function(xlsx_path, verbose = TRUE) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Reading AviList requires the 'openxlsx2' package.", call. = FALSE)
@@ -206,15 +206,11 @@ read_avilist <- function(xlsx_path, verbose = TRUE) {
 }
 
 
-#' Build the AviList backbone .vtr from source
-#'
-#' @param output_dir Character. Output directory.
-#' @param version Character or NULL. Defaults to the bundled AviList version.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_avilist <- function(output_dir = "output/avilist", version = NULL,
+build_avilist <- function(output_dir = NULL, version = NULL,
                           verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("avilist")
   if (is.null(version)) version <- .avilist_release
 
   tmp <- tempfile("avilist_")

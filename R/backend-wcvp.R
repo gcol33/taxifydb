@@ -36,7 +36,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the extracted `wcvp_names.csv`.
-#' @export
+#' @noRd
 download_wcvp <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -68,8 +68,8 @@ download_wcvp <- function(dest = tempdir(), verbose = TRUE) {
 #'
 #' @param names_path Character. Path to `wcvp_names.csv`.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_wcvp <- function(names_path, verbose = TRUE) {
   if (verbose) message("Reading WCVP names...")
   # quote = "" keeps genuine embedded double-quotes in informal names literal;
@@ -99,14 +99,14 @@ read_wcvp <- function(names_path, verbose = TRUE) {
 
 #' Normalize one block of WCVP rows to the unified schema
 #'
-#' Split out of [read_wcvp()] so the streaming build can apply it to a chunk at
+#' Split out of `read_wcvp()` so the streaming build can apply it to a chunk at
 #' a time. Acceptance is read from a comparison of two columns of the same row,
 #' so nothing here depends on rows outside the block.
 #'
 #' @param df A data.frame of raw WCVP rows.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 normalize_wcvp <- function(df, verbose = TRUE) {
   # Acceptance from the accepted_plant_name_id link: a name pointing at another
   # name is a synonym (of any WCVP flavour); a self-pointing or unplaced name is
@@ -142,15 +142,11 @@ normalize_wcvp <- function(df, verbose = TRUE) {
 }
 
 
-#' Build the WCVP backbone .vtr from source
-#'
-#' @param output_dir Character. Output directory.
-#' @param version Character or NULL. Defaults to the bundled WCVP snapshot tag.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_wcvp <- function(output_dir = "output/wcvp", version = NULL,
+build_wcvp <- function(output_dir = NULL, version = NULL,
                        verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("wcvp")
   release <- last_modified_release(.wcvp_url)
   if (is.null(version)) version <- release$version
 

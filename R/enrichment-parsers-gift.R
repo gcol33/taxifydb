@@ -40,7 +40,7 @@
 #' tree-only GlobalTreeSearch is one), which fits GIFT's `bias_ref` flag. The
 #' reference table comes from [GIFT::GIFT_references()]; an id GIFT lists but
 #' does not serve there has `NA` citation and a `note` saying so. It is attached
-#' with [attach_references()].
+#' with `attach_references()`.
 #'
 #' @param path Ignored; the GIFT package fetches data directly. Present so the
 #'   interface matches the file-based parsers.
@@ -50,7 +50,7 @@
 #' @param verbose Logical. Default `TRUE`.
 #' @return data.frame keyed on `canonical_name` with one `gift_<trait>` column
 #'   per GIFT trait. Numeric traits are doubles; the rest are character.
-#' @export
+#' @noRd
 parse_gift <- function(path = NULL, agreement = 0.66, batch_size = 12L,
                        verbose = TRUE) {
   if (!requireNamespace("GIFT", quietly = TRUE)) {

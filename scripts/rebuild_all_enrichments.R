@@ -10,6 +10,7 @@
 `%||%` <- function(a, b) if (is.null(a)) b else a
 repo    <- "C:/Users/GillesC/Documents/dev/taxifydb"
 suppressMessages(devtools::load_all(repo, quiet = TRUE))
+source(file.path(repo, "scripts", "fetch-helper.R"))
 
 data_dir <- taxify::taxify_data_dir()
 run_dir  <- file.path(repo, "output", "rebuild_run")
@@ -85,7 +86,7 @@ for (nm in todo) {
     dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
     p <- build_enrichment(nm, output_dir = out_dir, verbose = FALSE)
     sch <- vectra::tbl(p) |> head(1) |> vectra::collect()
-    nrw <- taxifydb::count_vtr_rows(p)
+    nrw <- taxifydb:::count_vtr_rows(p)
     install_latest(p, nm)
     unlink(out_dir, recursive = TRUE)
     logln(sprintf("OK %s: %d rows, %d cols", nm, nrw, ncol(sch)))

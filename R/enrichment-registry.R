@@ -2087,9 +2087,8 @@
       "Natural History Museum, London (doi:10.5519/havt50xw), CC0. ",
       "Rolled up to distinct hostplants and hostplant families per insect."
     ),
-    # Cloudflare-gated portal: the offset-capped datastore is harvested past the
-    # 10000-record window via the search_after cursor through curl_cffi
-    # impersonation (see harvest_ckan_datastore / inst/py/cf_fetch.py).
+    # The portal serves web browsers only and caps `offset` at 10000 records;
+    # see harvest_ckan_datastore().
     download_fn = function(url, dest) {
       harvest_ckan_datastore(
         "https://data.nhm.ac.uk/api/3/action",
@@ -2143,7 +2142,7 @@
       "Metadatabase, DSMZ. Strain phenotypes aggregated to per-species traits ",
       "from the open /fetch API (accessed 2026-07)."
     ),
-    # Snapshot crawled via inst/py/crawlers/crawl_bacdive.py (open /fetch API).
+    # Snapshot crawled via scripts/py/crawlers/crawl_bacdive.py (open /fetch API).
     download_fn = function(url, dest) {
       download_curl_file(url, dest, "bacdive.jsonl.gz")
     },
@@ -2166,7 +2165,7 @@
       "underlying records carry the licenses of their original data ",
       "contributors. Snapshot 2026-06-24, accessed 2026-07."
     ),
-    # Snapshot crawled via inst/py/crawlers/crawl_globi.py: distinct interaction
+    # Snapshot crawled via scripts/py/crawlers/crawl_globi.py: distinct interaction
     # edges. parse_globi resolves both endpoints to accepted names and counts
     # distinct partners at the accepted grain, so it self-resolves.
     download_fn = function(url, dest) {
@@ -2192,7 +2191,7 @@
       "Fungi 9(5):556 (doi:10.3390/jof9050556). Taxon-page descriptors ",
       "released under CC BY-SA 4.0."
     ),
-    # Snapshot crawled via inst/py/crawlers/crawl_italic.py from the ITALIC 8.0
+    # Snapshot crawled via scripts/py/crawlers/crawl_italic.py from the ITALIC 8.0
     # taxon pages, whose data are CC BY-SA 4.0 per the system's How-to-cite page.
     download_fn = function(url, dest) {
       download_curl_file(url, dest, "italic.jsonl")
@@ -2924,7 +2923,7 @@
 #'
 #' @return A data.frame with columns `name`, `tr8_db`, `taxify_fn`, `license`,
 #'   and `reason`.
-#' @export
+#' @noRd
 list_scrape_only_enrichments <- function() {
   do.call(rbind, lapply(names(.enrichment_scrape_only), function(n) {
     e <- .enrichment_scrape_only[[n]]
@@ -3034,7 +3033,7 @@ list_scrape_only_enrichments <- function() {
 #' into a `.vtr`, record in `manifest.json`, or place in the cross-source trait
 #' registry, because each source's own current licence permits citation and
 #' personal/scientific use only, not third-party redistribution. Unlike the
-#' scrape-only sources in [list_scrape_only_enrichments()] (which taxify still
+#' scrape-only sources in `list_scrape_only_enrichments()` (which taxify still
 #' reaches at runtime on the user's own machine), these have no runtime
 #' accessor. The catalog records the verified licence decision so a source that
 #' resurfaces is not re-evaluated from scratch; a source moves into the build
@@ -3043,8 +3042,8 @@ list_scrape_only_enrichments <- function() {
 #' @return A data.frame with columns `name`, `source`, `organism_groups`,
 #'   `candidate_trait`, `source_url`, `license`, `access`, `reason`,
 #'   `attribution`, and `issue`.
-#' @seealso [list_scrape_only_enrichments()], [list_enrichments()]
-#' @export
+#' @seealso `list_scrape_only_enrichments()`, [list_enrichments()]
+#' @noRd
 list_build_only_enrichments <- function() {
   do.call(rbind, lapply(names(.enrichment_build_only), function(n) {
     e <- .enrichment_build_only[[n]]

@@ -72,7 +72,7 @@
 #' @param path Character. Path to the `hosts.jsonl` file.
 #' @return data.frame with `canonical_name`, `host_plant_count`,
 #'   `host_family_count`.
-#' @export
+#' @noRd
 parse_hosts <- function(path) {
   if (!requireNamespace("jsonlite", quietly = TRUE)) {
     stop("jsonlite is required to parse the HOSTS JSONL.", call. = FALSE)
@@ -107,7 +107,7 @@ parse_hosts <- function(path) {
 #' @param path Character. Path to the Fungus-Host CSV.
 #' @return data.frame with `canonical_name`, `fungus_host_count`,
 #'   `fungus_host_genus_count`.
-#' @export
+#' @noRd
 parse_usda_fungus_host <- function(path) {
   df <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE,
                         colClasses = "character")

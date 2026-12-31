@@ -14,7 +14,7 @@
 #' @param dir_path Character. Directory containing `gbif/`, `ncbi/`, `ott/`
 #'   subdirs.
 #' @return data.frame with canonical_name + lang + common_name.
-#' @export
+#' @noRd
 parse_common_names <- function(dir_path) {
   gbif_dir <- file.path(dir_path, "gbif")
   ncbi_dir <- file.path(dir_path, "ncbi")
@@ -85,7 +85,7 @@ parse_common_names <- function(dir_path) {
 #' `add_common_names()` reports rank 1; the reverse lookups read every rank.
 #'
 #' @param expanded data.frame from the cross-backbone expansion, carrying the
-#'   `n_support` / `n_spelling` counts from [parse_common_names()]. A second
+#'   `n_support` / `n_spelling` counts from `parse_common_names()`. A second
 #'   pass over its own output (no counts) keeps the ranks it was given.
 #' @param group_cols Character. Grouping columns (`"lang"`).
 #' @return One row per `canonical_name` + `group_cols` + distinct name, with
@@ -118,7 +118,7 @@ parse_common_names <- function(dir_path) {
 #' Parse GBIF vernacular names (VernacularName.tsv + Taxon.tsv)
 #' @param dir_path Character. Directory holding VernacularName.tsv and Taxon.tsv.
 #' @return data.frame with canonical_name + lang + common_name.
-#' @export
+#' @noRd
 parse_gbif_common_names <- function(dir_path) {
   vn_path <- file.path(dir_path, "VernacularName.tsv")
   taxon_path <- file.path(dir_path, "Taxon.tsv")
@@ -176,7 +176,7 @@ parse_gbif_common_names <- function(dir_path) {
 #' Parse NCBI common names from names.dmp
 #' @param dir_path Character. Directory containing names.dmp.
 #' @return data.frame with canonical_name + lang (NA) + common_name.
-#' @export
+#' @noRd
 parse_ncbi_common_names <- function(dir_path) {
   names_file <- file.path(dir_path, "names.dmp")
   if (!file.exists(names_file)) {
@@ -215,7 +215,7 @@ parse_ncbi_common_names <- function(dir_path) {
 #' Parse OTT common names from synonyms.tsv + taxonomy.tsv
 #' @param dir_path Character. Directory containing synonyms.tsv + taxonomy.tsv.
 #' @return data.frame with canonical_name + lang (NA) + common_name.
-#' @export
+#' @noRd
 parse_ott_common_names <- function(dir_path) {
   syn_file <- file.path(dir_path, "synonyms.tsv")
   tax_file <- file.path(dir_path, "taxonomy.tsv")

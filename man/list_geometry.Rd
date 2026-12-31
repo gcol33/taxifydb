@@ -13,3 +13,6 @@ Character vector of geometry identifiers.
 Boundary polygons taxify reads for the \verb{region=} / \verb{coords=} constraint.
 Published and versioned like a backbone, but they carry no taxonomic names.
 }
+\examples{
+list_geometry()
+}

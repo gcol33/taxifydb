@@ -18,7 +18,7 @@
 #'
 #' @param server Either "fishbase" or "sealifebase".
 #' @param release Character. rfishbase data release to read, as
-#'   [rfishbase_release()] returns it (`"26.06"`).
+#'   `rfishbase_release()` returns it (`"26.06"`).
 #' @param default_kingdom,default_phylum Used when `load_taxa()` carries no
 #'   kingdom/phylum column (FishBase: all Animalia / Chordata).
 #' @param verbose Logical.
@@ -132,7 +132,7 @@
 #' @param server Either "fishbase" or "sealifebase".
 #' @return A list with `release` (rfishbase's `YY.MM` label), `version`
 #'   (`YYYY.MM`) and `date` (`YYYY-MM`, the snapshot's month).
-#' @export
+#' @noRd
 rfishbase_release <- function(server = c("fishbase", "sealifebase")) {
   server <- match.arg(server)
   if (!requireNamespace("rfishbase", quietly = TRUE)) {
@@ -151,15 +151,11 @@ rfishbase_release <- function(server = c("fishbase", "sealifebase")) {
 }
 
 
-#' Build the FishBase backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_fishbase <- function(output_dir = "output/fishbase", version = NULL,
+build_fishbase <- function(output_dir = NULL, version = NULL,
                            verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("fishbase")
   rel <- rfishbase_release("fishbase")
   if (is.null(version)) version <- rel$version
 

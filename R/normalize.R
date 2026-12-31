@@ -59,7 +59,7 @@ reference_year <- function(ref) {
   out
 }
 
-#' Year of a single citation, by the rules of [reference_year()]
+#' Year of a single citation, by the rules of `reference_year()`
 #' @noRd
 .cited_year <- function(ref) {
   this_year <- as.integer(format(Sys.Date(), "%Y"))
@@ -104,7 +104,7 @@ reference_year <- function(ref) {
 #' @param extra_cols Optional named list of additional columns to keep
 #'   (`canonical_name = source_name`).
 #' @return A data.frame with standardized column names and formatting.
-#' @export
+#' @noRd
 normalize_backbone <- function(df, col_map, extra_cols = NULL) {
   required <- c("taxon_id", "canonical_name", "taxon_rank",
                 "taxonomic_status", "accepted_name_usage_id",
@@ -264,7 +264,7 @@ drop_infrageneric <- function(name, genus = NULL) {
 #'   has an ancestor left to visit.
 #' @return The input data.frame with one new column `resolved_<rank>` per target
 #'   rank, containing the resolved ancestor name at that rank.
-#' @export
+#' @noRd
 resolve_hierarchy <- function(df, target_ranks = c("family", "genus"),
                               max_depth = 100L) {
   # A root that names itself as its parent ends the walk.
@@ -323,7 +323,7 @@ resolve_hierarchy <- function(df, target_ranks = c("family", "genus"),
 #'   or `NULL` to take the genus from the name.
 #' @return A list of three character vectors: `genus`, `specific` and
 #'   `infraspecific`, each the length of `name`. Absent parts are `NA`.
-#' @export
+#' @noRd
 #' @examples
 #' split_scientific_name("Poa annua subsp. exilis")
 #' split_scientific_name("Larus fuscus graellsii")
@@ -359,7 +359,7 @@ split_scientific_name <- function(name, genus = NULL) {
 
 #' Epithets of a name, for the ranks that have them
 #'
-#' [split_scientific_name()] reads any second word as an epithet, so a table
+#' `split_scientific_name()` reads any second word as an epithet, so a table
 #' holding every rank needs its answer limited: a name at genus rank or above
 #' has no epithet, and a name at species rank has no infraspecific one. A rank
 #' that says neither (`unranked`) keeps what its name shows. Open nomenclature

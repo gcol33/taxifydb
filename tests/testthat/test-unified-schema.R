@@ -1,6 +1,6 @@
 # Build-side schema contract.
 #
-# Each per-backend reader feeds taxifydb::precompute_backbone() and the
+# Each per-backend reader feeds taxifydb:::precompute_backbone() and the
 # pre-built .vtr that taxify (the runtime) reads via its `col_map`. The
 # unified snake_case schema is the contract between the two packages — if
 # any reader emits source-native names by accident (e.g., camelCase DwC), a
@@ -46,6 +46,7 @@ write_wfo_fixture <- function(path) {
 }
 
 test_that("read_wfo emits unified-schema column names", {
+  skip_if_not_installed("data.table")
   txt <- tempfile(fileext = ".txt")
   on.exit(unlink(txt), add = TRUE)
   write_wfo_fixture(txt)

@@ -82,7 +82,7 @@
 #' @param path Character. Path to the downloaded JSON/HTML file.
 #' @return data.frame with canonical_name + trophic_mode + guild +
 #'   growth_morphology + confidence_ranking.
-#' @export
+#' @noRd
 parse_funguild <- function(path) {
   txt <- readLines(path, warn = FALSE)
   txt <- paste(txt, collapse = "\n")
@@ -194,7 +194,7 @@ parse_funguild <- function(path) {
 
 #' Build a canonical_name + trait table from an rfishbase server
 #'
-#' Shared engine for [parse_fishbase()] and [parse_sealifebase()]. The binomial
+#' Shared engine for `parse_fishbase()` and `parse_sealifebase()`. The binomial
 #' `canonical_name` comes from `load_taxa()` (whose `Species` column is the full
 #' binomial); the `species` table in rfishbase 5.x no longer carries a
 #' species-epithet column, so the name must come from `load_taxa()` and be
@@ -388,7 +388,7 @@ parse_funguild <- function(path) {
 #' @param path Character. Not used (rfishbase fetches data directly), kept
 #'   for interface consistency.
 #' @return data.frame with canonical_name + body/depth/diet columns.
-#' @export
+#' @noRd
 parse_fishbase <- function(path) {
   .rfishbase_trait_table("fishbase")
 }
@@ -396,12 +396,12 @@ parse_fishbase <- function(path) {
 
 #' Parse SeaLifeBase species traits (via rfishbase)
 #'
-#' Non-fish companion to [parse_fishbase()] (molluscs, crustaceans,
+#' Non-fish companion to `parse_fishbase()` (molluscs, crustaceans,
 #' echinoderms, marine mammals, reptiles, etc.). Shares the same trait columns.
 #'
 #' @param path Ignored; rfishbase fetches data directly.
 #' @return data.frame keyed on `canonical_name` with eight trait columns.
-#' @export
+#' @noRd
 parse_sealifebase <- function(path) {
   .rfishbase_trait_table("sealifebase")
 }
@@ -417,7 +417,7 @@ parse_sealifebase <- function(path) {
 #'
 #' @param path Character. Path to `GRooTAggregateSpeciesVersion.csv`.
 #' @return data.frame keyed on `canonical_name` with nine root-trait columns.
-#' @export
+#' @noRd
 parse_groot <- function(path) {
   # download_groot() returns c(aggregate = ..., full = ...); older callers may
   # still pass a single aggregate-CSV path.
@@ -476,13 +476,13 @@ parse_groot <- function(path) {
 #' Download both GRooT files (species aggregate + full per-record version)
 #'
 #' The aggregate drives every trait; the full version is needed to repair
-#' specific_root_area (see [parse_groot()]), so a failed download of either file
+#' specific_root_area (see `parse_groot()`), so a failed download of either file
 #' is an error.
 #'
 #' @param url Character. The aggregate ZIP URL (from the registry).
 #' @param dest Character. Download directory.
 #' @return Named character vector `c(aggregate = <csv>, full = <csv>)`.
-#' @export
+#' @noRd
 download_groot <- function(url, dest) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   agg <- download_and_unzip(url, file.path(dest, "agg"),
@@ -547,7 +547,7 @@ download_groot <- function(url, dest) {
 #'
 #' @param path Character. Path to the downloaded XLSX file.
 #' @return data.frame with `genus` + 9 trait columns.
-#' @export
+#' @noRd
 parse_fungal_traits <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("openxlsx2 is required to read FungalTraits xlsx. ",
@@ -673,7 +673,7 @@ parse_fungal_traits <- function(path) {
 #' @param path Character. Directory holding the extracted FungalRoot DwC-A.
 #' @return data.frame keyed on `genus` (also copied to `canonical_name`) with
 #'   `mycorrhizal_type`, `mycorrhizal_status`, and `mycorrhizal_records`.
-#' @export
+#' @noRd
 parse_fungalroot <- function(path) {
   find_csv <- function(want_cols) {
     csvs <- list.files(path, pattern = "\\.csv$", full.names = TRUE,
@@ -754,7 +754,7 @@ parse_fungalroot <- function(path) {
 #' @param path Character. Directory holding CSV/TXT/XLSX files extracted from
 #'   the AlgaeTraits archive.
 #' @return data.frame with canonical_name + algae trait columns.
-#' @export
+#' @noRd
 parse_algae_traits <- function(path) {
   csvs <- list.files(path, pattern = "\\.csv$", full.names = TRUE,
                      recursive = TRUE, ignore.case = TRUE)
@@ -985,7 +985,7 @@ parse_algae_traits <- function(path) {
 #'
 #' @param path Character. Path to the ReptTraits XLSX (or CSV/TSV).
 #' @return data.frame with canonical_name + reptile trait columns.
-#' @export
+#' @noRd
 parse_repttraits <- function(path) {
   ext <- tolower(tools::file_ext(path))
   if (ext == "csv") {
@@ -1090,7 +1090,7 @@ parse_repttraits <- function(path) {
 #' Parse LepTraits 1.0 butterfly consensus CSV
 #' @param path Character. Path to consensus.csv.
 #' @return data.frame with canonical_name + butterfly trait columns.
-#' @export
+#' @noRd
 parse_leptraits <- function(path) {
   df <- utils::read.csv(path, stringsAsFactors = FALSE)
 
@@ -1164,7 +1164,7 @@ parse_leptraits <- function(path) {
 #' Parse AnimalTraits observations CSV (aggregate to species medians)
 #' @param path Character. Path to observations.csv.
 #' @return data.frame with canonical_name + body_mass_kg + metabolic_rate_w.
-#' @export
+#' @noRd
 parse_animaltraits <- function(path) {
   df <- utils::read.csv(path, stringsAsFactors = FALSE,
                         fileEncoding = "UTF-8")
@@ -1225,7 +1225,7 @@ parse_animaltraits <- function(path) {
 #' Parse NW European Arthropod DwC-A (taxon + measurement + description)
 #' @param dir_path Character. Directory holding the DwC archive.
 #' @return data.frame with canonical_name + arthropod trait columns.
-#' @export
+#' @noRd
 parse_arthropod_traits <- function(dir_path) {
   find_file <- function(patterns) {
     for (p in patterns) {
@@ -1348,7 +1348,7 @@ parse_arthropod_traits <- function(dir_path) {
 #' Parse AnAge longevity and life-history traits (TSV from ZIP)
 #' @param path Character. Path to anage_*.txt.
 #' @return data.frame with canonical_name + AnAge trait columns.
-#' @export
+#' @noRd
 parse_anage <- function(path) {
   df <- utils::read.delim(path, stringsAsFactors = FALSE, quote = "")
 
@@ -1435,7 +1435,7 @@ parse_anage <- function(path) {
 #' Parse GloNAF taxon-region data (multiple CSVs/XLSXs from ZIP)
 #' @param dir_path Character. Directory containing the GloNAF files.
 #' @return data.frame with canonical_name + region_id + naturalized.
-#' @export
+#' @noRd
 parse_glonaf <- function(dir_path) {
   find_file <- function(patterns) {
     for (p in patterns) {
@@ -1666,7 +1666,7 @@ fold_accents <- function(x) {
 #'
 #' @param path Character. Path to the downloaded `baseflor.xlsx`.
 #' @return data.frame with `canonical_name` + 10 trait columns.
-#' @export
+#' @noRd
 parse_baseflor <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Package 'openxlsx2' is required to parse Baseflor XLSX.",
@@ -1802,7 +1802,7 @@ parse_baseflor <- function(path) {
 #'
 #' @param path Character. Path to the Ecoflora `results.csv` snapshot.
 #' @return data.frame with `canonical_name` + 18 `_uk` trait columns.
-#' @export
+#' @noRd
 parse_ecoflora <- function(path) {
   df <- utils::read.csv(path, stringsAsFactors = FALSE, na.strings = "NA",
                         colClasses = "character")
@@ -1947,7 +1947,7 @@ parse_ecoflora <- function(path) {
 #'
 #' @param path Character. Path to the FloraWeb `results_long.csv` snapshot.
 #' @return data.frame with `canonical_name` + the mapped `_de` trait columns.
-#' @export
+#' @noRd
 parse_floraweb <- function(path) {
   d <- utils::read.csv(path, stringsAsFactors = FALSE, colClasses = "character",
                        encoding = "UTF-8")

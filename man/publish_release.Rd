@@ -50,3 +50,10 @@ the new build's content-addressed copy beside those of earlier cuts, so every
 \code{.vtr} published before those copies existed is preserved under its own
 content-addressed name before it is replaced.
 }
+\examples{
+\dontrun{
+# needs the GitHub command line tool and write access to the repository
+publish_release("itis", "2026.10", "output/itis/itis.vtr",
+                repo = "owner/repository")
+}
+}

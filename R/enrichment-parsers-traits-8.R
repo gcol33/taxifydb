@@ -19,7 +19,7 @@
 #'
 #' @param path Directory of per-group CCDB statistics CSVs (or a single CSV).
 #' @return data.frame with canonical_name + chromosome-number traits.
-#' @export
+#' @noRd
 parse_ccdb <- function(path) {
   files <- if (dir.exists(path)) {
     list.files(path, pattern = "\\.csv$", full.names = TRUE)
@@ -88,7 +88,7 @@ parse_ccdb <- function(path) {
 #'
 #' @param path Path to `GMPD_main.csv` (or a directory containing it).
 #' @return data.frame with canonical_name (host) + parasite-summary traits.
-#' @export
+#' @noRd
 parse_gmpd <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "\\.csv$", full.names = TRUE)[1L]
@@ -142,7 +142,7 @@ parse_gmpd <- function(path) {
 #'
 #' @param path Path to `PLANTATT_19_Nov_08.xls` (or its directory).
 #' @return data.frame with canonical_name + British/Irish plant attributes.
-#' @export
+#' @noRd
 parse_plantatt <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "PLANTATT.*\\.xls$", full.names = TRUE,
@@ -184,7 +184,7 @@ parse_plantatt <- function(path) {
 #'
 #' @param path Path to `Bryoatt_updated_2017.xls` (or its directory).
 #' @return data.frame with canonical_name + British/Irish bryophyte attributes.
-#' @export
+#' @noRd
 parse_bryoatt <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "Bryoatt.*\\.xls$", full.names = TRUE,
@@ -229,7 +229,7 @@ parse_bryoatt <- function(path) {
 #'
 #' @param path Path to `CLO-PLA-traits.txt` (or a directory containing it).
 #' @return data.frame with canonical_name + CLO-PLA clonal / bud-bank traits.
-#' @export
+#' @noRd
 parse_clopla <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "CLO-PLA-traits\\.txt$", full.names = TRUE,

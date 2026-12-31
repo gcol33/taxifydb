@@ -7,8 +7,8 @@
 # value, `|`-delimited: for a categorical value the records that state that
 # value, for a numeric value the records entering the aggregate. The ids resolve
 # against a reference table (`ref_id`, `citation`, `doi`, plus any columns the
-# source adds) that the parser attaches with [attach_references()] and
-# [build_enrichment_vtr()] publishes as `<name>_references.vtr` next to the
+# source adds) that the parser attaches with `attach_references()` and
+# `build_enrichment_vtr()` publishes as `<name>_references.vtr` next to the
 # enrichment, declared in `meta.json` under `references`.
 
 
@@ -82,14 +82,14 @@
 #'
 #' Marks `df` as carrying per-value provenance: its `<col>_source` columns hold
 #' reference ids that resolve against `references`. [build_enrichment()] carries
-#' the table through name resolution and [build_enrichment_vtr()] publishes it.
+#' the table through name resolution and `build_enrichment_vtr()` publishes it.
 #'
 #' @param df The parser's data.frame, keyed on `canonical_name`.
 #' @param references data.frame with a unique character `ref_id`, a `citation`
 #'   (`NA` for an id the source names but gives no citation for) and a `doi`
 #'   (`NA` where the reference has none). Further columns are kept.
 #' @return `df`, with the table in its `references` attribute.
-#' @export
+#' @noRd
 attach_references <- function(df, references) {
   attr(df, "references") <- .validate_references(references)
   df

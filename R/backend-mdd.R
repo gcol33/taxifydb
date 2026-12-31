@@ -54,7 +54,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the directory holding the extracted CSVs.
-#' @export
+#' @noRd
 download_mdd <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   zip_path <- file.path(dest, "MDD.zip")
@@ -129,8 +129,8 @@ mdd_archive_release_date <- function(dir) {
 #'
 #' @param dir Character. Directory holding the extracted MDD CSVs.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_mdd <- function(dir, verbose = TRUE) {
   pick <- function(pattern) {
     f <- list.files(dir, pattern = pattern, full.names = TRUE)
@@ -265,16 +265,11 @@ read_mdd <- function(dir, verbose = TRUE) {
 }
 
 
-#' Build the Mammal Diversity Database backbone .vtr from source
-#'
-#' @param output_dir Character. Output directory.
-#' @param version Character or NULL. Defaults to the MDD version the downloaded
-#'   archive names in its species file (`MDD_v2.5_...species.csv`).
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_mdd <- function(output_dir = "output/mdd", version = NULL,
+build_mdd <- function(output_dir = NULL, version = NULL,
                       verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("mdd")
   tmp <- tempfile("mdd_")
   dir.create(tmp, recursive = TRUE)
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)

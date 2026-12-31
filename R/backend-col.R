@@ -63,7 +63,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the extracted COL directory.
-#' @export
+#' @noRd
 download_col <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -100,7 +100,7 @@ download_col <- function(dest = tempdir(), verbose = TRUE) {
 #' @param col_dir Character. Path to the extracted COL directory.
 #' @param verbose Logical.
 #' @return A normalized data.frame.
-#' @export
+#' @noRd
 read_col <- function(col_dir, verbose = TRUE) {
   tsv_path <- file.path(col_dir, "Taxon.tsv")
   if (!file.exists(tsv_path)) {
@@ -255,18 +255,11 @@ name_through_epithets <- function(name, specific, infraspecific) {
 }
 
 
-#' Build the COL backbone .vtr
-#'
-#' Also writes the SpeciesProfile.tsv (extinct/marine flags) as a separate
-#' `col_species_profile.vtr` next to the main backbone, if present.
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_col <- function(output_dir = "output/col", version = NULL,
+build_col <- function(output_dir = NULL, version = NULL,
                       verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("col")
   release <- release_from_date(.col_release)
   if (is.null(version)) version <- release$version
 

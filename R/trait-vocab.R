@@ -91,8 +91,8 @@
 #'
 #' @param scheme Character. Vocabulary name: `"tsita"` or `"fwt"`.
 #' @return A data.frame, one row per concept.
-#' @seealso [trait_crosswalk()]
-#' @export
+#' @seealso `trait_crosswalk()`
+#' @noRd
 trait_vocab <- function(scheme) {
   s <- .vocab_scheme(scheme)
   key <- paste0(scheme, ":vocab")
@@ -119,7 +119,7 @@ trait_vocab <- function(scheme) {
 #' The crosswalk from enrichment columns to a trait vocabulary
 #'
 #' Loads a vocabulary's crosswalk and resolves each concept key against
-#' [trait_vocab()], failing loudly on a key the vocabulary does not hold. A row
+#' `trait_vocab()`, failing loudly on a key the vocabulary does not hold. A row
 #' with an empty `raw_value` maps the column (the trait axis); a row with a
 #' `raw_value` maps one categorical value of that column onto a concept.
 #'
@@ -130,8 +130,8 @@ trait_vocab <- function(scheme) {
 #'   for an axis mapping), `concept` (the vocabulary key), `concept_id` (its
 #'   identifier), and any further columns the crosswalk carries (`unit` for
 #'   `"fwt"`: the unit a numeric column is recorded in).
-#' @seealso [trait_vocab()]
-#' @export
+#' @seealso `trait_vocab()`
+#' @noRd
 trait_crosswalk <- function(scheme, enrichment = NULL) {
   s <- .vocab_scheme(scheme)
   key <- paste0(scheme, ":xwalk")

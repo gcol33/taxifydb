@@ -2,7 +2,7 @@
 #
 # The euromed backbone (R/backend-euromed.R) holds names, ids and synonymy. The
 # same CyberTaxonomy CDM server states, per accepted taxon, its status in each
-# Euro+Med area. inst/py/crawlers/crawl_euromed_distribution.py freezes those
+# Euro+Med area. scripts/py/crawlers/crawl_euromed_distribution.py freezes those
 # Distribution elements as euromed_distribution.jsonl, one line per accepted
 # taxon carrying the taxon's CDM UUID (the euromed backbone's `taxon_id`), its
 # canonical name and one record per (area, status, citing reference set).
@@ -86,8 +86,8 @@
 #' @return data.frame with `canonical_name`, `area_code`, `area_name`,
 #'   `area_level`, `iso2`, `euromed_status`, `euromed_status_detail`,
 #'   `euromed_status_source` and `taxon_id`, with a reference table
-#'   (`ref_id`, `citation`, `doi`) attached by [attach_references()].
-#' @export
+#'   (`ref_id`, `citation`, `doi`) attached by `attach_references()`.
+#' @noRd
 parse_euromed_distribution <- function(path) {
   if (!requireNamespace("jsonlite", quietly = TRUE)) {
     stop("jsonlite is required to parse the Euro+Med distribution snapshot.",

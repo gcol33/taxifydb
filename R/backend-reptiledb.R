@@ -30,7 +30,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Named list with paths: `taxa`, `synonyms`, `checklist`.
-#' @export
+#' @noRd
 download_reptiledb <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -60,10 +60,10 @@ download_reptiledb <- function(dest = tempdir(), verbose = TRUE) {
 
 #' Read and normalize the Reptile Database
 #'
-#' @param paths Named list from [download_reptiledb()].
+#' @param paths Named list from `download_reptiledb()`.
 #' @param verbose Logical.
 #' @return A normalized backbone data.frame.
-#' @export
+#' @noRd
 read_reptiledb <- function(paths, verbose = TRUE) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Package 'openxlsx2' is required to read the Reptile Database synonyms.",
@@ -210,15 +210,11 @@ read_reptiledb <- function(paths, verbose = TRUE) {
 }
 
 
-#' Build the Reptile Database backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_reptiledb <- function(output_dir = "output/reptiledb", version = NULL,
+build_reptiledb <- function(output_dir = NULL, version = NULL,
                             verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("reptiledb")
   release <- release_from_date(.reptiledb_checklist_release)
   if (is.null(version)) version <- release$version
 

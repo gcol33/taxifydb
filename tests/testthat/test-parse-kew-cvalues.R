@@ -9,6 +9,7 @@
 # counts of haploid-dominant bryophytes. The reduction must leave those alone.
 
 kew_page <- function(rows) {
+  skip_if_not_installed("rvest")
   cell <- function(x) paste0("<td>", x, "</td>")
   body <- vapply(seq_len(nrow(rows)), function(i) {
     paste0("<tr>", paste0(vapply(rows[i, ], cell, character(1L)),

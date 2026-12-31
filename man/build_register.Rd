@@ -2,40 +2,47 @@
 % Please edit documentation in R/register.R
 \name{build_register}
 \alias{build_register}
-\title{Build both genus_register.vtr and backend_coverage.vtr}
+\title{Build the genus register and backbone coverage}
 \usage{
 build_register(
   backbone_paths = NULL,
   version = NULL,
-  manifest_path = "manifest/manifest.json",
+  manifest_path = NULL,
   verbose = TRUE
 )
 }
 \arguments{
-\item{backbone_paths}{Named list/character vector or \code{NULL}. Explicit
-\code{.vtr} path overrides for one or more of \code{\link[=register_backbones]{register_backbones()}}.
-Backbones not named here resolve from \verb{output/<name>/<name>.vtr} (a
-prior \code{\link[=build_backend]{build_backend()}} run) or from the version published in
-\code{manifest.json}.}
+\item{backbone_paths}{Named list or character vector, or \code{NULL}. Paths of
+backbone \code{.vtr} files to use, named by backbone.}
 
-\item{version}{Character or \code{NULL}. Version string for the build. If
-\code{NULL}, defaults to the current \code{YYYY.MM}.}
+\item{version}{Character or \code{NULL}. Version string for the build. \code{NULL}
+uses the current \code{YYYY.MM}.}
 
-\item{manifest_path}{Character. Path to \code{manifest.json}, used to resolve
-backbones not present locally.}
+\item{manifest_path}{Character or \code{NULL}. A \code{manifest.json} naming the
+published builds. \code{NULL} reads \code{getOption("taxifydb.manifest")}, or the
+manifest of the taxifydb repository when that option is not set.}
 
-\item{verbose}{Logical. Print progress messages. Default \code{TRUE}.}
+\item{verbose}{Logical. Print progress messages.}
 }
 \value{
-Named list with paths to \code{genus_register.vtr} and
-\code{backend_coverage.vtr} (invisibly).
+Named list with the paths of \code{genus_register.vtr} (\code{register}) and
+\code{backend_coverage.vtr} (\code{coverage}), invisibly.
 }
 \description{
-Convenience wrapper that calls \code{\link[=build_genus_register]{build_genus_register()}} and
-\code{\link[=build_backend_coverage]{build_backend_coverage()}} in sequence. Resolves every backbone's \code{.vtr}
-exactly once (via \code{resolve_register_backbone_paths()}, downloading into
-\verb{output/genus_register/_cache} when needed) and passes the fully resolved
-paths to both builders as \code{backbone_paths}, so a manifest-downloaded
-backbone (several hundred MB each, ~5 GB across the set) is fetched once
-for both artifacts rather than once per builder.
+Unions the genera of a fixed set of backbones into \code{genus_register.vtr}
+(one row per genus, with its classification and life form) and
+\code{backend_coverage.vtr} (one row per genus and backbone). The set does not
+depend on which backbones are installed, so two machines build the same
+register.
+}
+\details{
+A backbone that is neither named in \code{backbone_paths} nor found as an earlier
+build in the output directory is downloaded from the published release. The
+whole set is about 2 GB, and each file is fetched once.
+}
+\examples{
+\dontrun{
+# downloads about 2 GB of backbones
+build_register()
+}
 }

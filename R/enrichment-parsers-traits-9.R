@@ -38,7 +38,7 @@
 #'
 #' @param path Character. Path to the downloaded `HydraEvol2020.csv`.
 #' @return data.frame with `canonical_name` plus hydraulic trait columns.
-#' @export
+#' @noRd
 parse_hydraulics <- function(path) {
   d <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE)
 
@@ -91,7 +91,7 @@ parse_hydraulics <- function(path) {
 #'
 #' @param path Character. Path to the downloaded `.xlsx`.
 #' @return data.frame with `canonical_name` (genus) plus nodulation columns.
-#' @export
+#' @noRd
 parse_noddb <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Parsing NodDB requires the 'openxlsx2' package.", call. = FALSE)
@@ -199,7 +199,7 @@ parse_noddb <- function(path) {
 #'   `FAPROTAX.txt` itself.
 #' @return data.frame with `canonical_name`, `faprotax_functions`,
 #'   `faprotax_n_functions`.
-#' @export
+#' @noRd
 parse_faprotax <- function(path) {
   f <- path
   if (dir.exists(path)) {
@@ -315,7 +315,7 @@ parse_faprotax <- function(path) {
 #'
 #' @param path Character. Directory holding the downloaded VIRION files.
 #' @return data.frame with `canonical_name` plus virus association counts.
-#' @export
+#' @noRd
 parse_virion <- function(path) {
   pick <- function(pat) {
     hits <- list.files(path, pattern = pat, full.names = TRUE, recursive = TRUE)
@@ -412,7 +412,7 @@ parse_virion <- function(path) {
 #'
 #' @param path Character. Directory holding the unpacked sWorm release.
 #' @return data.frame with `canonical_name` and `ecological_group`.
-#' @export
+#' @noRd
 parse_sworm <- function(path) {
   hits <- list.files(path, pattern = "^SppOccData_sWorm.*\\.csv$",
                      full.names = TRUE, recursive = TRUE)

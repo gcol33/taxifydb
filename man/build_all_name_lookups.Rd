@@ -19,3 +19,9 @@ Character vector of paths to the built lookups.
 Locates each backbone in the user's taxify data dir and writes a
 \verb{\{backend\}_name_lookup.vtr} alongside it.
 }
+\examples{
+\dontrun{
+# reads the backbones installed by taxify and writes beside them
+build_all_name_lookups()
+}
+}

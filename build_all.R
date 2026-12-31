@@ -11,6 +11,10 @@
 # A publish releases the build under the source version it recorded in
 # output/<backend>/<backend>.meta.
 
+# Builds and the manifest live in this checkout.
+options(taxifydb.output_dir = "output",
+        taxifydb.manifest = "manifest/manifest.json")
+
 args <- commandArgs(trailingOnly = TRUE)
 action <- if (length(args) >= 1L) args[1L] else "all"
 

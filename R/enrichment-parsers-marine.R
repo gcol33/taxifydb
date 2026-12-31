@@ -8,7 +8,7 @@
 # frozen mrgid -> ecoregion crosswalk, giving the marine analogue of the WCVP
 # range table: canonical_name + region_code (MEOW ECO_CODE) + native_status.
 #
-# The two frozen snapshots are produced by inst/py/crawlers:
+# The two frozen snapshots are produced by scripts/py/crawlers:
 #   worms_distributions.jsonl  -- one line per (species, MRGID) distribution
 #                                 record, keyed on the accepted canonical name
 #                                 (crawl_worms_distributions.py)
@@ -42,7 +42,7 @@
 #'   (or `*.ndjson`) and `mrgid_meow.tsv`.
 #' @return data.frame with `canonical_name`, `region_code` (MEOW ECO_CODE as a
 #'   string), `ecoregion`, `province`, `realm`, and `native_status`.
-#' @export
+#' @noRd
 parse_marine_distribution <- function(dir_path) {
   dist_file <- list.files(
     dir_path, pattern = "worms_distributions.*\\.(jsonl|ndjson)$",

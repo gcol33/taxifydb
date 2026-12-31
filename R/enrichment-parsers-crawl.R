@@ -4,7 +4,7 @@
 #   parse_bacdive   BacDive open /fetch strains -> per-species microbial traits
 #   parse_globi     GloBI interaction edges -> per-species interaction degree
 #
-# The snapshots are produced by inst/py/crawlers/crawl_{italic,bacdive,globi}.py
+# The snapshots are produced by scripts/py/crawlers/crawl_{italic,bacdive,globi}.py
 # on a network machine and hosted as release assets; these parsers read the
 # frozen snapshot, exactly like the ecoflora/floraweb scrape snapshots.
 
@@ -20,7 +20,7 @@
 #'
 #' @param path Character. Path to `italic.jsonl`.
 #' @return data.frame with `canonical_name` + lichen trait columns.
-#' @export
+#' @noRd
 parse_italic <- function(path) {
   if (!requireNamespace("jsonlite", quietly = TRUE)) {
     stop("jsonlite is required to parse the ITALIC snapshot.", call. = FALSE)
@@ -83,7 +83,7 @@ parse_italic <- function(path) {
 #'
 #' @param path Character. Path to `bacdive.jsonl.gz`.
 #' @return data.frame with `canonical_name` + microbial trait columns.
-#' @export
+#' @noRd
 parse_bacdive <- function(path) {
   if (!requireNamespace("jsonlite", quietly = TRUE)) {
     stop("jsonlite is required to parse the BacDive snapshot.", call. = FALSE)
@@ -194,7 +194,7 @@ parse_bacdive <- function(path) {
 #' @param path Character. Path to `globi_edges.tsv.gz`.
 #' @return data.frame with `canonical_name`, `interaction_degree`,
 #'   `n_interaction_types`, `n_interaction_records`.
-#' @export
+#' @noRd
 parse_globi <- function(path) {
   e <- if (requireNamespace("data.table", quietly = TRUE)) {
     as.data.frame(

@@ -10,7 +10,7 @@
 # realms; the ecoregion is the finest grain and its ECO_CODE is the join key
 # both here and in the marine_distribution enrichment. The GeoJSON is a frozen
 # snapshot released as a taxifydb asset, assembled from the Marine Regions WFS
-# (CC BY) by inst/py/crawlers/build_meow_geojson.py -- it joins the
+# (CC BY) by scripts/py/crawlers/build_meow_geojson.py -- it joins the
 # Ecoregions:ecoregions, :provinces and :realm layers into one file with
 # eco_code / ecoregion / province / realm properties (the canonical MEOW
 # shapefile is a form-gated download with no stable URL). Frozen like the
@@ -28,7 +28,7 @@
 #' @param dest Character. Output path for the downloaded GeoJSON.
 #' @param verbose Logical.
 #' @return The path to the downloaded GeoJSON (invisibly).
-#' @export
+#' @noRd
 download_meow <- function(dest = tempfile(fileext = ".geojson"),
                           verbose = TRUE) {
   h <- curl::new_handle()
@@ -46,7 +46,7 @@ download_meow <- function(dest = tempfile(fileext = ".geojson"),
 #' `ring` indexes the ring within a polygon (`1` is the outer boundary, `2+`
 #' are holes), and `seq` is the vertex order within a ring. This captures the
 #' full polygon topology so the runtime can rebuild native, terra, or sf
-#' geometry from the same source, exactly like [read_wgsrpd()].
+#' geometry from the same source, exactly like `read_wgsrpd()`.
 #'
 #' The ecoregion code property is matched case-insensitively, preferring
 #' `ECO_CODE`; falling back to `ECO_CODE_X`, then any `eco*code` property.
@@ -54,7 +54,7 @@ download_meow <- function(dest = tempfile(fileext = ".geojson"),
 #' @param path Character. Path to a MEOW ecoregion GeoJSON file.
 #' @return A data.frame with columns `code`, `geom`, `ring`, `seq`, `lon`,
 #'   `lat`, sorted by `code`, `geom`, `ring`, `seq`.
-#' @export
+#' @noRd
 read_meow <- function(path) {
   gj <- jsonlite::fromJSON(path, simplifyVector = FALSE)
   if (is.null(gj$features)) {
@@ -115,26 +115,12 @@ read_meow <- function(path) {
 }
 
 
-#' Build the MEOW ecoregion boundary `.vtr`
-#'
-#' Downloads the MEOW ecoregion GeoJSON snapshot (or reads a local copy),
-#' parses it to a long-format vertex table, and writes `meow.vtr` with an index
-#' on `code` and a metadata sidecar. taxify downloads this pre-built `.vtr` and
-#' rebuilds the boundary geometry offline, so the runtime never fetches the
-#' GeoJSON. The marine analogue of [build_wgsrpd()].
-#'
-#' @param output_dir Character. Output directory. Default: `output/meow`.
-#' @param version Character or NULL. Version string. Defaults to the frozen
-#'   snapshot's version.
-#' @param source_path Character or NULL. A local GeoJSON to parse instead of
-#'   downloading (for offline builds and testing).
-#' @param verbose Logical.
-#' @return Path to the built `.vtr` (invisibly).
+#' @rdname build_backend
 #' @export
 build_meow <- function(output_dir = NULL, version = NULL,
                        source_path = NULL, verbose = TRUE) {
   version <- version %||% .meow_snapshot_version
-  output_dir <- output_dir %||% file.path("output", "meow")
+  output_dir <- output_dir %||% .output_dir("meow")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
   gj_path <- source_path %||% download_meow(verbose = verbose)

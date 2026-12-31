@@ -52,7 +52,7 @@ ott_release_date <- function() {
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the extraction directory containing taxonomy.tsv.
-#' @export
+#' @noRd
 download_ott <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 
@@ -89,7 +89,7 @@ download_ott <- function(dest = tempdir(), verbose = TRUE) {
 #' @param ott_dir Character. Path to the extracted OTT directory.
 #' @param verbose Logical.
 #' @return A normalized data.frame.
-#' @export
+#' @noRd
 read_ott <- function(ott_dir, verbose = TRUE) {
   if (verbose) message("Reading taxonomy.tsv...")
   tsv_path <- file.path(ott_dir, "taxonomy.tsv")
@@ -195,15 +195,11 @@ read_ott <- function(ott_dir, verbose = TRUE) {
 }
 
 
-#' Build the OTT backbone .vtr
-#'
-#' @param output_dir Character.
-#' @param version Character or NULL.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_ott <- function(output_dir = "output/ott", version = NULL,
+build_ott <- function(output_dir = NULL, version = NULL,
                       verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("ott")
   if (is.null(version)) version <- .ott_version_default
 
   tmp <- tempfile("ott_")

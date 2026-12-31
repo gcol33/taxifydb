@@ -22,3 +22,7 @@
 ^README\.Rmd$
 ^sidecars$
 ^\.claude$
+^all$
+^data-raw$
+^cran-comments\.md$
+^\.Rprofile$

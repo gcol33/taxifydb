@@ -1,4 +1,4 @@
-# CLI wrapper over taxifydb::vtr_changed(), called by both build workflows to
+# CLI wrapper over taxifydb:::vtr_changed(), called by both build workflows to
 # decide whether a release is warranted. Prints "true" or "false" for a step
 # output; the decision itself lives in the package, where it is tested.
 #
@@ -11,7 +11,7 @@ backend  <- args[[2L]]
 vtr_path <- args[[3L]]
 version  <- taxifydb:::.backbone_release_version(dirname(vtr_path), backend)
 
-changed <- taxifydb::vtr_changed(
+changed <- taxifydb:::vtr_changed(
   manifest_path = args[[1L]],
   backend_name  = backend,
   vtr_path      = vtr_path,

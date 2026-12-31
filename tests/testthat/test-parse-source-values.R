@@ -95,6 +95,7 @@ test_that("parse_repttraits keeps the No of a yes-no trait", {
 })
 
 test_that("parse_wcvp finds its files by name, not by folder", {
+  skip_if_not_installed("data.table")
   dir <- file.path(withr::local_tempdir(), "names_and_distribution")
   dir.create(dir)
   utils::write.table(

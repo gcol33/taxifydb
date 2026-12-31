@@ -25,7 +25,7 @@
 #'
 #' @param path Character. Path to `betdata.txt`.
 #' @return data.frame with canonical_name + bryophyte traits.
-#' @export
+#' @noRd
 parse_bet <- function(path) {
   df <- utils::read.table(path, header = TRUE, sep = " ", quote = "\"",
                           na.strings = "NA", stringsAsFactors = FALSE,
@@ -125,7 +125,7 @@ parse_bet <- function(path) {
 #'
 #' @param path Character. Path to `Trait_data.csv`.
 #' @return data.frame with canonical_name + mammal traits.
-#' @export
+#' @noRd
 parse_phylacine <- function(path) {
   df <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE,
                         na.strings = "NA")
@@ -202,7 +202,7 @@ parse_phylacine <- function(path) {
 #'
 #' @param path Character. Path to `CheloniansTraits dataset.xlsx`.
 #' @return data.frame with canonical_name + turtle traits.
-#' @export
+#' @noRd
 parse_chelonians <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Package 'openxlsx2' is required to parse CheloniansTraits.",
@@ -268,7 +268,7 @@ parse_chelonians <- function(path) {
 #'
 #' @param path Character. Path to the BIRDBASE xlsx.
 #' @return data.frame with canonical_name + bird traits.
-#' @export
+#' @noRd
 parse_birdbase <- function(path) {
   if (!requireNamespace("openxlsx2", quietly = TRUE)) {
     stop("Package 'openxlsx2' is required to parse BIRDBASE.", call. = FALSE)

@@ -23,7 +23,7 @@
 #'   backbone ([list_backends()]).
 #' @param verbose Logical.
 #' @param use_lookup Logical. Try the hash-join fast path first. Default `TRUE`.
-#' @param reverse_hop Logical. Add the reverse hop; see [resolve_name_map()].
+#' @param reverse_hop Logical. Add the reverse hop; see `resolve_name_map()`.
 #' @param strict Logical. Error, rather than warn, when a requested backbone
 #'   has no `name_lookup.vtr`. Set for production asset builds.
 #' @param reduce_fn Function `(df, group_cols)` collapsing the expanded table to
@@ -31,12 +31,12 @@
 #'   trait-richest row (`.dedup_keep_richest()`); an enrichment whose value is a
 #'   reduction over records (e.g. an earliest first-record year) supplies its
 #'   own so synonyms collapse by that rule, not by row richness.
-#' @param grain `"species"` (default) or `"genus"`; see [resolve_name_map()].
+#' @param grain `"species"` (default) or `"genus"`; see `resolve_name_map()`.
 #' @param kingdom Character vector or `NULL`; the kingdoms the source covers.
-#'   See [resolve_name_map()].
+#'   See `resolve_name_map()`.
 #' @return The expanded data.frame, carrying a `resolved_backbones` attribute
 #'   naming the backbones the expansion actually reached.
-#' @export
+#' @noRd
 resolve_enrichment_names <- function(df,
                                      group_cols = NULL,
                                      backends = list_backends(),
@@ -92,7 +92,7 @@ resolve_enrichment_names <- function(df,
 
 #' Resolve non-aggregate enrichment names against all taxify backends
 #'
-#' Internal worker for [resolve_enrichment_names()]; expands each name to all
+#' Internal worker for `resolve_enrichment_names()`; expands each name to all
 #' unique accepted names across the requested backends. See the wrapper for the
 #' aggregate-handling contract.
 #' @noRd
@@ -148,7 +148,7 @@ resolve_enrichment_names <- function(df,
 #'
 #' Resolves a vector of source names to every distinct accepted name they map
 #' to across the requested taxify backends, returning the long
-#' `(input_name, accepted_name)` mapping used by [resolve_enrichment_names()].
+#' `(input_name, accepted_name)` mapping used by `resolve_enrichment_names()`.
 #' Names that resolve nowhere are self-mapped (`accepted_name == input_name`).
 #'
 #' Exposed so that rollup enrichments (host breadth, interaction degree) can
@@ -183,7 +183,7 @@ resolve_enrichment_names <- function(df,
 #'   are homonyms across the zoological and botanical codes far more often
 #'   than binomials are. Applies to the lookup fast path only.
 #' @return data.frame with columns `input_name`, `accepted_name`.
-#' @export
+#' @noRd
 resolve_name_map <- function(names,
                              backends = list_backends(),
                              verbose = TRUE, use_lookup = TRUE,
@@ -508,14 +508,7 @@ resolve_name_map <- function(names,
 #' Find pre-built name_lookup.vtr files in the user's taxify data dir
 #' @noRd
 .find_lookup_paths <- function(backends) {
-  data_root <- if (requireNamespace("taxify", quietly = TRUE)) {
-    tryCatch(taxify::taxify_data_dir(), error = function(e) NULL)
-  } else {
-    NULL
-  }
-  if (is.null(data_root)) {
-    data_root <- file.path(Sys.getenv("APPDATA"), "R", "data", "R", "taxify")
-  }
+  data_root <- taxify::taxify_data_dir()
 
   paths <- character()
   for (b in backends) {
@@ -554,7 +547,7 @@ resolve_name_map <- function(names,
 #'
 #' * aggregates and species groups (`Xanthium orientale agg`,
 #'   `Taraxacum officinale group`) take the aggregate route
-#'   [resolve_enrichment_names()] folds to `<binomial> agg.`, on the parsed
+#'   `resolve_enrichment_names()` folds to `<binomial> agg.`, on the parsed
 #'   binomial so an author in the name does not split the key;
 #' * a record naming two taxa (`Cakile edentula - Cakile maritima`,
 #'   `Lepidium didymum/squamatum`) would credit the pair to its first member;

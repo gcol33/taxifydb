@@ -27,7 +27,7 @@
 #' @param out_path Character. Lookup .vtr destination.
 #' @param verbose Logical.
 #' @return `out_path` (invisibly).
-#' @export
+#' @noRd
 build_name_lookup <- function(bb_path, out_path, verbose = TRUE) {
   if (!file.exists(bb_path)) {
     stop(sprintf("backbone .vtr not found: %s", bb_path), call. = FALSE)
@@ -173,17 +173,15 @@ build_name_lookup <- function(bb_path, out_path, verbose = TRUE) {
 #'   ([list_backends()]).
 #' @param overwrite Logical. Rebuild even if the lookup .vtr already exists.
 #' @return Character vector of paths to the built lookups.
+#' @examples
+#' \dontrun{
+#' # reads the backbones installed by taxify and writes beside them
+#' build_all_name_lookups()
+#' }
 #' @export
 build_all_name_lookups <- function(backends = list_backends(),
                                    overwrite = FALSE) {
-  data_root <- if (requireNamespace("taxify", quietly = TRUE)) {
-    tryCatch(taxify::taxify_data_dir(), error = function(e) NULL)
-  } else {
-    NULL
-  }
-  if (is.null(data_root)) {
-    data_root <- file.path(Sys.getenv("APPDATA"), "R", "data", "R", "taxify")
-  }
+  data_root <- taxify::taxify_data_dir()
 
   paths <- character()
   for (bb in backends) {

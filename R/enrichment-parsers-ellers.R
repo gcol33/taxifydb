@@ -39,7 +39,7 @@
 #'   containing it).
 #' @return data.frame with `canonical_name` and the `ellers_*` trait columns,
 #'   one row per species.
-#' @export
+#' @noRd
 parse_ellers_collembola <- function(path) {
   file <- if (dir.exists(path)) {
     f <- list.files(path, pattern = "(?i)collembola.*\\.csv$", full.names = TRUE)

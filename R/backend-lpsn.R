@@ -76,7 +76,7 @@
 #' @param dest Character. Destination directory.
 #' @param verbose Logical.
 #' @return Path to the directory holding the extracted `NameUsage.tsv`.
-#' @export
+#' @noRd
 download_lpsn <- function(dest = tempdir(), verbose = TRUE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   zip_path <- file.path(dest, "lpsn_coldp.zip")
@@ -122,8 +122,8 @@ download_lpsn <- function(dest = tempdir(), verbose = TRUE) {
 #'
 #' @param lpsn_dir Character. Directory holding `NameUsage.tsv`.
 #' @param verbose Logical.
-#' @return A normalized data.frame ready for [precompute_backbone()].
-#' @export
+#' @return A normalized data.frame ready for `precompute_backbone()`.
+#' @noRd
 read_lpsn <- function(lpsn_dir, verbose = TRUE) {
   f <- list.files(lpsn_dir, pattern = "NameUsage\\.tsv$",
                   ignore.case = TRUE, full.names = TRUE)
@@ -276,16 +276,11 @@ read_lpsn <- function(lpsn_dir, verbose = TRUE) {
 }
 
 
-#' Build the LPSN backbone .vtr from source
-#'
-#' @param output_dir Character. Output directory.
-#' @param version Character or NULL. Defaults to the release ChecklistBank
-#'   currently serves.
-#' @param verbose Logical.
-#' @return Path to the .vtr file (invisibly).
+#' @rdname build_backend
 #' @export
-build_lpsn <- function(output_dir = "output/lpsn", version = NULL,
+build_lpsn <- function(output_dir = NULL, version = NULL,
                        verbose = TRUE) {
+  output_dir <- output_dir %||% .output_dir("lpsn")
   release <- checklistbank_release(.lpsn_dataset_key)
   if (is.null(version)) version <- release$version
 

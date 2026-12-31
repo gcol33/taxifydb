@@ -22,7 +22,7 @@
 #' @param path Directory holding the extracted archive (with a `data/`
 #'   subdirectory) or a path directly to that `data/` directory.
 #' @return data.frame with canonical_name + freshwater thermal-limit traits.
-#' @export
+#' @noRd
 parse_thermofresh <- function(path) {
   find1 <- function(pat) {
     f <- list.files(path, pattern = pat, recursive = TRUE, full.names = TRUE)
@@ -74,7 +74,7 @@ parse_thermofresh <- function(path) {
 #'
 #' @param path Directory holding the three source CSVs.
 #' @return data.frame with canonical_name (genus) + protist traits.
-#' @export
+#' @noRd
 parse_ramond <- function(path) {
   files <- list.files(path, pattern = "\\.csv$", full.names = TRUE)
   if (!length(files)) stop("Ramond: no source CSVs found.", call. = FALSE)
@@ -121,7 +121,7 @@ parse_ramond <- function(path) {
 #'
 #' @param path Path to the "Insect Traits by Genus" CSV.
 #' @return data.frame with canonical_name (genus) + freshwater-insect traits.
-#' @export
+#' @noRd
 parse_fw_insects_conus <- function(path) {
   f <- if (dir.exists(path)) {
     list.files(path, pattern = "\\.csv$", full.names = TRUE)[1L]
@@ -148,7 +148,7 @@ parse_fw_insects_conus <- function(path) {
 #'
 #' @param path Directory holding the thematic trait CSVs.
 #' @return data.frame with canonical_name + European bat traits.
-#' @export
+#' @noRd
 parse_eurobat <- function(path) {
   files <- list.files(path, pattern = "^[0-9].*\\.csv$", full.names = TRUE)
   if (!length(files)) stop("EuroBaTrait: no thematic CSVs found.", call. = FALSE)

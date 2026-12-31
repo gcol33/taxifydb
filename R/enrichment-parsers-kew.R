@@ -33,7 +33,7 @@
 #'   `thousand_seed_weight` (grams per 1000 seeds, median),
 #'   `n_seed_weight_records`, `storage_behaviour`, `oil_content_pct`,
 #'   `protein_content_pct`, `lifeform` (Raunkiaer code), and `fruit_type`.
-#' @export
+#' @noRd
 parse_kew_sid <- function(path) {
   rd <- function(nm) {
     f <- file.path(path, paste0(nm, ".rds"))

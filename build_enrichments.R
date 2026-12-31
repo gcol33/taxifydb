@@ -26,6 +26,11 @@
 # alongside) taxify's runtime inst/manifest_v3.json. Updating both together is the
 # point -- a publish that touches only one leaves the two drifting (issue #20).
 
+# Builds and the manifest live in this checkout.
+options(taxifydb.output_dir = "output",
+        taxifydb.manifest = "manifest/manifest.json")
+source("scripts/fetch-helper.R")
+
 args <- commandArgs(trailingOnly = TRUE)
 action <- if (length(args) >= 1L) args[1L] else "all"
 output_dir <- if (length(args) >= 2L) args[2L] else "output/enrichment"
@@ -105,7 +110,7 @@ if (action == "publish") {
       # A leftover .vtr from an earlier source release is indistinguishable
       # from a current one on disk, so the reuse is gated on its sidecar
       # still naming the source the registry names.
-      taxifydb::assert_built_matches_registry(name, existing)
+      taxifydb:::assert_built_matches_registry(name, existing)
       message(sprintf("RESUME: reusing built %s", basename(existing)))
       built[[name]] <- existing
       next

@@ -14,7 +14,7 @@
 #'
 #' @param path Path to the Sharkipedia traits CSV.
 #' @return data.frame with canonical_name + traits.
-#' @export
+#' @noRd
 parse_sharkipedia <- function(path) {
   d <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE,
                        fileEncoding = "UTF-8")
@@ -60,7 +60,7 @@ parse_sharkipedia <- function(path) {
 #' @param path Path to NestTrait_v2.csv.
 #' @return data.frame with canonical_name + nest trait flags + the three
 #'   collapsed categorical columns.
-#' @export
+#' @noRd
 parse_nesttrait <- function(path) {
   d <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE,
                        fileEncoding = "UTF-8")
@@ -132,7 +132,7 @@ parse_nesttrait <- function(path) {
 #'
 #' @param path Path to OctocoralTraits_v2_2.csv.
 #' @return data.frame with canonical_name + traits.
-#' @export
+#' @noRd
 parse_octocoral <- function(path) {
   d <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE,
                        fileEncoding = "UTF-8")
@@ -179,7 +179,7 @@ parse_octocoral <- function(path) {
 #'
 #' @param path Path to the phytoplankton metrics xlsx.
 #' @return data.frame with canonical_name + cell metrics.
-#' @export
+#' @noRd
 parse_rimet_phyto <- function(path) {
   d <- openxlsx2::read_xlsx(path)
   nm <- names(d)
@@ -219,7 +219,7 @@ parse_rimet_phyto <- function(path) {
 #'
 #' @param path Directory holding Anura.csv / Caudata.csv / Gymnophiona.csv.
 #' @return data.frame with canonical_name + morphometrics + taxon_order.
-#' @export
+#' @noRd
 parse_huang_amph <- function(path) {
   ord_files <- c(Anura = "Anura.csv", Caudata = "Caudata.csv",
                  Gymnophiona = "Gymnophiona.csv")
@@ -285,7 +285,7 @@ parse_huang_amph <- function(path) {
 #'
 #' @param path Path to the morphological dataset CSV.
 #' @return data.frame with canonical_name + bee morphometrics.
-#' @export
+#' @noRd
 parse_bee_ostwald <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   nm0 <- as.character(d$verbatimAcceptedNameUsage)
@@ -321,7 +321,7 @@ parse_bee_ostwald <- function(path) {
 #'
 #' @param path Path to Curated_data.csv.
 #' @return data.frame with canonical_name + thermal/size traits.
-#' @export
+#' @noRd
 parse_pottier <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   num <- function(col) {
@@ -356,7 +356,7 @@ parse_pottier <- function(path) {
 #'
 #' @param path Path to the Fish_aspects CSV.
 #' @return data.frame with canonical_name + reef-fish traits.
-#' @export
+#' @noRd
 parse_quimbayo <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   num <- function(c) if (c %in% names(d)) suppressWarnings(as.numeric(d[[c]])) else rep(NA_real_, nrow(d))
@@ -401,7 +401,7 @@ parse_quimbayo <- function(path) {
 #'
 #' @param path Path to the trait CSV.
 #' @return data.frame with canonical_name + morphometrics.
-#' @export
+#' @noRd
 parse_saproxylic <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   num <- function(c) if (c %in% names(d)) suppressWarnings(as.numeric(d[[c]])) else rep(NA_real_, nrow(d))
@@ -441,7 +441,7 @@ parse_saproxylic <- function(path) {
 #'
 #' @param path Path to the OPD CSV.
 #' @return data.frame with canonical_name + odonate traits.
-#' @export
+#' @noRd
 parse_odonata <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   cats <- c("territoriality", "flight_mode", "mate_guarding",
@@ -465,7 +465,7 @@ parse_odonata <- function(path) {
 #'
 #' @param path Path to the pelagic trait CSV.
 #' @return data.frame with canonical_name + traits.
-#' @export
+#' @noRd
 parse_pelagic <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   # The database writes a missing value as -9999, in text columns too.
@@ -514,7 +514,7 @@ parse_pelagic <- function(path) {
 #'
 #' @param path Directory holding mammal.csv and bird.csv.
 #' @return data.frame with canonical_name + traits.
-#' @export
+#' @noRd
 parse_frugivoria <- function(path) {
   rd <- function(f, grp, dietcol) {
     p <- file.path(path, f)
@@ -563,7 +563,7 @@ parse_frugivoria <- function(path) {
 #'
 #' @param path Path to converted_experts_classification.csv.
 #' @return data.frame with canonical_name + trophic_guild.
-#' @export
+#' @noRd
 parse_parravicini <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   expert_cols <- names(d)[grepl("^r[a-z]+$", names(d))]
@@ -592,7 +592,7 @@ parse_parravicini <- function(path) {
 #'
 #' @param path Path to the Beukhof trait xlsx.
 #' @return data.frame with canonical_name + marine-fish traits.
-#' @export
+#' @noRd
 parse_beukhof <- function(path) {
   d <- openxlsx2::read_xlsx(path, sheet = 1)
   sp <- trimws(as.character(d$taxon))
@@ -635,7 +635,7 @@ parse_beukhof <- function(path) {
 #'
 #' @param path Path to the level-2 trait CSV.
 #' @return data.frame with canonical_name + zooplankton traits.
-#' @export
+#' @noRd
 parse_zooplankton <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   long <- data.frame(
@@ -669,7 +669,7 @@ parse_zooplankton <- function(path) {
 #'
 #' @param path Directory holding mof.csv and taxon.csv.
 #' @return data.frame with canonical_name + pollinator traits.
-#' @export
+#' @noRd
 parse_eupolltrait <- function(path) {
   mof <- data.table::fread(file.path(path, "mof.csv"), encoding = "Latin-1",
                            data.table = FALSE)
@@ -744,7 +744,7 @@ parse_eupolltrait <- function(path) {
 #' @param path Path to the DISPERSE xlsx.
 #' @return data.frame with canonical_name (genus) + dominant-modality traits +
 #'   the three `_mid` midpoint columns.
-#' @export
+#' @noRd
 parse_disperse <- function(path) {
   raw <- openxlsx2::read_xlsx(path, sheet = "Data", col_names = FALSE)
   labels <- as.character(unlist(raw[2, ], use.names = FALSE))
@@ -820,7 +820,7 @@ parse_disperse <- function(path) {
 #'
 #' @param path Directory holding Table1.csv (or a path to Table1.csv itself).
 #' @return data.frame with canonical_name + phytoplankton nutrient traits.
-#' @export
+#' @noRd
 parse_edwards_phyto <- function(path) {
   f1 <- if (dir.exists(path)) file.path(path, "Table1.csv") else path
   d <- utils::read.csv(f1, check.names = FALSE, stringsAsFactors = FALSE,
@@ -876,7 +876,7 @@ parse_edwards_phyto <- function(path) {
 #'
 #' @param path Path to the NZTD xlsx.
 #' @return data.frame with canonical_name + benthic traits.
-#' @export
+#' @noRd
 parse_nztd <- function(path) {
   raw <- openxlsx2::read_xlsx(path, sheet = 1, col_names = FALSE)
   cat1 <- as.character(unlist(raw[1, ], use.names = FALSE))
@@ -916,7 +916,7 @@ parse_nztd <- function(path) {
 #'
 #' @param path Path to the Arctic Traits CSV.
 #' @return data.frame with canonical_name + benthic traits.
-#' @export
+#' @noRd
 parse_arctic <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   d$traitvalue <- suppressWarnings(as.numeric(d$traitvalue))
@@ -965,7 +965,7 @@ parse_arctic <- function(path) {
 #'
 #' @param path Path to the ant traits xlsx (header on row 3).
 #' @return data.frame with canonical_name (genus) + ant traits.
-#' @export
+#' @noRd
 parse_blanchard <- function(path) {
   d <- openxlsx2::read_xlsx(path, start_row = 3)
   chr <- function(i) { x <- trimws(as.character(d[[i]])); x[x == "" | x == "NA"] <- NA_character_; x }
@@ -997,7 +997,7 @@ parse_blanchard <- function(path) {
 #'
 #' @param path Path to the SHELD species trait matrix xlsx.
 #' @return data.frame with canonical_name + mussel traits.
-#' @export
+#' @noRd
 parse_sheld <- function(path) {
   d <- openxlsx2::read_xlsx(path)
   num <- function(c) if (c %in% names(d)) suppressWarnings(as.numeric(d[[c]])) else rep(NA_real_, nrow(d))
@@ -1037,7 +1037,7 @@ parse_sheld <- function(path) {
 #'
 #' @param path Path to HomeRangeData CSV.
 #' @return data.frame with canonical_name + home_range_km2 + body_mass_kg.
-#' @export
+#' @noRd
 parse_homerange <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   cname <- gsub("_", " ", trimws(as.character(d$Species)))
@@ -1064,7 +1064,7 @@ parse_homerange <- function(path) {
 #'
 #' @param path Path to TetraDENSITY CSV.
 #' @return data.frame with canonical_name + density_ind_km2.
-#' @export
+#' @noRd
 parse_tetradensity <- function(path) {
   d <- data.table::fread(path, encoding = "Latin-1", data.table = FALSE)
   d <- d[!is.na(d$Density_unit) & d$Density_unit == "ind/km2", , drop = FALSE]
@@ -1095,13 +1095,13 @@ parse_tetradensity <- function(path) {
 #' whose records state the reported value, for a numeric trait every source
 #' whose records enter the median. The ids resolve against BROT's own sources
 #' file (`BROT2_sou.csv`: `ID`, `FullSource`), attached with
-#' [attach_references()].
+#' `attach_references()`.
 #'
 #' @param path Path to BROT2_dat.csv.
 #' @param sources Path to BROT2_sou.csv. Defaults to `brot_sources.csv` beside
 #'   `path`, where the registry download places it.
 #' @return data.frame with canonical_name + plant traits.
-#' @export
+#' @noRd
 parse_brot <- function(path,
                        sources = file.path(dirname(path), "brot_sources.csv")) {
   if (!file.exists(sources)) {

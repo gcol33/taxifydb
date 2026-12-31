@@ -26,7 +26,7 @@ raw_gbif_rows <- function() {
 
 test_that("normalize_gbif() keeps DOUBTFUL and attaches the snapshot counts", {
   counts <- c("3875069" = 663, "11399973" = 0, "8078486" = 9)
-  out <- taxifydb::normalize_gbif(raw_gbif_rows(), character(0),
+  out <- taxifydb:::normalize_gbif(raw_gbif_rows(), character(0),
                                   counts = counts, verbose = FALSE)
   expect_equal(out$taxonomic_status,
                c("ACCEPTED", "DOUBTFUL", "ACCEPTED", "SYNONYM"))
@@ -35,7 +35,7 @@ test_that("normalize_gbif() keeps DOUBTFUL and attaches the snapshot counts", {
 })
 
 test_that("normalize_gbif() without counts adds no column", {
-  out <- taxifydb::normalize_gbif(raw_gbif_rows(), character(0),
+  out <- taxifydb:::normalize_gbif(raw_gbif_rows(), character(0),
                                   verbose = FALSE)
   expect_false("n_occurrences" %in% names(out))
 })
@@ -56,7 +56,7 @@ test_that("gbif_count_keys() selects colliding keys and their accepted targets",
   # aus bus: two accepted taxa. cus dus: one accepted taxon under key_ci, but
   # key_normalized also folds in row 5 (-> 9), so rows 3-5 and target 9 count.
   # eus fus: a single record.
-  expect_setequal(taxifydb::gbif_count_keys(path),
+  expect_setequal(taxifydb:::gbif_count_keys(path),
                   c("1", "2", "3", "4", "5", "9"))
 })
 
@@ -80,7 +80,7 @@ test_that("count_gbif_occurrences() batches keys and re-counts a full facet", {
     },
     .package = "taxifydb"
   )
-  out <- taxifydb::count_gbif_occurrences(c("10", "11", "30", "31"),
+  out <- taxifydb:::count_gbif_occurrences(c("10", "11", "30", "31"),
                                           batch_size = 2L, facet_limit = 2L,
                                           verbose = FALSE)
   expect_equal(out$taxon_id, c("10", "11", "30", "31"))
@@ -97,13 +97,13 @@ test_that("an occurrence-count snapshot round-trips through the reader", {
                                 n_occurrences = c(663, 0)),
                      con, sep = "\t", quote = FALSE, row.names = FALSE)
   close(con)
-  expect_equal(taxifydb::read_gbif_occurrence_counts(path),
+  expect_equal(taxifydb:::read_gbif_occurrence_counts(path),
                c("3875069" = 663, "11399973" = 0))
 })
 
 test_that("counting no keys returns an empty frame with both columns", {
   for (keys in list(character(0), NA_character_)) {
-    out <- taxifydb::count_gbif_occurrences(keys, verbose = FALSE)
+    out <- taxifydb:::count_gbif_occurrences(keys, verbose = FALSE)
     expect_identical(names(out), c("taxon_id", "n_occurrences"))
     expect_identical(out$taxon_id, character(0))
     expect_identical(out$n_occurrences, numeric(0))

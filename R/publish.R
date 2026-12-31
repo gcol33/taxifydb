@@ -211,7 +211,7 @@
 #' recorded stays fetchable from `<tag>/<name>-<content_id>.vtr`.
 #'
 #' `content_id` is `tools::md5sum()` of the `.vtr`, the same value
-#' [build_enrichment_vtr()] and [update_manifest()] record, so a copy whose name
+#' `build_enrichment_vtr()` and [update_manifest()] record, so a copy whose name
 #' is already on the release carries identical bytes and is skipped. gh names an
 #' asset by the file's basename, so each copy is staged under its
 #' content-addressed name in a temp dir before upload.
@@ -318,6 +318,12 @@
 #' @param repo Character. GitHub repo (e.g., "gcol33/taxifydb").
 #' @param notes Character. Release notes.
 #' @return The release tag (invisibly).
+#' @examples
+#' \dontrun{
+#' # needs the GitHub command line tool and write access to the repository
+#' publish_release("itis", "2026.10", "output/itis/itis.vtr",
+#'                 repo = "owner/repository")
+#' }
 #' @export
 publish_release <- function(backend_name, version, vtr_path,
                             delta_path = NULL, meta_path = NULL,
@@ -388,6 +394,12 @@ publish_release <- function(backend_name, version, vtr_path,
 #' @param notes Character or NULL. Release notes, used only when the release is
 #'   created for the first time.
 #' @return The release tag (invisibly).
+#' @examples
+#' \dontrun{
+#' # needs the GitHub command line tool and write access to the repository
+#' publish_enrichment_release("2026.10", "output/enrichment/leda/leda.vtr",
+#'                            repo = "owner/repository")
+#' }
 #' @export
 publish_enrichment_release <- function(version, vtr_paths,
                                        repo = "gcol33/taxifydb",
@@ -452,7 +464,7 @@ publish_enrichment_release <- function(version, vtr_paths,
 #' @param vtr_path Character.
 #' @return Integer, or a double for a store with more rows than an integer
 #'   holds.
-#' @export
+#' @noRd
 count_vtr_rows <- function(vtr_path) {
   nrow(vectra::tbl(vtr_path))
 }
@@ -518,6 +530,18 @@ check_source_url <- function(url, what) {
 #'   `build_vtr()` writes next to `vtr_path`, which is the backend's single
 #'   source of truth for provenance.
 #' @return The updated manifest (invisibly).
+#' @examples
+#' geojson <- tempfile(fileext = ".geojson")
+#' writeLines(paste0(
+#'   '{"type": "FeatureCollection", "features": [{"type": "Feature",',
+#'   '"properties": {"ECO_CODE": 20164}, "geometry": {"type": "Polygon",',
+#'   '"coordinates": [[[0, 50], [10, 50], [10, 60], [0, 60], [0, 50]]]}}]}'
+#' ), geojson)
+#' path <- build_meow(source_path = geojson, output_dir = tempfile("meow_"),
+#'                    version = "2026.10")
+#' manifest <- tempfile(fileext = ".json")
+#' entry <- update_manifest(manifest, "meow", "2026.10", path)
+#' entry$backends$meow$full_url
 #' @export
 update_manifest <- function(manifest_path, backend_name, version,
                             vtr_path, delta_path = NULL,
@@ -672,13 +696,19 @@ update_manifest <- function(manifest_path, backend_name, version,
 #'   a different `source_url` or `source_doi`, since the stored text names the
 #'   source it was written for; a stored citation that already names the entry's
 #'   `source_doi` is kept, as it names the same work the new URL serves.
-#'   `trait_cols` is always taken from the build ([enrichment_trait_cols()]),
+#'   `trait_cols` is always taken from the build (`enrichment_trait_cols()`),
 #'   since the runtime exposes whatever the `.vtr` carries. Used when
 #'   writing
 #'   taxify's `inst/manifest_v3.json`; left `FALSE` for this repo's lean build-side
 #'   manifest. A new enrichment's runtime entry is then complete from the build
 #'   alone, with no manual curation step.
 #' @return The updated manifest (invisibly).
+#' @examples
+#' \dontrun{
+#' path <- build_enrichment("elton_traits")
+#' update_enrichment_manifest(tempfile(fileext = ".json"), "elton_traits",
+#'                            path, release_version = "2026.10")
+#' }
 #' @export
 update_enrichment_manifest <- function(manifest_path, name, vtr_path,
                                        release_version = NULL,
@@ -853,7 +883,7 @@ update_enrichment_manifest <- function(manifest_path, name, vtr_path,
 #' @param version Character or `NULL`. The source release the build recorded;
 #'   `NULL` compares bytes only.
 #' @return Logical scalar. `TRUE` when a release is warranted.
-#' @export
+#' @noRd
 vtr_changed <- function(manifest_path, backend_name, vtr_path, version = NULL) {
   if (!file.exists(manifest_path) || !file.exists(vtr_path)) return(TRUE)
 

@@ -172,7 +172,7 @@
 #'   `"stach_1957"`, `"hopkin_2007"`, `"bretfeld_1999"`.
 #' @return data.frame with `canonical_name` and the `<prefix>_body_length_*`
 #'   columns, one row per species.
-#' @export
+#' @noRd
 parse_monograph_body_length <- function(path, source) {
   spec <- .monograph_specs[[source]]
   if (is.null(spec)) {
@@ -228,7 +228,7 @@ parse_monograph_body_length <- function(path, source) {
 #'
 #' Reads the long-format frozen extraction (`canonical_name`, `source`, and the
 #' `body_length_*` columns; one row per species per monograph, as
-#' [parse_monograph_body_length()] produces for each book) and aggregates across
+#' `parse_monograph_body_length()` produces for each book) and aggregates across
 #' the source monographs to one row per species. This is the build reader for the
 #' `monograph_collembola_body_length` enrichment: the source monographs are
 #' copyrighted, so the mining runs once and only the extracted values -- facts,
@@ -242,7 +242,7 @@ parse_monograph_body_length <- function(path, source) {
 #'   containing one `.csv`.
 #' @return data.frame with `canonical_name` and the `monograph_body_length_*`
 #'   columns, one row per species.
-#' @export
+#' @noRd
 parse_monograph_collembola <- function(path) {
   file <- if (dir.exists(path)) {
     f <- list.files(path, pattern = "(?i)\\.csv$", full.names = TRUE)

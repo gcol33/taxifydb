@@ -32,6 +32,7 @@ test_that("strip_authorship never yields a 1-3 char canonical from a binomial", 
 })
 
 test_that("read_worms builds full canonical names from a DwC-A sample", {
+  skip_if_not_installed("data.table")
   dir <- tempfile("worms_test_")
   dir.create(dir)
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)

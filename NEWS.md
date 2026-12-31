@@ -1,4 +1,26 @@
-# taxifydb (development version)
+# taxifydb 0.2.0
+
+## Exported functions
+
+* The package exports its builders, listings and release functions: 36 names,
+  down from 287. The functions behind them (`read_*()`, `parse_*()`,
+  `download_*()`, `check_*()` and helpers) are internal. The builders of single
+  backbones share the help page of `build_backend()`.
+
+## Where builds are written and what they read
+
+* A build without `output_dir` writes to a folder in the session's temporary
+  directory. It wrote to `output/` in the working directory before.
+  `options(taxifydb.output_dir = )` sets a directory for all builds.
+* `build_register()` and `build_colxr()` read the published manifest when no
+  `manifest_path` is given. They looked for `manifest/manifest.json` in the
+  working directory, which only a checkout of the repository has.
+* `build_euromed()`, `build_evc()` and `build_vegcz()` read a local snapshot only
+  from the `local_dir` they are given, and stop when a file is missing there.
+* `hosts`, `clopla` and `chowdhury` are downloaded by hand or through a function
+  set in `options(taxifydb.fetch_helper = )`; the build names the page and the
+  place to save the file. The Python helper and the crawlers moved out of the
+  package to `scripts/py/` in the repository.
 
 ## Lineage and epithets in the backbones
 
@@ -246,8 +268,6 @@
   5,872,271 expanded rows displaced, names carrying more than one authorship
   31,694 -> 27,305 (rows 863,624 -> 763,604). The same build without the change
   reproduces the previous asset's counts exactly.
-
-# taxifydb (development version)
 
 ## Backbone builds record the source's release date (gcol33/taxify#88)
 

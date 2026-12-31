@@ -2,13 +2,15 @@
 #
 # build_enrichment() drives one entry from the .enrichment_build_registry:
 # download raw source, parse to data.frame, run resolve_enrichment_names()
-# to expand across all 7 backbones, then write the indexed .vtr via
+# to expand across every taxonomic backbone, then write the indexed .vtr via
 # build_enrichment_vtr().
 
 
 #' List available enrichment builders
 #'
 #' @return Character vector of enrichment identifiers.
+#' @examples
+#' head(list_enrichments())
 #' @export
 list_enrichments <- function() {
   names(.enrichment_build_registry)
@@ -18,19 +20,20 @@ list_enrichments <- function() {
 #' Build an enrichment `.vtr` from source
 #'
 #' Downloads the raw source for an enrichment, parses it via the registered
-#' parser, expands names across all 7 taxify backbones via
-#' [resolve_enrichment_names()], and writes a `.vtr` plus `meta.json` sidecar
-#' via [build_enrichment_vtr()].
+#' parser, expands names across the backbones of [list_backends()] via
+#' `resolve_enrichment_names()`, and writes a `.vtr` plus `meta.json` sidecar
+#' via `build_enrichment_vtr()`.
 #'
 #' @param name Character. Enrichment identifier. See `list_enrichments()`.
 #' @param output_dir Character or `NULL`. Output directory. Default
-#'   `output/enrichment/<name>`.
+#'   `enrichment/<name>` under `getOption("taxifydb.output_dir")`, which is a
+#'   folder in the session's temporary directory when the option is not set.
 #' @param version Character or `NULL`. Version override. If `NULL`, uses the
 #'   registry's pinned version.
 #' @param url Character or `NULL`. Custom source URL override. If supplied,
 #'   the build version defaults to `format(Sys.Date(), "%Y.%m")` and
 #'   `source_doi` is set to `NULL`.
-#' @param resolve_names Logical. Run [resolve_enrichment_names()] before
+#' @param resolve_names Logical. Run `resolve_enrichment_names()` before
 #'   writing. Default `TRUE`.
 #' @param strict_names Logical. Error when a backbone has no
 #'   `name_lookup.vtr`, instead of expanding against a narrower set and
@@ -40,6 +43,11 @@ list_enrichments <- function() {
 #'   expanded against a partial backbone set.
 #' @param verbose Logical. Default `TRUE`.
 #' @return Path to the built `.vtr` file (invisibly).
+#' @examples
+#' \dontrun{
+#' # downloads the dataset from its provider
+#' build_enrichment("elton_traits")
+#' }
 #' @export
 build_enrichment <- function(name, output_dir = NULL, version = NULL,
                              url = NULL, resolve_names = TRUE,
@@ -134,7 +142,7 @@ build_enrichment <- function(name, output_dir = NULL, version = NULL,
   }
 
   if (is.null(output_dir)) {
-    output_dir <- file.path("output", "enrichment", name)
+    output_dir <- .output_dir("enrichment", name)
   }
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   vtr_path <- file.path(output_dir, paste0(name, ".vtr"))
@@ -186,6 +194,11 @@ build_enrichment <- function(name, output_dir = NULL, version = NULL,
 #' @param name Character. Enrichment identifier.
 #' @param verbose Logical. Default `TRUE`.
 #' @return data.frame with `canonical_name` + trait columns.
+#' @examples
+#' \dontrun{
+#' # downloads the dataset from its provider
+#' traits <- enrichment_emergency_fallback("elton_traits")
+#' }
 #' @export
 enrichment_emergency_fallback <- function(name, verbose = TRUE) {
   reg <- .enrichment_build_registry[[name]]
@@ -253,7 +266,7 @@ enrichment_emergency_fallback <- function(name, verbose = TRUE) {
 #' @param vtr_path Character. Path to the built `.vtr`; its `meta.json` sidecar
 #'   is read from the same directory.
 #' @return `TRUE`, invisibly. Stops when the build and the registry disagree.
-#' @export
+#' @noRd
 assert_built_matches_registry <- function(name, vtr_path) {
   reg <- .enrichment_build_registry[[name]]
   if (is.null(reg)) {

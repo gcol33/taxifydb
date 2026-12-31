@@ -25,7 +25,7 @@ polygons from a local file and a manifest update are run.
 * Local: Windows 11, R-devel (2026-11-17 r90926 ucrt), R CMD check --as-cran
 * Local: Windows 11, R 4.6.1, test suite against taxify 0.7.1 and 0.9.2
 * win-builder: R-devel (2026-12-27 r91164) and R-release 4.6.2, 1 NOTE each,
-  check time 112 s and 113 s
+  check time 115 s and 113 s
 * The test suite of taxify 0.7.1 (the CRAN version) passes with this package
   installed, without downloading data
 

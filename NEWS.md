@@ -12,6 +12,7 @@
 * A build without `output_dir` writes to a folder in the session's temporary
   directory. It wrote to `output/` in the working directory before.
   `options(taxifydb.output_dir = )` sets a directory for all builds.
+* `build_register()` fetches missing backbones only with `download = TRUE`.
 * `build_register()` and `build_colxr()` read the published manifest when no
   `manifest_path` is given. They looked for `manifest/manifest.json` in the
   working directory, which only a checkout of the repository has.

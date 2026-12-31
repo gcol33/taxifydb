@@ -942,6 +942,8 @@ empty_resolved_genus_df <- function() {
 #' @param output_dir Character. The register/coverage build's own output
 #'   directory (used for the download cache subdirectory).
 #' @param manifest_path Character. Path to `manifest.json`.
+#' @param download Logical. Fetch a backbone without a local file from the
+#'   published release.
 #' @param verbose Logical.
 #' @return Named character vector of resolved paths, one per backbone that
 #'   could be resolved (possibly not all of `register_backbones()`).
@@ -949,8 +951,13 @@ empty_resolved_genus_df <- function() {
 resolve_register_backbone_paths <- function(backbone_paths = NULL,
                                             output_dir = .output_dir("register"),
                                             manifest_path = NULL,
+                                            download = TRUE,
                                             verbose = TRUE) {
-  manifest <- .read_manifest(manifest_path)
+  manifest <- if (download) {
+    .read_manifest(manifest_path)
+  } else {
+    list(backends = list())
+  }
   backbone_paths <- backbone_paths %||% list()
 
   names_needed <- register_backbones()
@@ -995,13 +1002,14 @@ resolve_register_backbone_paths <- function(backbone_paths = NULL,
 build_genus_register <- function(backbone_paths = NULL, output_dir = NULL,
                                  version = NULL,
                                  manifest_path = NULL,
+                                 download = TRUE,
                                  verbose = TRUE) {
   output_dir <- output_dir %||% .output_dir("genus_register")
   version <- version %||% format(Sys.Date(), "%Y.%m")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
   paths <- resolve_register_backbone_paths(backbone_paths, output_dir,
-                                           manifest_path, verbose)
+                                           manifest_path, download, verbose)
   if (length(paths) == 0L) {
     stop(paste0(
       "No backbone .vtr files resolved (checked ", .output_dir(),
@@ -1146,13 +1154,14 @@ build_genus_register <- function(backbone_paths = NULL, output_dir = NULL,
 build_backend_coverage <- function(backbone_paths = NULL, output_dir = NULL,
                                    version = NULL,
                                    manifest_path = NULL,
+                                   download = TRUE,
                                    verbose = TRUE) {
   output_dir <- output_dir %||% .output_dir("backend_coverage")
   version <- version %||% format(Sys.Date(), "%Y.%m")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
   paths <- resolve_register_backbone_paths(backbone_paths, output_dir,
-                                           manifest_path, verbose)
+                                           manifest_path, download, verbose)
   if (length(paths) == 0L) {
     stop(paste0(
       "No backbone .vtr files resolved (checked ", .output_dir(),
@@ -1241,9 +1250,10 @@ build_backend_coverage <- function(backbone_paths = NULL, output_dir = NULL,
 #' depend on which backbones are installed, so two machines build the same
 #' register.
 #'
-#' A backbone that is neither named in `backbone_paths` nor found as an earlier
-#' build in the output directory is downloaded from the published release. The
-#' whole set is about 2 GB, and each file is fetched once.
+#' Backbones are read from `backbone_paths` and from earlier builds in the output
+#' directory. With `download = TRUE` the others are fetched from the published
+#' release; the whole set is about 2 GB. Without it they are left out, and the
+#' register covers only the backbones at hand.
 #'
 #' @param backbone_paths Named list or character vector, or `NULL`. Paths of
 #'   backbone `.vtr` files to use, named by backbone.
@@ -1252,35 +1262,44 @@ build_backend_coverage <- function(backbone_paths = NULL, output_dir = NULL,
 #' @param manifest_path Character or `NULL`. A `manifest.json` naming the
 #'   published builds. `NULL` reads `getOption("taxifydb.manifest")`, or the
 #'   manifest of the taxifydb repository when that option is not set.
+#' @param download Logical. Fetch backbones without a local file from the
+#'   published release.
 #' @param verbose Logical. Print progress messages.
 #' @return Named list with the paths of `genus_register.vtr` (`register`) and
 #'   `backend_coverage.vtr` (`coverage`), invisibly.
 #' @examples
 #' \dontrun{
 #' # downloads about 2 GB of backbones
-#' build_register()
+#' build_register(download = TRUE)
 #' }
 #' @export
 build_register <- function(backbone_paths = NULL, version = NULL,
-                           manifest_path = NULL,
+                           manifest_path = NULL, download = FALSE,
                            verbose = TRUE) {
   version <- version %||% format(Sys.Date(), "%Y.%m")
 
   resolved <- resolve_register_backbone_paths(
     backbone_paths, .output_dir("genus_register"), manifest_path,
-    verbose
+    download, verbose
   )
+  if (!length(resolved)) {
+    stop("No backbone builds found in ", .output_dir(), ". Name them in ",
+         "`backbone_paths`, or use `download = TRUE` to fetch the published ",
+         "builds (about 2 GB).", call. = FALSE)
+  }
 
   if (verbose) message("=== Building genus register ===")
   reg_path <- build_genus_register(backbone_paths = resolved,
                                    version = version,
                                    manifest_path = manifest_path,
+                                   download = download,
                                    verbose = verbose)
 
   if (verbose) message("\n=== Building backend coverage ===")
   cov_path <- build_backend_coverage(backbone_paths = resolved,
                                      version = version,
                                      manifest_path = manifest_path,
+                                     download = download,
                                      verbose = verbose)
 
   invisible(list(register = reg_path, coverage = cov_path))

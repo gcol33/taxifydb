@@ -87,3 +87,16 @@ test_that("a configured helper receives the request and writes the file", {
 test_that("a local snapshot directory must hold the snapshot", {
   expect_error(download_evc(local_dir = withr::local_tempdir()), "not found")
 })
+
+test_that("build_register() downloads only when asked", {
+  out <- withr::local_tempdir()
+  withr::local_options(taxifydb.output_dir = out)
+  local_mocked_bindings(
+    .read_manifest = function(...) stop("the manifest was read"),
+    download_curl_file = function(...) stop("a file was fetched")
+  )
+  expect_error(build_register(verbose = FALSE), "download = TRUE")
+  expect_error(build_register(verbose = FALSE, download = TRUE),
+               "the manifest was read")
+  expect_false(formals(build_register)$download)
+})

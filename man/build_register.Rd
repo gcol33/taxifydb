@@ -8,6 +8,7 @@ build_register(
   backbone_paths = NULL,
   version = NULL,
   manifest_path = NULL,
+  download = FALSE,
   verbose = TRUE
 )
 }
@@ -21,6 +22,9 @@ uses the current \code{YYYY.MM}.}
 \item{manifest_path}{Character or \code{NULL}. A \code{manifest.json} naming the
 published builds. \code{NULL} reads \code{getOption("taxifydb.manifest")}, or the
 manifest of the taxifydb repository when that option is not set.}
+
+\item{download}{Logical. Fetch backbones without a local file from the
+published release.}
 
 \item{verbose}{Logical. Print progress messages.}
 }
@@ -36,13 +40,14 @@ depend on which backbones are installed, so two machines build the same
 register.
 }
 \details{
-A backbone that is neither named in \code{backbone_paths} nor found as an earlier
-build in the output directory is downloaded from the published release. The
-whole set is about 2 GB, and each file is fetched once.
+Backbones are read from \code{backbone_paths} and from earlier builds in the output
+directory. With \code{download = TRUE} the others are fetched from the published
+release; the whole set is about 2 GB. Without it they are left out, and the
+register covers only the backbones at hand.
 }
 \examples{
 \dontrun{
 # downloads about 2 GB of backbones
-build_register()
+build_register(download = TRUE)
 }
 }

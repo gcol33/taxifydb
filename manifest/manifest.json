@@ -43,15 +43,19 @@
       "content_url": "https://github.com/gcol33/taxifydb/releases/download/gbif-2023.08/gbif-af037c5d22ed840a89416586b9fb2546.vtr"
     },
     "itis": {
-      "latest": "2026.09",
-      "source_date": "2026-08-27",
-      "full_url": "https://github.com/gcol33/taxifydb/releases/download/itis-2026.09/itis.tdcf.vtr",
-      "full_size": 54395782,
-      "full_sha256": "32ac4c5bc3b0d469990399113a90a2979bae5b7953d3597be9f4ffa6ea69f02a",
-      "nrow": 1000552,
+      "latest": "2026.12",
+      "source_date": "2026-12-23",
+      "full_url": "https://github.com/gcol33/taxifydb/releases/download/itis-2026.12/itis.tdcf.vtr",
+      "full_size": 56926333,
+      "full_sha256": "2ca18d589eb23f18c733dd69ea8ad6093322422e0517a3fd520324db92ca261d",
+      "nrow": 1014200,
       "source_url": "https://www.itis.gov/downloads/itisSqlite.zip",
-      "content_id": "9b25519e44eebdfa159760a928d78c60",
-      "content_url": "https://github.com/gcol33/taxifydb/releases/download/itis-2026.09/itis-9b25519e44eebdfa159760a928d78c60.vtr"
+      "content_id": "a4f251eaa9c0bc22af55dce06d519b59",
+      "content_url": "https://github.com/gcol33/taxifydb/releases/download/itis-2026.12/itis-a4f251eaa9c0bc22af55dce06d519b59.vtr",
+      "delta_from": "2026.09",
+      "delta_from_content_id": "c506652f484d46ac5c2684fa370d19b0",
+      "delta_url": "https://github.com/gcol33/taxifydb/releases/download/itis-2026.12/itis.tdcf.xdelta",
+      "delta_size": 49524044
     },
     "ncbi": {
       "latest": "2026.09",
